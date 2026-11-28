@@ -1,67 +1,92 @@
 /* Asset centre wallets (user decision 2026-11-29): the overview's 資產分布 card lists the four wallets with a share
-   bar; each opens /assets/wallet/:wallet (summary card + coin table, one card per coin on phones). Follows the asset
+   bar; each opens /assets/wallet/:wallet (summary card + coin table; a plain coin list on phones). Follows the asset
    centre conventions in channel-system.css (body font, 20px cards, mono figures) and the no-focus-ring rule. */
-.asset-wallet-bar{display:flex;gap:2px;height:8px;margin:16px 0 8px;border-radius:var(--nt-radius-pill);overflow:hidden;background:#ffffff0a}
-.asset-wallet-bar>span{flex:1 1 0;min-width:2px}
 .tone-0{background:var(--nt-accent)}
 .tone-1{background:#4f8cff}
 .tone-2{background:#f5a524}
 .tone-3{background:#a78bfa}
-.asset-wallet-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0 0;padding:0;list-style:none}
-.asset-wallet-link{position:relative;display:grid;gap:6px;height:100%;padding:16px 40px 16px 16px;border:1px solid #ffffff0a;border-radius:var(--nt-radius-card);background:#ffffff05;color:inherit;text-decoration:none}
-.asset-wallet-link:hover{background:#ffffff0d}
-.asset-wallet-link:focus-visible{outline:none;background:#ffffff12;text-decoration:underline;text-underline-offset:3px}
-.asset-wallet-name{display:flex;align-items:center;gap:8px;font-size:14px;line-height:20px;color:var(--nt-text-dim)}
-.asset-wallet-dot{width:8px;height:8px;flex:none;border-radius:50%}
-.asset-wallet-value{font-family:var(--nt-font-mono);font-size:20px;line-height:28px;font-weight:600;overflow-wrap:anywhere}
-.asset-wallet-value small{font-family:var(--nt-font-body);font-size:12px;font-weight:400;color:var(--nt-text-muted)}
-.asset-wallet-sub{font-size:12px;line-height:18px;color:var(--nt-text-quiet)}
-.asset-wallet-chevron{position:absolute;top:50%;right:14px;width:18px;height:18px;transform:translateY(-50%);color:var(--nt-text-quiet)}
+.asset-wallet-dot{display:inline-block;width:8px;height:8px;flex:none;border-radius:50%}
+:is(.asset-wallet-chevron,.asset-wallet-search svg){fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
-/* Wallet detail page. */
+/* Overview: share bar, then one card per wallet (name · share · chevron, value underneath). */
+.asset-wallet-bar{display:flex;gap:2px;height:6px;margin:16px 0 0;border-radius:var(--nt-radius-pill);overflow:hidden;background:#ffffff0a}
+.asset-wallet-bar>span{flex:1 1 0;min-width:3px}
+.asset-wallet-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0 0;padding:0;list-style:none}
+.asset-wallet-link{display:flex;flex-direction:column;gap:12px;height:100%;padding:16px;border:1px solid #ffffff0a;border-radius:var(--nt-radius-card);background:#ffffff05;color:inherit;text-decoration:none;transition:background-color .15s ease-out}
+.asset-wallet-link:hover{background:#ffffff0d}
+.asset-wallet-link:focus-visible{outline:none;background:#ffffff12}
+.asset-wallet-link:focus-visible .asset-wallet-name{text-decoration:underline;text-underline-offset:3px}
+.asset-wallet-head{display:flex;align-items:center;gap:8px;min-width:0}
+.asset-wallet-name{display:flex;align-items:center;gap:8px;flex:1;min-width:0;font-size:14px;line-height:20px;color:var(--nt-text-dim)}
+.asset-wallet-share{font-family:var(--nt-font-mono);font-size:12px;line-height:18px;color:var(--nt-text-quiet)}
+.asset-wallet-chevron{width:16px;height:16px;flex:none;margin-right:-4px;color:var(--nt-text-quiet);transition:transform .15s ease-out,color .15s ease-out}
+.asset-wallet-link:hover .asset-wallet-chevron{color:#fff;transform:translateX(2px)}
+.asset-wallet-value{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 6px;font-family:var(--nt-font-mono);font-size:22px;line-height:30px;font-weight:600;overflow-wrap:anywhere}
+.asset-wallet-value small{font-family:var(--nt-font-body);font-size:12px;line-height:18px;font-weight:400;color:var(--nt-text-muted)}
+
+/* Wallet page: summary (dot + name, total, share with a meter in the wallet's colour), then the coin table. */
 .asset-wallet-page{display:flex;flex-direction:column;gap:16px}
-.asset-wallet-meta{display:flex;flex-wrap:wrap;gap:8px 24px;margin-top:8px;font-size:14px;line-height:20px;color:var(--nt-text-dim)}
+.asset-wallet-summary h1{display:flex;align-items:center;gap:8px}
+.asset-wallet-summary .asset-total small{margin-left:6px}
+.asset-wallet-meta{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:13px;line-height:20px;color:var(--nt-text-dim)}
 .asset-wallet-meta strong{font-family:var(--nt-font-mono);font-weight:600;color:#fff}
-.asset-wallet-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px}
+.asset-wallet-meter{width:120px;height:4px;margin-left:4px;border-radius:var(--nt-radius-pill);overflow:hidden;background:#ffffff14}
+.asset-wallet-meter>span{display:block;height:100%;border-radius:inherit;transition:width .2s ease-out}
+.asset-wallet-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;min-height:36px}
 .asset-wallet-toolbar h2{margin-right:auto}
-.asset-wallet-search{display:flex;align-items:center;gap:8px;width:220px;min-height:36px;padding:0 12px;border-radius:var(--nt-radius-control);background:#202226}
+.asset-wallet-search{display:flex;align-items:center;gap:8px;width:240px;min-height:36px;padding:0 12px;border-radius:var(--nt-radius-control);background:#202226;cursor:text}
 .asset-wallet-search svg{width:16px;height:16px;flex:none;color:var(--nt-text-quiet)}
-.asset-wallet-search input{flex:1;min-width:0;min-height:34px;padding:0;background:transparent;border:0}
+.asset-wallet-search input{flex:1;min-width:0;min-height:34px;padding:0;background:transparent;border:0;font-size:14px}
 .asset-wallet-search:focus-within{background:#2a2c31}
-.asset-wallet-zero{display:inline-flex;align-items:center;gap:8px;font-size:14px;line-height:20px;color:var(--nt-text-dim);white-space:nowrap;cursor:pointer}
-.asset-wallet-table{width:100%;margin-top:12px;border-collapse:collapse}
-.asset-wallet-table th{padding:12px 8px;border-bottom:1px solid var(--nt-border);font-size:12px;line-height:18px;font-weight:400;color:var(--nt-text-quiet);text-align:left;white-space:nowrap}
-.asset-wallet-table td,.asset-wallet-table tbody th{padding:14px 8px;border-top:0;border-bottom:1px solid #ffffff0a;font-size:14px;line-height:20px;vertical-align:middle}
-.asset-wallet-table tbody th{font-weight:600;color:#fff}
+.asset-wallet-zero{display:inline-flex;align-items:center;gap:8px;font-size:13px;line-height:20px;color:var(--nt-text-dim);white-space:nowrap;cursor:pointer}
+.asset-wallet-zero input{width:16px;height:16px;margin:0}
+.asset-wallet-table{width:100%;margin-top:12px;border-collapse:collapse;table-layout:fixed}
+.asset-wallet-table th{padding:10px 12px;border-bottom:1px solid var(--nt-border);font-size:12px;line-height:18px;font-weight:400;color:var(--nt-text-quiet);text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.asset-wallet-table th.coin-col{width:24%}
+.asset-wallet-table :is(td,tbody th){padding:14px 12px;border-top:0;border-bottom:1px solid #ffffff0a;font-size:14px;line-height:20px;vertical-align:middle}
+.asset-wallet-table :is(th,td):first-child{padding-left:0}
+.asset-wallet-table :is(th,td):last-child{padding-right:0}
 .asset-wallet-table tbody tr:last-child>*{border-bottom:0}
-.asset-wallet-table .num{text-align:right;font-family:var(--nt-font-mono);white-space:nowrap}
-.asset-wallet-table thead .num{font-family:var(--nt-font-body)}
+.asset-wallet-table tbody tr{transition:background-color .15s ease-out}
+.asset-wallet-table tbody tr:hover{background:#ffffff05}
+.asset-wallet-table .coin-label{gap:12px}
 .asset-wallet-table .coin-label .coin{width:28px;height:28px}
+.asset-wallet-table .coin-label strong{font-size:14px;line-height:20px;font-weight:600;color:#fff}
+.asset-wallet-table td.num{text-align:right;font-family:var(--nt-font-mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.asset-wallet-table th.num{text-align:right}
+.asset-wallet-table td.strong{font-weight:600;color:#fff}
+.asset-wallet-table .approx{color:var(--nt-text-quiet)}
+:is(.asset-wallet-table td,.asset-wallet-row-amount).zero,.asset-wallet-row-amount.zero strong{color:var(--nt-text-quiet);font-weight:400}
 .asset-wallet-empty{padding:48px 0}
 
 @media(max-width:1100px){
  .asset-wallet-list{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:767px){
+ /* Overview cards: one per row, name and share on top, value underneath. */
+ .asset-wallet-bar{margin-top:12px}
  .asset-wallet-list{grid-template-columns:1fr;gap:8px;margin-top:12px}
- .asset-wallet-link{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 12px;min-height:56px;padding:12px 36px 12px 12px}
- .asset-wallet-value{grid-column:2;grid-row:1/3;font-size:16px;line-height:24px;text-align:right}
- .asset-wallet-sub{grid-column:1}
- /* Wallet page (app layout): compact summary (no title row, mask or shortcuts), coin rows (amount and ≈ USDT only). */
+ .asset-wallet-link{gap:6px;padding:12px 14px}
+ .asset-wallet-value{font-size:18px;line-height:26px}
+ /* Wallet page (app layout): compact summary, coin rows with amount and ≈ USDT only. */
  .asset-wallet-page{gap:12px}
  .asset-wallet-summary .asset-total{margin-top:0}
- .asset-wallet-meta{margin-top:4px;font-size:13px}
+ .asset-wallet-meta{margin-top:6px}
+ .asset-wallet-meter{flex:1;max-width:160px}
  .asset-wallet-coins{padding-bottom:4px}
- .asset-wallet-toolbar{gap:12px}
- .asset-wallet-rows{margin:8px 0 0;padding:0;list-style:none}
+ .asset-wallet-rows{margin:4px 0 0;padding:0;list-style:none}
  .asset-wallet-rows>li{border-bottom:1px solid #ffffff0a}
  .asset-wallet-rows>li:last-child{border-bottom:0}
  .asset-wallet-row{display:flex;align-items:center;gap:12px;min-height:64px;padding:10px 0}
- .asset-wallet-row .coin-label{flex:1;min-width:0;gap:10px}
+ .asset-wallet-row .coin-label{flex:1;min-width:0;gap:12px}
  .asset-wallet-row .coin-label .coin{width:32px;height:32px}
  .asset-wallet-row .coin-label strong{font-size:15px;line-height:22px;font-weight:600}
  .asset-wallet-row-amount{display:grid;justify-items:end;min-width:0;text-align:right}
  .asset-wallet-row-amount strong{font-family:var(--nt-font-mono);font-size:15px;line-height:22px;font-weight:600;overflow-wrap:anywhere}
  .asset-wallet-row-amount small{font-family:var(--nt-font-mono);font-size:12px;line-height:18px;color:var(--nt-text-quiet)}
  .asset-wallet-row-skeleton{display:flex;justify-content:space-between;align-items:center;min-height:64px}
+}
+@media(prefers-reduced-motion:reduce){
+ :is(.asset-wallet-link,.asset-wallet-chevron,.asset-wallet-table tbody tr,.asset-wallet-meter>span){transition:none}
+ .asset-wallet-link:hover .asset-wallet-chevron{transform:none}
 }

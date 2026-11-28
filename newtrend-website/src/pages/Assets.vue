@@ -65,15 +65,17 @@ async function claimFunds(){
   </section>
   <section class="card asset-wallets" aria-labelledby="asset-wallets-title">
    <div class="summary-line"><h2 id="asset-wallets-title">{{ $t("assets.distribution.title") }}</h2><span class="mini-label">USDT</span></div>
-   <div class="asset-wallet-bar" aria-hidden="true"><span v-for="(w,i) in WALLETS" :key="w.id" :class="'tone-'+i" :style="{flexGrow:ready?accountValues[w.key]||0:1}"></span></div>
+   <div class="asset-wallet-bar" aria-hidden="true"><template v-if="ready&&total>0"><span v-for="(w,i) in WALLETS" v-show="accountValues[w.key]>0" :key="w.id" :class="'tone-'+i" :style="{flexGrow:accountValues[w.key]}"></span></template></div>
    <RequestState v-if="overview.status.value==='error'" :status="overview.status.value" :error="overview.error.value" @retry="overview.refresh"/>
    <ul v-else class="asset-wallet-list">
     <li v-for="(w,i) in WALLETS" :key="w.id">
      <RouterLink :to="path('/assets/wallet/'+w.id)" class="asset-wallet-link">
-      <span class="asset-wallet-name"><span class="asset-wallet-dot" :class="'tone-'+i" aria-hidden="true"></span>{{ $t(w.key) }}</span>
-      <span class="asset-wallet-value"><template v-if="ready">{{ masked(money(accountValues[w.key])) }}</template><Skeleton v-else inline width="88px"/> <small>USDT</small></span>
-      <span class="asset-wallet-sub"><template v-if="ready">{{ walletShare(accountValues[w.key],total) }}%</template><Skeleton v-else inline width="96px"/></span>
-      <LineIcon name="chevron-right" class="asset-wallet-chevron" aria-hidden="true"/>
+      <span class="asset-wallet-head">
+       <span class="asset-wallet-name"><span class="asset-wallet-dot" :class="'tone-'+i" aria-hidden="true"></span>{{ $t(w.key) }}</span>
+       <span class="asset-wallet-share"><template v-if="ready">{{ walletShare(accountValues[w.key],total) }}%</template><Skeleton v-else inline width="36px"/></span>
+       <LineIcon name="chevron-right" class="asset-wallet-chevron" aria-hidden="true"/>
+      </span>
+      <span class="asset-wallet-value"><template v-if="ready">{{ masked(money(accountValues[w.key])) }}</template><Skeleton v-else inline width="120px"/><small>USDT</small></span>
      </RouterLink>
     </li>
    </ul>
