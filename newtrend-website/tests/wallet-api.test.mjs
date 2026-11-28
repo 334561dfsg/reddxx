@@ -6,14 +6,27 @@ import {balanceOf, balancesOf} from '../src/mock/ledger.js'
 
 const DEMO = 'common.demo.demo', REAL = 'common.demo.real'
 const prices = {BTC: 50000, USDT: 1}
-const api = createWalletApi({accountValues: mode => ({'assets.tabs.funding': balancesOf(mode).USDT || 0, 'assets.tabs.trading': 10}), priceOf: symbol => prices[symbol] || 0})
+const api = createWalletApi({
+  accountValues: mode => ({'assets.tabs.funding': balancesOf(mode).USDT || 0, 'assets.tabs.trading': 10}),
+  accountHoldings: (mode, account) => account === 'assets.tabs.trading' ? [{symbol: 'USDT', parts: {margin: 10, orderLocked: 0}, amount: 10, price: 1, value: 10}] : [],
+  priceOf: symbol => prices[symbol] || 0,
+})
 
 test('overview totals account values and returns requested prices', async () => {
   const overview = await api.getAssetsOverview(DEMO, ['BTC', 'XRP'])
   assert.equal(overview.total, balanceOf(DEMO, 'USDT') + 10)
   assert.deepEqual(overview.prices, {BTC: 50000, XRP: 0})
+  assert.deepEqual(overview.coinCounts, {'assets.tabs.funding': 0, 'assets.tabs.trading': 1})
   overview.balances.USDT = -1
   assert.notEqual(balanceOf(DEMO, 'USDT'), -1, 'snapshot')
+})
+
+test('wallet detail returns one account\'s rows with its value and the total', async () => {
+  const detail = await api.getWalletDetail(DEMO, 'assets.tabs.trading')
+  assert.equal(detail.value, 10)
+  assert.equal(detail.total, balanceOf(DEMO, 'USDT') + 10)
+  assert.equal(detail.rows[0].parts.margin, 10)
+  await assert.rejects(api.getWalletDetail(DEMO, 'nope'), {code: 'assets.wallets.unknown'})
 })
 
 test('transfer validates and records per mode without moving funds', async () => {

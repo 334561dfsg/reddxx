@@ -318,5 +318,31 @@
     "recordLabel": "Demo-Guthaben erhalten",
     "demoOnly": "Demo-Guthaben gibt es nur im Demokonto",
     "capReached": "Ihr Demo-{{symbol}}-Guthaben hat das Limit von {{cap}} erreicht"
+  },
+  "wallets": {
+    "share": "Anteil am Gesamtvermögen",
+    "coinCount": "{{count}} Coins",
+    "coinsTitle": "Coins",
+    "search": "Coin suchen",
+    "hideZero": "Nullsalden ausblenden",
+    "empty": "Noch keine Vermögenswerte in diesem Konto",
+    "noMatch": "Keine passenden Coins",
+    "unknown": "Konto nicht gefunden",
+    "coin": "Coin",
+    "total": "Gesamt",
+    "value": "Wert (USDT)",
+    "parts": {
+      "available": "Verfügbar",
+      "frozen": "Gesperrt",
+      "margin": "Positionsmargin",
+      "orderLocked": "In Aufträgen",
+      "holding": "Gehaltenes Kapital",
+      "pendingReview": "In Prüfung",
+      "redeeming": "Rücknahme in Prüfung"
+    },
+    "actions": {
+      "trade": "Handeln",
+      "myEarn": "Mein Earn"
+    }
   }
 }

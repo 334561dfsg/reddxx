@@ -195,9 +195,10 @@
 #main-content#main-content .assets-page .asset-total small{font-family:var(--nt-font-body);font-size:14px;line-height:20px}
 #main-content#main-content .assets-page .asset-today{display:flex;align-items:baseline;gap:8px;margin-top:8px;font-size:14px;line-height:20px}
 #main-content#main-content .assets-page .asset-today .positive{font-family:var(--nt-font-mono)}
-#main-content#main-content .assets-page .asset-account-list{display:grid;gap:4px;margin-top:16px}
-#main-content#main-content .assets-page .asset-account-button>span:last-child{font-family:var(--nt-font-mono)}
 #main-content#main-content .assets-page .asset-mono{font-family:var(--nt-font-mono);font-size:14px;line-height:20px}
+/* Wallets (asset-wallets.css): overview card spacing and the wallet page title. */
+#main-content#main-content .assets-page .asset-wallets{margin-top:24px}
+#main-content#main-content .asset-wallet-page h1{font-size:20px;line-height:28px}
 /* 資金記錄: title, kind segments, then one table card (desktop). */
 #main-content#main-content .asset-records{display:flex;flex-direction:column;gap:16px}
 #main-content#main-content .asset-records>h1{margin-top:8px}
@@ -217,18 +218,13 @@
 #main-content#main-content .asset-record-table .asset-record-kind strong{font-weight:600}
 
 @media(max-width:767px){
- /* Overview: 12px rhythm, 16px card padding, key figure 28/34; the donut only repeats the total, so phones drop it. */
+ /* Overview: 12px rhythm, 16px card padding, key figure 28/34. */
  #main-content#main-content .assets-page{padding-top:12px;padding-bottom:24px}
  #main-content#main-content .assets-page .card{padding:16px}
  #main-content#main-content .assets-page .asset-total{font-size:28px;line-height:34px}
  #main-content#main-content .assets-page .asset-actions{margin-top:16px;padding-top:16px}
- #main-content#main-content .assets-page .asset-grid{gap:12px;margin-top:12px}
- #main-content#main-content .assets-page .asset-distribution{display:none}
- #main-content#main-content .assets-page .asset-account-list{margin-top:12px}
- #main-content#main-content .assets-page .asset-account-button{min-height:48px;padding:12px}
- #main-content#main-content .assets-page .asset-coin{padding:12px 0}
- #main-content#main-content .assets-page .asset-coin:last-child{border-bottom:0;padding-bottom:0}
- #main-content#main-content .assets-page .asset-coin small{margin-top:2px}
+ #main-content#main-content .assets-page .asset-wallets{margin-top:12px}
+ #main-content#main-content .asset-wallet-page h1{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
  /* 資金記錄: the top bar names the page; kind segments stick under it and fill the row; one card per record. */
  #main-content#main-content .asset-records{gap:12px}
  #main-content#main-content .asset-records>h1{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}

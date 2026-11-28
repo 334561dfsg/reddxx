@@ -49,7 +49,7 @@
 #main-content :is(.profile-box,.finance-table) h2{font-size:var(--nt-text-card-title);line-height:24px}
 #main-content :is(.news-item,.news-row,.insight-stack) h3{font-size:18px;line-height:27px;font-weight:600}
 #main-content :is(.feature-card,.charity-card,.auth-features) h3{font-size:var(--nt-text-card-title);line-height:24px}
-#main-content :is(.news-row small,.profile-group>a small,.asset-account-button small,.mobile-market-details){font-size:var(--nt-text-caption);line-height:18px}
+#main-content :is(.news-row small,.profile-group>a small,.mobile-market-details){font-size:var(--nt-text-caption);line-height:18px}
 #main-content .finance-table td[data-label]::before{font-size:var(--nt-text-caption);line-height:18px}
 #main-content :is(.news-row p,.auth-features p,.quant-intro p){font-size:var(--nt-text-body);line-height:var(--nt-line-body)}
 /* Native root dialogs and teleported controls cannot rely on #main-content. */

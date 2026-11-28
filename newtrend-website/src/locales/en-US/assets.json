@@ -318,5 +318,31 @@
     "recordLabel": "Demo funds received",
     "demoOnly": "Only the demo account can get demo funds",
     "capReached": "Your demo {{symbol}} balance has reached the {{cap}} limit"
+  },
+  "wallets": {
+    "share": "Share of total",
+    "coinCount": "{{count}} coins",
+    "coinsTitle": "Coins",
+    "search": "Search coin",
+    "hideZero": "Hide zero balances",
+    "empty": "No assets in this account yet",
+    "noMatch": "No coins match",
+    "unknown": "Account not found",
+    "coin": "Coin",
+    "total": "Total",
+    "value": "Value (USDT)",
+    "parts": {
+      "available": "Available",
+      "frozen": "Frozen",
+      "margin": "Position margin",
+      "orderLocked": "In orders",
+      "holding": "Principal held",
+      "pendingReview": "Under review",
+      "redeeming": "Redemption review"
+    },
+    "actions": {
+      "trade": "Trade",
+      "myEarn": "My Earn"
+    }
   }
 }

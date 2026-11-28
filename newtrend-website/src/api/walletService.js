@@ -16,8 +16,8 @@ const positive = value => Number.isFinite(Number(value)) && Number(value) > 0
 // 獲得資產 (user request, 2026-11-28): the demo account has no deposit or withdrawal; it claims simulated USDT instead.
 export const DEMO_CLAIM = Object.freeze({symbol: 'USDT', amount: 10000, cap: 1000000})
 
-export function createWalletApi({accountValues, priceOf, fundPassword = null}) {
-  /** GET /assets/overview?mode= — {accounts: {accountKey: USDT value}, total, balances, prices: {symbol: USDT price}}. */
+export function createWalletApi({accountValues, accountHoldings = () => [], priceOf, fundPassword = null}) {
+  /** GET /assets/overview?mode= — {accounts: {accountKey: USDT value}, total, balances, prices: {symbol: USDT price}, coinCounts: {accountKey: n}}. */
   const getAssetsOverview = (mode, symbols = []) => mockCall(SERVICE, () => {
     const accounts = accountValues(mode)
     return {
@@ -25,6 +25,23 @@ export function createWalletApi({accountValues, priceOf, fundPassword = null}) {
       total: Object.values(accounts).reduce((sum, value) => sum + value, 0),
       balances: snapshot(balancesOf(mode)),
       prices: Object.fromEntries(symbols.map(symbol => [symbol, priceOf(symbol)])),
+      // Coins each account holds (non-zero rows), for the wallet entries.
+      coinCounts: Object.fromEntries(Object.keys(accounts).map(key => [key, accountHoldings(mode, key).filter(row => row.amount > 0).length])),
+    }
+  })
+
+  /**
+   * GET /assets/wallets/:account?mode= — one wallet's coins for its detail page: {account, value, total, rows:
+   * [{symbol, parts: {part: amount}, amount, price, value}]}, total being every account's sum (for the share).
+   */
+  const getWalletDetail = (mode, account) => mockCall(SERVICE, () => {
+    const accounts = accountValues(mode)
+    if (!(account in accounts)) throw new ApiError('assets.wallets.unknown')
+    return {
+      account,
+      value: accounts[account],
+      total: Object.values(accounts).reduce((sum, value) => sum + value, 0),
+      rows: snapshot(accountHoldings(mode, account)),
     }
   })
 
@@ -150,5 +167,5 @@ export function createWalletApi({accountValues, priceOf, fundPassword = null}) {
     return {from, to, amount: value, receive, rate}
   })
 
-  return {getAssetsOverview, listWalletRecords, transferFunds, checkWithdrawal, requestWithdrawal, submitDepositVoucher, claimDemoFunds, spendFunds, listFlashAssets, quoteFlashExchange, flashExchange}
+  return {getAssetsOverview, getWalletDetail, listWalletRecords, transferFunds, checkWithdrawal, requestWithdrawal, submitDepositVoucher, claimDemoFunds, spendFunds, listFlashAssets, quoteFlashExchange, flashExchange}
 }

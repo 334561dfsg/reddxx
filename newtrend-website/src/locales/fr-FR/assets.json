@@ -318,5 +318,31 @@
     "recordLabel": "Fonds démo reçus",
     "demoOnly": "Seul le compte démo peut obtenir des fonds démo",
     "capReached": "Votre solde démo en {{symbol}} a atteint la limite de {{cap}}"
+  },
+  "wallets": {
+    "share": "Part du total",
+    "coinCount": "{{count}} cryptos",
+    "coinsTitle": "Cryptos",
+    "search": "Rechercher une crypto",
+    "hideZero": "Masquer les soldes nuls",
+    "empty": "Aucun actif sur ce compte",
+    "noMatch": "Aucune crypto ne correspond",
+    "unknown": "Compte introuvable",
+    "coin": "Crypto",
+    "total": "Total",
+    "value": "Valeur (USDT)",
+    "parts": {
+      "available": "Disponible",
+      "frozen": "Gelé",
+      "margin": "Marge de position",
+      "orderLocked": "En ordres",
+      "holding": "Capital détenu",
+      "pendingReview": "En cours d’examen",
+      "redeeming": "Rachat en examen"
+    },
+    "actions": {
+      "trade": "Trader",
+      "myEarn": "Mon Earn"
+    }
   }
 }

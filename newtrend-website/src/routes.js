@@ -53,6 +53,7 @@ export const routes=[
  {name:'quant-fund-product',path:'/ai-quant/quant-fund/products/:productId',component:()=>import('./pages/quant/QuantFundProductPage.vue'),meta:{loginRedirect:true}},
  {name:'quant-fund-interest',path:'/ai-quant/quant-fund/positions/:orderId/interest-records',component:()=>import('./pages/quant/QuantFundInterestPage.vue'),meta:{loginRedirect:true}},
  {name:'assets',path:'/assets/:section(overview|transfer|records)?',component:Assets,meta:{loginRedirect:true}},
+ {name:'asset-wallet',path:'/assets/wallet/:wallet(funding|trading|earn|quant-fund)',component:()=>import('./pages/AssetWallet.vue'),meta:{loginRedirect:true}},
  {name:'auth',path:'/:auth(login|register|forgot-password)',component:Auth},
  {name:'news',path:'/news/:id?',component:News},
  {name:'account',path:'/:account(profile|records|notifications|bind-email|bind-phone|change-password|kyc|referrals)/:id?',component:Account,meta:{loginRedirect:true}},

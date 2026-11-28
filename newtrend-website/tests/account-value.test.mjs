@@ -7,7 +7,7 @@ import {createServer} from 'vite'
 
 // accountValue reads the price snapshot through data.js (Vite-only imports), so the modules load through Vite's SSR
 // loader; every store is taken from the same module graph.
-let server, accountValues, totalValue, balanceOf, debit, c2cStateFor, quantFundAccount, walletRecords, earnPortfolioFor, tradeOrdersFor
+let server, accountValues, accountHoldings, ACCOUNT_PARTS, totalValue, balanceOf, debit, c2cStateFor, quantFundAccount, walletRecords, earnPortfolioFor, tradeOrdersFor
 before(async () => {
   globalThis.location = {pathname: '/NewQuantCapital/'}
   const saved = new Map()
@@ -15,7 +15,7 @@ before(async () => {
   globalThis.document = {documentElement: {lang: ''}}
   server = await createServer({root: fileURLToPath(new URL('..', import.meta.url)), server: {middlewareMode: true, hmr: {server: createHttpServer()}}, appType: 'custom'})
   const load = path => server.ssrLoadModule(path)
-  ;({accountValues, totalValue} = await load('/src/server/accountValue.js'))
+  ;({accountValues, accountHoldings, ACCOUNT_PARTS, totalValue} = await load('/src/server/accountValue.js'))
   ;({balanceOf, debit} = await load('/src/mock/ledger.js'))
   ;({c2cStateFor} = await load('/src/server/c2cStore.js'))
   ;({quantFundAccount} = await load('/src/server/quantFundPortfolio.js'))
@@ -55,4 +55,39 @@ test('money that left the available balance but is still the user\'s keeps count
   tradeOrdersFor(DEMO).unshift({id: 't-test', bucket: 'openOrders', quantity: 2, filledQuantity: 0, reserved: {asset: 'USDT', amount: 50}})
   near(totalValue(DEMO), before)
   assert.ok(balanceOf(DEMO, 'USDT') >= 0)
+})
+
+test('each account value is the USDT sum of its per-coin rows, and every row carries the account\'s parts', async () => {
+  const {WALLETS} = await server.ssrLoadModule('/src/utils/assetWallets.js')
+  for (const wallet of WALLETS) assert.deepEqual(wallet.parts, ACCOUNT_PARTS[wallet.key], `${wallet.id} columns match the server`)
+  const values = accountValues(DEMO)
+  for (const [account, value] of Object.entries(values)) {
+    const rows = accountHoldings(DEMO, account)
+    near(rows.reduce((s, row) => s + row.value, 0), value)
+    for (const row of rows) {
+      assert.deepEqual(Object.keys(row.parts), ACCOUNT_PARTS[account])
+      near(Object.values(row.parts).reduce((s, v) => s + v, 0), row.amount)
+    }
+    for (let i = 1; i < rows.length; i++) assert.ok(rows[i - 1].value >= rows[i].value, 'largest value first')
+  }
+  assert.deepEqual(accountHoldings(DEMO, 'nope'), [])
+})
+
+test('funding lists every depositable coin and splits available from frozen', () => {
+  const symbols = accountHoldings('common.demo.real', 'assets.tabs.funding').map(row => row.symbol)
+  for (const symbol of ['USDT', 'USDC', 'BTC', 'ETH', 'SOL', 'DAI']) assert.ok(symbols.includes(symbol), symbol)
+  const usdt = () => accountHoldings(DEMO, 'assets.tabs.funding').find(row => row.symbol === 'USDT')
+  const before = usdt()
+  assert.ok(debit(DEMO, 'USDT', 40))
+  c2cStateFor(DEMO).orders.unshift({id: 'c-split', side: 'sell', symbol: 'USDT', status: 'pending_review', locked: 40})
+  near(usdt().parts.available, before.parts.available - 40)
+  near(usdt().parts.frozen, before.parts.frozen + 40)
+  near(usdt().amount, before.amount)
+})
+
+test('earn rows group by coin; quant fund rows are USDT by order status', () => {
+  earnPortfolioFor(DEMO).holdings.unshift({id: 'h-eth', symbol: 'ETH', principal: 2, status: 'active'})
+  const eth = accountHoldings(DEMO, 'assets.distribution.earnAccount').find(row => row.symbol === 'ETH')
+  assert.ok(eth && eth.parts.holding >= 2)
+  for (const row of accountHoldings(DEMO, 'assets.distribution.quantFundAccount')) assert.equal(row.symbol, 'USDT')
 })

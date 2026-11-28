@@ -318,5 +318,31 @@
     "recordLabel": "모의 자산 지급",
     "demoOnly": "모의 자산은 모의 계정에서만 받을 수 있습니다",
     "capReached": "모의 {{symbol}} 잔액이 한도 {{cap}}에 도달했습니다"
+  },
+  "wallets": {
+    "share": "총자산 대비",
+    "coinCount": "{{count}}개 코인",
+    "coinsTitle": "코인 내역",
+    "search": "코인 검색",
+    "hideZero": "잔액 0 숨기기",
+    "empty": "이 계정에 자산이 없습니다",
+    "noMatch": "일치하는 코인이 없습니다",
+    "unknown": "계정을 찾을 수 없습니다",
+    "coin": "코인",
+    "total": "총액",
+    "value": "USDT 환산",
+    "parts": {
+      "available": "사용 가능",
+      "frozen": "동결",
+      "margin": "포지션 증거금",
+      "orderLocked": "주문 중",
+      "holding": "보유 원금",
+      "pendingReview": "심사 중",
+      "redeeming": "상환 심사 중"
+    },
+    "actions": {
+      "trade": "거래하기",
+      "myEarn": "내 Earn"
+    }
   }
 }
