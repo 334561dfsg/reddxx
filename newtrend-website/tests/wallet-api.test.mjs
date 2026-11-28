@@ -16,7 +16,6 @@ test('overview totals account values and returns requested prices', async () => 
   const overview = await api.getAssetsOverview(DEMO, ['BTC', 'XRP'])
   assert.equal(overview.total, balanceOf(DEMO, 'USDT') + 10)
   assert.deepEqual(overview.prices, {BTC: 50000, XRP: 0})
-  assert.deepEqual(overview.coinCounts, {'assets.tabs.funding': 0, 'assets.tabs.trading': 1})
   overview.balances.USDT = -1
   assert.notEqual(balanceOf(DEMO, 'USDT'), -1, 'snapshot')
 })

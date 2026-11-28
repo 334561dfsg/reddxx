@@ -29,7 +29,6 @@ watch(section,async value=>{if(value!=='transfer')return;await router.replace(pa
 const overview=useRequest(()=>getAssetsOverview(session.mode),{key:()=>session.mode,tags:['wallet','earn','quantFund','strategy','c2c']})
 const ready=computed(()=>overview.status.value==='ready')
 const accountValues=computed(()=>overview.data.value?.accounts||{})
-const coinCounts=computed(()=>overview.data.value?.coinCounts||{})
 const total=computed(()=>overview.data.value?.total||0)
 const {hidden,toggle,masked}=useAmountMask('••••')
 // Demo account: no deposit or withdrawal; 獲得資產 credits simulated USDT (one claim at a time, toast per attempt).
@@ -73,7 +72,7 @@ async function claimFunds(){
      <RouterLink :to="path('/assets/wallet/'+w.id)" class="asset-wallet-link">
       <span class="asset-wallet-name"><span class="asset-wallet-dot" :class="'tone-'+i" aria-hidden="true"></span>{{ $t(w.key) }}</span>
       <span class="asset-wallet-value"><template v-if="ready">{{ masked(money(accountValues[w.key])) }}</template><Skeleton v-else inline width="88px"/> <small>USDT</small></span>
-      <span class="asset-wallet-sub"><template v-if="ready">{{ walletShare(accountValues[w.key],total) }}% · {{ $t('assets.wallets.coinCount',{count:coinCounts[w.key]||0}) }}</template><Skeleton v-else inline width="96px"/></span>
+      <span class="asset-wallet-sub"><template v-if="ready">{{ walletShare(accountValues[w.key],total) }}%</template><Skeleton v-else inline width="96px"/></span>
       <LineIcon name="chevron-right" class="asset-wallet-chevron" aria-hidden="true"/>
      </RouterLink>
     </li>

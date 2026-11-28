@@ -17,7 +17,7 @@ const positive = value => Number.isFinite(Number(value)) && Number(value) > 0
 export const DEMO_CLAIM = Object.freeze({symbol: 'USDT', amount: 10000, cap: 1000000})
 
 export function createWalletApi({accountValues, accountHoldings = () => [], priceOf, fundPassword = null}) {
-  /** GET /assets/overview?mode= — {accounts: {accountKey: USDT value}, total, balances, prices: {symbol: USDT price}, coinCounts: {accountKey: n}}. */
+  /** GET /assets/overview?mode= — {accounts: {accountKey: USDT value}, total, balances, prices: {symbol: USDT price}}. */
   const getAssetsOverview = (mode, symbols = []) => mockCall(SERVICE, () => {
     const accounts = accountValues(mode)
     return {
@@ -25,8 +25,6 @@ export function createWalletApi({accountValues, accountHoldings = () => [], pric
       total: Object.values(accounts).reduce((sum, value) => sum + value, 0),
       balances: snapshot(balancesOf(mode)),
       prices: Object.fromEntries(symbols.map(symbol => [symbol, priceOf(symbol)])),
-      // Coins each account holds (non-zero rows), for the wallet entries.
-      coinCounts: Object.fromEntries(Object.keys(accounts).map(key => [key, accountHoldings(mode, key).filter(row => row.amount > 0).length])),
     }
   })
 
