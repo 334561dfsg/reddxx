@@ -321,7 +321,6 @@
   },
   "wallets": {
     "share": "Anteil am Gesamtvermögen",
-    "coinCount": "{{count}} Coins",
     "coinsTitle": "Coins",
     "search": "Coin suchen",
     "hideZero": "Nullsalden ausblenden",
@@ -339,10 +338,6 @@
       "holding": "Gehaltenes Kapital",
       "pendingReview": "In Prüfung",
       "redeeming": "Rücknahme in Prüfung"
-    },
-    "actions": {
-      "trade": "Handeln",
-      "myEarn": "Mein Earn"
     }
   }
 }

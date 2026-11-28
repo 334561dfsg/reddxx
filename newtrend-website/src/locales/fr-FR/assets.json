@@ -321,7 +321,6 @@
   },
   "wallets": {
     "share": "Part du total",
-    "coinCount": "{{count}} cryptos",
     "coinsTitle": "Cryptos",
     "search": "Rechercher une crypto",
     "hideZero": "Masquer les soldes nuls",
@@ -339,10 +338,6 @@
       "holding": "Capital détenu",
       "pendingReview": "En cours d’examen",
       "redeeming": "Rachat en examen"
-    },
-    "actions": {
-      "trade": "Trader",
-      "myEarn": "Mon Earn"
     }
   }
 }

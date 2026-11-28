@@ -321,7 +321,6 @@
   },
   "wallets": {
     "share": "総資産に占める割合",
-    "coinCount": "{{count}} 銘柄",
     "coinsTitle": "通貨明細",
     "search": "通貨を検索",
     "hideZero": "残高 0 を非表示",
@@ -339,10 +338,6 @@
       "holding": "保有元本",
       "pendingReview": "審査中",
       "redeeming": "償還審査中"
-    },
-    "actions": {
-      "trade": "取引する",
-      "myEarn": "マイ Earn"
     }
   }
 }

@@ -321,7 +321,6 @@
   },
   "wallets": {
     "share": "佔總資產",
-    "coinCount": "{{count}} 種幣",
     "coinsTitle": "幣種明細",
     "search": "搜尋幣種",
     "hideZero": "隱藏 0 餘額",
@@ -339,10 +338,6 @@
       "holding": "持有本金",
       "pendingReview": "審核中",
       "redeeming": "贖回審核中"
-    },
-    "actions": {
-      "trade": "去交易",
-      "myEarn": "我的理財"
     }
   }
 }

@@ -1,10 +1,10 @@
 // The asset centre's four wallets (user decision 2026-11-29): the overview lists them, each opens
 // /assets/wallet/:wallet with its coin list. Names stay the existing account keys; `parts` are the breakdown columns
-// (server/accountValue.js ACCOUNT_PARTS) and `links` the wallet's own shortcuts (route paths, without the site prefix).
+// (server/accountValue.js ACCOUNT_PARTS).
 export const WALLETS = [
   {id: 'funding', key: 'assets.tabs.funding', parts: ['available', 'frozen']},
-  {id: 'trading', key: 'assets.tabs.trading', parts: ['margin', 'orderLocked'], links: [{to: '/trade/futures', label: 'assets.wallets.actions.trade'}]},
-  {id: 'earn', key: 'assets.distribution.earnAccount', parts: ['holding', 'pendingReview'], links: [{to: '/earn/my-earnings', label: 'assets.wallets.actions.myEarn'}]},
+  {id: 'trading', key: 'assets.tabs.trading', parts: ['margin', 'orderLocked']},
+  {id: 'earn', key: 'assets.distribution.earnAccount', parts: ['holding', 'pendingReview']},
   {id: 'quant-fund', key: 'assets.distribution.quantFundAccount', parts: ['holding', 'pendingReview', 'redeeming']},
 ]
 export const WALLET_IDS = WALLETS.map(wallet => wallet.id)

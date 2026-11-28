@@ -321,7 +321,6 @@
   },
   "wallets": {
     "share": "Share of total",
-    "coinCount": "{{count}} coins",
     "coinsTitle": "Coins",
     "search": "Search coin",
     "hideZero": "Hide zero balances",
@@ -339,10 +338,6 @@
       "holding": "Principal held",
       "pendingReview": "Under review",
       "redeeming": "Redemption review"
-    },
-    "actions": {
-      "trade": "Trade",
-      "myEarn": "My Earn"
     }
   }
 }
