@@ -59,7 +59,7 @@ const columns = computed(() => ({
     {...orderCols[0], fixed: 'left'}, ...orderCols.slice(1),
     col('capital', '本金（USDT）', 130, right), col('pnl', '累计盈亏（USDT）', 150, right), col('pnlRate', '收益率', 100, right),
     col('days', '运行周期', 100, right), col('status', '状态', 100), col('createdAt', '提交时间', 170), col('reviewer', '审核人', 140),
-    col('actions', '操作', 220, {fixed: 'right'}),
+    col('actions', '操作', 170, {fixed: 'right'}),
   ],
   'daily-pnl': [
     col('date', '日期', 120, {fixed: 'left'}), ...orderCols, col('capital', '本金（USDT）', 130, right), col('tradeCount', '成交笔数', 100, right),
@@ -171,7 +171,7 @@ async function run(action, args, success) {
 </template>
 
 <style scoped>
-/* Two-character link actions: trim the library's 15px link padding so four actions fit without wide gaps. */
+/* Two-character link actions (at most three: 详情 收益 停止): trim the library's 15px link padding so they fit the 170px column. */
 .strategy-row-actions :deep(.ant-btn-link){padding-inline:4px}
 /* User id as an inline text link: no button box inside the table row. */
 .strategy-user-link{height:auto;padding:0}
