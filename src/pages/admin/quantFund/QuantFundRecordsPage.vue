@@ -1,7 +1,7 @@
 <script setup>
 // 量化基金 ledgers on one page, chosen by route: 申购订单, 赎回审核, 收益记录, 操作日志.
 // Follows the strategy ledger conventions: one input per search field, one fact per single-line column,
-// review/detail in a modal, payouts and logs per order in a drawer, user IDs open the shared user drawer.
+// review/detail in a modal, payouts per order in a drawer, user IDs open the shared user drawer.
 import {computed, ref, shallowRef, watch} from 'vue'
 import {useRoute} from 'vue-router'
 import {message, Button, Space, Tag, TypographyText} from 'ant-design-vue'
@@ -58,7 +58,7 @@ const columns = computed(() => ({
     col('principal', '本金（USDT）', 140, right), col('accruedInterest', '累计收益（USDT）', 150, right), col('accrualCount', '计息天数', 100, right),
     col('status', '状态', 110), col('endReason', '赎回方式', 100), col('returned', '实际返还（USDT）', 150, right),
     col('createdAt', '提交时间', 170), col('interestStartAt', '起息时间', 170), col('lockUntil', '锁定到期', 170),
-    col('reviewer', '审核人', 120), col('actions', '操作', 170, {fixed: 'right'}),
+    col('reviewer', '审核人', 120), col('actions', '操作', 120, {fixed: 'right'}),
   ],
   redemptions: [
     col('requestedAt', '申请时间', 170, {fixed: 'left'}), col('redemptionId', '赎回单号', 210), ...orderCols,
@@ -94,12 +94,11 @@ async function run(action, args, success) {
   try { await quantFundCommand(action, args); message.success(success); closeDialog() } catch (e) { message.error(errorText(e)) }
 }
 
-// Per-order drawer: daily payouts or operation log.
-const drawerOpen = ref(false), drawerId = ref(''), drawerKind = ref('daily'), drawerReturnFocus = shallowRef(null)
+// Per-order daily payouts drawer (the per-order 记录 log button was dropped, user decision 2026-11-29; the 操作日志 page keeps every log).
+const drawerOpen = ref(false), drawerId = ref(''), drawerReturnFocus = shallowRef(null)
 const drawerOrder = computed(() => orderById.value[drawerId.value] || null)
 const drawerPayouts = computed(() => state.value.payouts.filter(r => r.orderId === drawerId.value))
-const drawerLogs = computed(() => state.value.logs.filter(r => r.refId === drawerId.value))
-function openRecords(row, kind, event) { if (drawerOpen.value) return; drawerId.value = row.orderId; drawerKind.value = kind; drawerReturnFocus.value = event.currentTarget; drawerOpen.value = true }
+function openRecords(row, event) { if (drawerOpen.value) return; drawerId.value = row.orderId; drawerReturnFocus.value = event.currentTarget; drawerOpen.value = true }
 
 // User drawer: platform users open their own record; mock users are filled from the fund profile and balance.
 const KYC = {none: USER_KYC_STATUS.NOT_VERIFIED, basic: USER_KYC_STATUS.PENDING, advanced: USER_KYC_STATUS.VERIFIED}
@@ -154,8 +153,7 @@ function showUser(row, event) {
     </Space>
     <Space v-else-if="column.key === 'actions'" :size="8" class="qf-row-actions">
      <Button type="link" @click="open(record, 'detail')">{{ record.status === 'pending_review' ? '审核' : '详情' }}</Button>
-     <Button v-if="record.interestStartAt" type="link" @click="openRecords(record, 'daily', $event)">收益</Button>
-     <Button v-if="record.status !== 'pending_review'" type="link" @click="openRecords(record, 'logs', $event)">记录</Button>
+     <Button v-if="record.interestStartAt" type="link" @click="openRecords(record, $event)">收益</Button>
     </Space>
     <template v-else>{{ record[column.key] ?? '—' }}</template>
    </template>
@@ -177,7 +175,7 @@ function showUser(row, event) {
    </template></template>
   </AdminModal>
 
-  <QuantFundRecordsDrawer :open="drawerOpen" :kind="drawerKind" :order="drawerOrder" :daily="drawerPayouts" :logs="drawerLogs" :return-focus="drawerReturnFocus" @close="drawerOpen = false" @closed="drawerId = ''; drawerReturnFocus = null"/>
+  <QuantFundRecordsDrawer :open="drawerOpen" :order="drawerOrder" :daily="drawerPayouts" :return-focus="drawerReturnFocus" @close="drawerOpen = false" @closed="drawerId = ''; drawerReturnFocus = null"/>
   <UserDetailDrawer :visible="userOpen" :user="detailUser" :return-focus="userReturnFocus" @close="userOpen = false" @closed="detailUser = null; userReturnFocus = null"/>
  </PageShell>
 </template>

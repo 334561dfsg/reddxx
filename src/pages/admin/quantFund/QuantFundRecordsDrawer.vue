@@ -1,15 +1,15 @@
 <script setup>
-// Daily interest records or operation log of one Quant Fund order, each opened by its own button in the 申购订单 list.
+// Daily interest records of one Quant Fund order, opened by 收益 in the 申购订单 list (the operation-log view was
+// removed, user decision 2026-11-29).
 // Same structure as StrategyRecordsDrawer: shared layer lifecycle, no backdrop/Escape close, header close button. Follows EarnHoldingRewardsDrawer: shared layer lifecycle, no
 // backdrop/Escape close, fixed header close button, body-only scrolling.
 import {computed, ref, watch} from 'vue'
 import {Button, Descriptions, DescriptionsItem, Drawer, Table, TypographyText} from 'ant-design-vue'
 import {CloseOutlined} from '@ant-design/icons-vue'
 import {useDialogLifecycle} from '../../../admin/composables/useDialogLifecycle.js'
-import {actionLabels} from '../../../shared/quantFund/client.js'
-import {amount, dateTime} from '../strategy/strategyFormat.js'
+import {amount} from '../strategy/strategyFormat.js'
 
-const props = defineProps({open: Boolean, kind: {type: String, default: 'daily'}, order: Object, daily: {type: Array, default: () => []}, logs: {type: Array, default: () => []}, returnFocus: Object})
+const props = defineProps({open: Boolean, order: Object, daily: {type: Array, default: () => []}, returnFocus: Object})
 const emit = defineEmits(['close', 'closed'])
 const titleRef = ref(null)
 const dialogRef = computed(() => titleRef.value?.closest('.ant-drawer-content'))
@@ -21,15 +21,13 @@ const {phase, layerStyle, requestDialogClose, onAfterEnter, onAfterLeave} = useD
 function markDialog() { const el = dialogRef.value; if (!el) return; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'qf-records-title') }
 async function afterOpenChange(open) { if (open) { markDialog(); await onAfterEnter() } else if (await onAfterLeave()) emit('closed') }
 const page = ref(1)
-watch(() => [props.order?.orderId, props.kind], () => { page.value = 1 })
-const title = computed(() => (props.kind === 'logs' ? '操作记录' : '收益记录'))
+watch(() => props.order?.orderId, () => { page.value = 1 })
 const dailyColumns = [{key: 'date', title: '日期', width: 140}, {key: 'rate', title: '日收益率', width: 120, align: 'right'}, {key: 'amount', title: '当日收益（USDT）', align: 'right'}]
-const logColumns = [{key: 'createdAt', title: '时间', width: 180}, {key: 'action', title: '操作', width: 120}, {key: 'summary', title: '说明'}, {key: 'operator', title: '操作人', width: 140}]
 </script>
 
 <template>
  <Drawer :open="open" placement="right" width="720" :root-class-name="'qf-records-drawer qf-records-' + phase" :closable="false" :mask-closable="false" :keyboard="false" :autofocus="false" :z-index="layerStyle.zIndex" :body-style="{overflowY: 'auto', minHeight: 0}" @after-open-change="afterOpenChange" @close="requestDialogClose">
-  <template #title><div class="qf-records-title"><span id="qf-records-title" ref="titleRef" tabindex="-1">{{ title }}</span><Button type="text" aria-label="关闭" @click="requestDialogClose"><CloseOutlined/></Button></div></template>
+  <template #title><div class="qf-records-title"><span id="qf-records-title" ref="titleRef" tabindex="-1">收益记录</span><Button type="text" aria-label="关闭" @click="requestDialogClose"><CloseOutlined/></Button></div></template>
   <template v-if="order">
    <Descriptions size="small" :column="2">
     <DescriptionsItem label="订单号">{{ order.orderId }}</DescriptionsItem>
@@ -39,18 +37,11 @@ const logColumns = [{key: 'createdAt', title: '时间', width: 180}, {key: 'acti
     <DescriptionsItem label="累计收益"><TypographyText type="success">{{ amount(order.accruedInterest) }} USDT</TypographyText></DescriptionsItem>
     <DescriptionsItem label="计息天数">{{ order.accrualCount }} 天</DescriptionsItem>
    </Descriptions>
-   <TypographyText type="secondary" class="qf-records-count">共 {{ kind === 'logs' ? logs.length : daily.length }} 条</TypographyText>
-     <Table v-if="kind !== 'logs'" size="middle" :columns="dailyColumns" :data-source="daily" row-key="id" :pagination="{current: page, pageSize: 10, total: daily.length, showSizeChanger: false, onChange: v => page = v, hideOnSinglePage: true}" :locale="{emptyText: '暂无收益记录'}">
+   <TypographyText type="secondary" class="qf-records-count">共 {{ daily.length }} 条</TypographyText>
+     <Table size="middle" :columns="dailyColumns" :data-source="daily" row-key="id" :pagination="{current: page, pageSize: 10, total: daily.length, showSizeChanger: false, onChange: v => page = v, hideOnSinglePage: true}" :locale="{emptyText: '暂无收益记录'}">
       <template #bodyCell="{column, record}">
        <template v-if="column.key === 'rate'">{{ record.rate }}%</template>
        <TypographyText v-else-if="column.key === 'amount'" type="success">+{{ amount(record.amount) }}</TypographyText>
-       <template v-else>{{ record[column.key] }}</template>
-      </template>
-     </Table>
-     <Table v-else size="middle" :columns="logColumns" :data-source="logs" row-key="id" :pagination="false" :locale="{emptyText: '暂无记录'}">
-      <template #bodyCell="{column, record}">
-       <template v-if="column.key === 'createdAt'">{{ dateTime(record.createdAt) }}</template>
-       <template v-else-if="column.key === 'action'">{{ actionLabels[record.action] || record.action }}</template>
        <template v-else>{{ record[column.key] }}</template>
       </template>
      </Table>
