@@ -84,17 +84,6 @@
     "empty": "Noch keine Strategie passt zu Ihrem Filter.",
     "loading": "Strategien werden geladen …",
     "subscribe": "Abonnieren",
-    "sortBy": {
-      "label": "Sortieren",
-      "sharpe_desc": "Sharpe-Verhältnis · hoch bis niedrig",
-      "sharpe_asc": "Sharpe-Verhältnis · niedrig bis hoch",
-      "winRate_desc": "Gewinnrate · hoch bis niedrig",
-      "winRate_asc": "Gewinnrate · niedrig bis hoch",
-      "minCapital_desc": "Min. Kapital · hoch bis niedrig",
-      "minCapital_asc": "Min. Kapital · niedrig bis hoch",
-      "period_desc": "Laufzeit · lang bis kurz",
-      "period_asc": "Laufzeit · kurz bis lang"
-    },
     "fields": {
       "winRate": "Gewinnrate",
       "sharpeRatio": "Sharpe-Verhältnis",

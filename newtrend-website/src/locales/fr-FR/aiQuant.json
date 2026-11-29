@@ -84,17 +84,6 @@
     "empty": "Aucune stratégie ne correspond encore à votre filtre.",
     "loading": "Chargement des stratégies…",
     "subscribe": "S'abonner",
-    "sortBy": {
-      "label": "Trier",
-      "sharpe_desc": "Ratio de Sharpe · décroissant",
-      "sharpe_asc": "Ratio de Sharpe · croissant",
-      "winRate_desc": "Taux de réussite · décroissant",
-      "winRate_asc": "Taux de réussite · croissant",
-      "minCapital_desc": "Capital min. · décroissant",
-      "minCapital_asc": "Capital min. · croissant",
-      "period_desc": "Période · longue à courte",
-      "period_asc": "Période · courte à longue"
-    },
     "fields": {
       "winRate": "Taux de réussite",
       "sharpeRatio": "Ratio de Sharpe",

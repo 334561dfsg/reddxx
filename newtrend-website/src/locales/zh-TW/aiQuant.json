@@ -84,17 +84,6 @@
     "empty": "暫無符合篩選的策略。",
     "loading": "正在載入策略…",
     "subscribe": "訂閱",
-    "sortBy": {
-      "label": "排序",
-      "sharpe_desc": "夏普比率 由高到低",
-      "sharpe_asc": "夏普比率 由低到高",
-      "winRate_desc": "勝率 由高到低",
-      "winRate_asc": "勝率 由低到高",
-      "minCapital_desc": "起投金額 由高到低",
-      "minCapital_asc": "起投金額 由低到高",
-      "period_desc": "週期 由長到短",
-      "period_asc": "週期 由短到長"
-    },
     "fields": {
       "winRate": "勝率",
       "sharpeRatio": "夏普比率",

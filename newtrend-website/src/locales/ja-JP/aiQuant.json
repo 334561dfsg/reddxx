@@ -84,17 +84,6 @@
     "empty": "フィルタに一致するストラテジーはまだありません。",
     "loading": "ストラテジーを読み込み中…",
     "subscribe": "購読",
-    "sortBy": {
-      "label": "並べ替え",
-      "sharpe_desc": "シャープレシオ · 高い順",
-      "sharpe_asc": "シャープレシオ · 低い順",
-      "winRate_desc": "勝率 · 高い順",
-      "winRate_asc": "勝率 · 低い順",
-      "minCapital_desc": "最低資金 · 高い順",
-      "minCapital_asc": "最低資金 · 低い順",
-      "period_desc": "期間 · 長い順",
-      "period_asc": "期間 · 短い順"
-    },
     "fields": {
       "winRate": "勝率",
       "sharpeRatio": "シャープレシオ",

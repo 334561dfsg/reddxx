@@ -70,7 +70,7 @@ export async function changeStatusFor(mode, record, kind) {
   await strategyCommand(kind, {subscriptionId: record.id, userId: REAL_USER})
 }
 
-export const strategyFilters = reactive({style: '', market: '', sort: 'sharpe_desc'})
+export const strategyFilters = reactive({style: '', market: ''})
 /** Completes local demo strategies whose end date has passed (the server settles 真實 ones itself). */
 export const refreshStrategies = () => { trackChanges('demo', 'aiQuantRedeem', () => completeExpiredStrategies(strategyAccounts.demo, clock.now())) }
 // Boot state (before the change ledger's seed): settle what already expired without recording it.

@@ -84,17 +84,6 @@
     "empty": "필터에 맞는 전략이 아직 없습니다.",
     "loading": "전략 불러오는 중…",
     "subscribe": "구독",
-    "sortBy": {
-      "label": "정렬",
-      "sharpe_desc": "샤프 지수 · 높은 순",
-      "sharpe_asc": "샤프 지수 · 낮은 순",
-      "winRate_desc": "승률 · 높은 순",
-      "winRate_asc": "승률 · 낮은 순",
-      "minCapital_desc": "최소 자본 · 높은 순",
-      "minCapital_asc": "최소 자본 · 낮은 순",
-      "period_desc": "기간 · 긴 순",
-      "period_asc": "기간 · 짧은 순"
-    },
     "fields": {
       "winRate": "승률",
       "sharpeRatio": "샤프 지수",

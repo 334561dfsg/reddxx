@@ -379,7 +379,7 @@ Site-wide (extended from Finance / AI Quant the same day): 安全郵箱 binding,
 
 ## AI strategy page hero (user decision, 2026-11-29)
 
-`/ai-quant/strategy` (`pages/Strategy.vue`) has no hero at all (title, description, 瀏覽策略, chart and stat cards removed): it opens on 今日精選 below the section switch, with a visually hidden 策略模板 h1.
+`/ai-quant/strategy` (`pages/Strategy.vue`) has no hero at all (title, description, 瀏覽策略, chart and stat cards removed): it opens on 今日精選 below the section switch, with a visually hidden 策略模板 h1. The 策略模板 list has no sort control: it keeps the admin 排序權重 order, with the style and market filters only.
 
 ## Earn products page header (user decision, 2026-11-29)
 

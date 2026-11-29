@@ -84,17 +84,6 @@
     "empty": "No strategies match your filter yet.",
     "loading": "Loading strategies…",
     "subscribe": "Subscribe",
-    "sortBy": {
-      "label": "Sort",
-      "sharpe_desc": "Sharpe ratio · high to low",
-      "sharpe_asc": "Sharpe ratio · low to high",
-      "winRate_desc": "Win rate · high to low",
-      "winRate_asc": "Win rate · low to high",
-      "minCapital_desc": "Min capital · high to low",
-      "minCapital_asc": "Min capital · low to high",
-      "period_desc": "Period · long to short",
-      "period_asc": "Period · short to long"
-    },
     "fields": {
       "winRate": "Win rate",
       "sharpeRatio": "Sharpe ratio",

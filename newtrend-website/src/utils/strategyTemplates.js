@@ -11,11 +11,9 @@ export const strategyTerms = [
 export function enrichStrategies(items) {
  return items.map((s,i)=>{const [max,minDays,maxDays,trades,symbols]=strategyTerms[i];return {...s,max,minDays,maxDays,trades,symbols,fee:.001,maxOpenTrades:3}})
 }
-export function filterStrategies(items,style='',market='',sort='sharpe_desc') {
- const [key,direction]=sort.split('_'),sign=direction==='asc'?1:-1
- // Reference comparator: capital ties fall back to maximum capital, period ties to maximum days; other ties keep catalog order.
- const compare={sharpe:(a,b)=>a.sharpe-b.sharpe,winRate:(a,b)=>a.win-b.win,minCapital:(a,b)=>a.min-b.min||a.max-b.max,period:(a,b)=>a.minDays-b.minDays||a.maxDays-b.maxDays}[key]||((a,b)=>a.sharpe-b.sharpe)
- return items.filter(s=>(!style||s.style===style)&&(!market||s.market===market)).sort((a,b)=>compare(a,b)*sign||a.id-b.id)
+/** Style / market filter. Keeps the catalogue order, i.e. the admin 排序權重 (user decision 2026-11-29: no sort control). */
+export function filterStrategies(items,style='',market='') {
+ return items.filter(s=>(!style||s.style===style)&&(!market||s.market===market))
 }
 /** Reference spotlight: best Sharpe per style (conservative, balanced, aggressive), then top up to three by Sharpe. */
 export function pickFeatured(items) {

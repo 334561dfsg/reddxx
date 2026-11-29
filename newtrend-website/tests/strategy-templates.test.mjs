@@ -28,21 +28,13 @@ test('pause/resume guard transitions and stop returns principal exactly once',()
  assert.throws(()=>changeStrategyStatus(account,'one','resume'),/conflict/)
  assert.equal(account.balance,100000)
 })
-test('combined filters and all sort dimensions operate without modifying the catalog',()=>{
- const items=[{id:1,style:'a',market:'x',sharpe:1,win:50,min:100,minDays:7},{id:2,style:'a',market:'y',sharpe:2,win:80,min:500,minDays:30}]
- assert.deepEqual(filterStrategies(items,'a','x').map(s=>s.id),[1])
+test('filters combine style and market and keep the catalogue (sort weight) order without modifying it',()=>{
+ // User decision 2026-11-29: no sort control; the list follows the admin 排序權重 order of the catalogue.
+ const items=[{id:2,style:'a',market:'x',sharpe:1},{id:1,style:'a',market:'x',sharpe:2},{id:3,style:'a',market:'y',sharpe:3}]
+ assert.deepEqual(filterStrategies(items,'a','x').map(s=>s.id),[2,1])
  assert.deepEqual(filterStrategies(items,'b','x'),[])
- for(const key of ['sharpe','winRate','minCapital','period']){
- assert.deepEqual(filterStrategies(items,'','',key+'_desc').map(s=>s.id),[2,1])
- assert.deepEqual(filterStrategies(items,'','',key+'_asc').map(s=>s.id),[1,2])
- }
- assert.deepEqual(items.map(s=>s.id),[1,2])
-})
-test('capital and period sorts break ties like the reference',()=>{
- const items=[{id:1,min:100,max:500,minDays:7,maxDays:30,sharpe:1,win:1},{id:2,min:100,max:900,minDays:7,maxDays:90,sharpe:1,win:1}]
- assert.deepEqual(filterStrategies(items,'','','minCapital_desc').map(s=>s.id),[2,1])
- assert.deepEqual(filterStrategies(items,'','','minCapital_asc').map(s=>s.id),[1,2])
- assert.deepEqual(filterStrategies(items,'','','period_desc').map(s=>s.id),[2,1])
+ assert.deepEqual(filterStrategies(items).map(s=>s.id),[2,1,3])
+ assert.deepEqual(items.map(s=>s.id),[2,1,3])
 })
 test('featured picks the best Sharpe per style, then tops up to three',()=>{
  const s=(id,style,sharpe)=>({id,style:'aiQuant.style.'+style,sharpe})
