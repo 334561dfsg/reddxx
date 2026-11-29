@@ -92,11 +92,10 @@ const current = computed(() => subById.value[selectedId.value] || null)
 const currentSettlement = computed(() => state.value.settlements.find(r => r.subscriptionId === selectedId.value) || null)
 function open(row, kind) { selectedId.value = row.subscriptionId; rejecting.value = false; dialog.value = kind }
 function closeDialog() { dialog.value = '' }
-// Records drawer: its own selection so it never fights the detail/force-stop dialogs.
-const drawerOpen = ref(false), drawerId = ref(''), drawerKind = ref('daily'), drawerReturnFocus = shallowRef(null)
+// Daily P&L drawer (the per-order 记录 log button was dropped, user decision 2026-11-29; the 操作日志 page keeps every log): its own selection so it never fights the detail/force-stop dialogs.
+const drawerOpen = ref(false), drawerId = ref(''), drawerReturnFocus = shallowRef(null)
 const drawerSub = computed(() => subById.value[drawerId.value] || null)
 const drawerDaily = computed(() => state.value.dailyPnl.filter(r => r.subscriptionId === drawerId.value))
-const drawerLogs = computed(() => state.value.logs.filter(r => r.refId === drawerId.value))
 // User drawer, as in Earn/Lending: platform users open their own record; strategy mock users (USR-DEMO, USR-1002…)
 // have no platform account, so their drawer is filled from the strategy profile and balance, marked as simulated.
 const KYC = {none: USER_KYC_STATUS.NOT_VERIFIED, basic: USER_KYC_STATUS.PENDING, advanced: USER_KYC_STATUS.VERIFIED}
@@ -114,7 +113,7 @@ function showUser(row, event) {
   userReturnFocus.value = event.currentTarget
   userOpen.value = true
 }
-function openRecords(row, kind, event) { if (drawerOpen.value) return; drawerId.value = row.subscriptionId; drawerKind.value = kind; drawerReturnFocus.value = event.currentTarget; drawerOpen.value = true }
+function openRecords(row, event) { if (drawerOpen.value) return; drawerId.value = row.subscriptionId; drawerReturnFocus.value = event.currentTarget; drawerOpen.value = true }
 const dialogTitle = computed(() => ({detail: current.value?.status === 'pending_review' ? '审核策略订阅' : '策略详情', forceStop: '强制停止策略'})[dialog.value] || '')
 async function run(action, args, success) {
   if (busy.value) return
@@ -146,8 +145,7 @@ async function run(action, args, success) {
     <Space v-else-if="column.key === 'actions'" :size="8" class="strategy-row-actions">
      <Button v-if="record.status === 'pending_review'" type="link" @click="open(record, 'detail')">审核</Button>
      <Button v-else type="link" @click="open(record, 'detail')">详情</Button>
-     <Button v-if="record.runningAt" type="link" @click="openRecords(record, 'daily', $event)">收益</Button>
-     <Button v-if="record.status !== 'pending_review'" type="link" @click="openRecords(record, 'logs', $event)">记录</Button>
+     <Button v-if="record.runningAt" type="link" @click="openRecords(record, $event)">收益</Button>
      <Button v-if="['initializing', 'running', 'paused'].includes(record.status)" type="link" danger @click="open(record, 'forceStop')">停止</Button>
     </Space>
     <template v-else>{{ record[column.key] ?? '—' }}</template>
@@ -167,7 +165,7 @@ async function run(action, args, success) {
     <p>将立即结束该策略，按 本金 {{ amount(current.capital) }} + 累计盈亏 {{ signed(current.pnl) }} = {{ amount(Math.max(0, current.capital + current.pnl)) }} USDT 返还给用户，结束原因记为「后台强制停止」。此操作不能撤销。</p></div>
   </AdminModal>
 
-  <StrategyRecordsDrawer :open="drawerOpen" :kind="drawerKind" :sub="drawerSub" :daily="drawerDaily" :logs="drawerLogs" :return-focus="drawerReturnFocus" @close="drawerOpen = false" @closed="drawerId = ''; drawerReturnFocus = null"/>
+  <StrategyRecordsDrawer :open="drawerOpen" :sub="drawerSub" :daily="drawerDaily" :return-focus="drawerReturnFocus" @close="drawerOpen = false" @closed="drawerId = ''; drawerReturnFocus = null"/>
   <UserDetailDrawer :visible="userOpen" :user="detailUser" :return-focus="userReturnFocus" @close="userOpen = false" @closed="detailUser = null; userReturnFocus = null"/>
  </PageShell>
 </template>
