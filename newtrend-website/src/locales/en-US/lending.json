@@ -93,5 +93,13 @@
   "appliedAt": "Applied at",
   "afterApproval": "Starts after approval",
   "penaltyRate": "Daily overdue rate",
-  "repayPlaceholder": "Enter repayment amount"
+  "repayPlaceholder": "Enter repayment amount",
+  "overdueNotice": {
+    "title": "Overdue by {{days}} days",
+    "withinGrace": "Please repay soon. Overdue interest accrues at {{rate}}% per day; after the {{grace}}-day grace period the platform may dispose of the collateral to cover the debt.",
+    "pastGrace": "The {{grace}}-day grace period has passed: the platform may dispose of the collateral at any time to cover the debt. Please repay now. Overdue interest accrues at {{rate}}% per day.",
+    "disposedTitle": "Collateral disposed",
+    "disposedOverdue": "The loan stayed overdue past the grace period, so the platform disposed of the collateral to cover the debt and returned the rest.",
+    "disposedRatio": "The collateral ratio reached the disposal line, so the platform disposed of the collateral to cover the debt and returned the rest."
+  }
 }

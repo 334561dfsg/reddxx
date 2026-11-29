@@ -145,3 +145,7 @@
 .loan-detail-action .loan-action-buttons{display:flex;gap:8px;flex-shrink:0}
 .loan-detail-action :is(.earn-buy,.outline-button){flex-shrink:0;min-width:120px;min-height:40px;padding:8px 20px;border-radius:var(--nt-radius-pill);font-size:14px}
 @media(max-width:767px){.loan-detail-action :is(.earn-buy,.outline-button){min-height:44px}.loan-detail-action>.earn-buy,.loan-detail-action>.outline-button{min-width:0;flex:0 0 auto}}
+/* Overdue / disposed notice on the loan detail (user decision 2026-11-29). */
+.loan-order-page .loan-overdue-notice{display:grid;gap:6px;padding:16px 20px;border:1px solid #e34a6840;border-radius:var(--nt-radius-card);background:#e34a6814}
+.loan-overdue-notice h3{margin:0;font-size:15px;line-height:22px;font-weight:600;color:#ff8299}
+.loan-overdue-notice p{margin:0;font-size:13px;line-height:20px;color:var(--nt-text-dim)}

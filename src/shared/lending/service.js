@@ -9,10 +9,12 @@ export function createLendingService() {
   read() { accrue(state);return structuredClone(state) },
   command(action,args) {
    if(action==='saveRiskPolicy') {
-    const p=args.policy,before=structuredClone(state.riskPolicy)
+    const before=structuredClone(state.riskPolicy)
+    // A save without overdueGraceDays keeps the current grace period (field added 2026-11-29).
+    const p=args.policy&&{...args.policy,overdueGraceDays:args.policy.overdueGraceDays??before.overdueGraceDays??3}
     if(args.expectedPolicy&&JSON.stringify(args.expectedPolicy)!==JSON.stringify(before))throw new Error('stale')
-    if(!p||!Number.isFinite(p.collateralWarningThreshold)||!Number.isFinite(p.collateralDisposalThreshold)||p.collateralWarningThreshold<=0||p.collateralDisposalThreshold<=p.collateralWarningThreshold||p.collateralDisposalThreshold>100||typeof p.overdueDeductEnabled!=='boolean')throw new Error('riskPolicy')
-    state.riskPolicy={collateralWarningThreshold:p.collateralWarningThreshold,collateralDisposalThreshold:p.collateralDisposalThreshold,overdueDeductEnabled:p.overdueDeductEnabled}
+    if(!p||!Number.isFinite(p.collateralWarningThreshold)||!Number.isFinite(p.collateralDisposalThreshold)||p.collateralWarningThreshold<=0||p.collateralDisposalThreshold<=p.collateralWarningThreshold||p.collateralDisposalThreshold>100||typeof p.overdueDeductEnabled!=='boolean'||!Number.isInteger(p.overdueGraceDays)||p.overdueGraceDays<0||p.overdueGraceDays>30)throw new Error('riskPolicy')
+    state.riskPolicy={collateralWarningThreshold:p.collateralWarningThreshold,collateralDisposalThreshold:p.collateralDisposalThreshold,overdueDeductEnabled:p.overdueDeductEnabled,overdueGraceDays:p.overdueGraceDays}
     state.logs.unshift({id:`RISK-${Date.now()}-${state.logs.length}`,module:'risk',action:'saveRiskPolicy',summary:'保存风控设置',before,after:structuredClone(state.riskPolicy),operator:'管理员（模拟）',createdAt:Date.now()})
    }else if(action==='setProductStatus') {
     const index=state.products.findIndex(p=>p.productId===args.productId)

@@ -93,5 +93,13 @@
   "appliedAt": "申請時間",
   "afterApproval": "審核通過後起息",
   "penaltyRate": "逾期日費率",
-  "repayPlaceholder": "請輸入還款金額"
+  "repayPlaceholder": "請輸入還款金額",
+  "overdueNotice": {
+    "title": "已逾期 {{days}} 天",
+    "withinGrace": "請盡快還款。逾期期間每日按 {{rate}}% 收取逾期利息；寬限期 {{grace}} 天，超過後平台可處置質押資產抵扣欠款。",
+    "pastGrace": "已超過 {{grace}} 天寬限期，平台可隨時處置質押資產抵扣欠款，請立即還款。逾期利息每日按 {{rate}}% 計收。",
+    "disposedTitle": "已處置質押",
+    "disposedOverdue": "借款逾期超過寬限期，平台已處置質押資產抵扣欠款，剩餘質押已退回。",
+    "disposedRatio": "質押率達到處置線，平台已處置質押資產抵扣欠款，剩餘質押已退回。"
+  }
 }

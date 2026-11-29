@@ -8,7 +8,7 @@ const requireValue = (ok, code) => { if (!ok) throw new Error(code) }
 export function createLedger(products = []) {
   return { version: 1, products, orders: [], repayments: [], logs: [], entries: [], requests: [],
     profiles: {'USR-DEMO':{verificationLevel:'basic',vipLevel:1,simulated:true}},
-    riskPolicy: {collateralWarningThreshold:85,collateralDisposalThreshold:95,overdueDeductEnabled:true},
+    riskPolicy: {collateralWarningThreshold:85,collateralDisposalThreshold:95,overdueDeductEnabled:true,overdueGraceDays:3},
     balances: {'USR-DEMO': {USDT: 100000, USDC: 100000, BTC: 10, ETH: 100, BNB: 100, SOL: 1000}},
     prices: {USDT: 1, USDC: 1, BUSD: 1, DAI: 1, BTC: 50000, ETH: 3000, BNB: 400, SOL: 150} }
 }
@@ -34,8 +34,19 @@ export function accrue(s, now = Date.now()) {
       o.accruedAt += days*day
     }
     o.totalDebt = money(o.principal + o.interestAccrued + o.overduePenaltyAccrued)
-    if(now>=o.maturityAt) o.status='overdue'
+    if(now>=o.maturityAt) { o.status='overdue'; o.overdueDays=Math.max(1,Math.ceil((now-o.maturityAt)/day)) }
   }
+}
+/**
+ * Why an order's collateral may be disposed by an admin, or '' (user decision 2026-11-29): 'overdue' once the loan is
+ * overdue for more than its snapshotted grace days, 'ratio' once debt / collateral value reaches the disposal threshold.
+ * Requires locked collateral and the manual-disposal permission; never automatic.
+ */
+export function disposalReason(s, o) {
+  if (!['active','repaying','overdue'].includes(o.status) || o.collateralStatus!=='locked' || !o.overdueDeductEnabled) return ''
+  if (o.status==='overdue' && (o.overdueDays||0) > (o.overdueGraceDays ?? 3)) return 'overdue'
+  const value = o.collateralAmount*(s.prices[o.collateralType]||0)
+  return value>0 && o.totalDebt/value*100>=o.collateralDisposalThreshold ? 'ratio' : ''
 }
 // Mutate a private draft only; caller commits after every validation succeeds.
 export function transact(source, action, args, now = Date.now()) {
@@ -61,7 +72,7 @@ export function transact(source, action, args, now = Date.now()) {
       eligibilitySnapshot:{minVerificationLevel:p.minVerificationLevel,minVipLevel:p.minVipLevel,...s.profiles[uid]},
       loanCurrency:p.loanCurrency,loanAmount:amount,principal:0,totalDebt:0,loanDuration:days,dailyRate:term.dailyRate,interestRate:annualLoanRate(term.dailyRate),
       overduePenaltyRate:Number(p.overduePenaltyRate||0),collateralWarningThreshold:s.riskPolicy.collateralWarningThreshold,
-      collateralDisposalThreshold:s.riskPolicy.collateralDisposalThreshold,overdueDeductEnabled:s.riskPolicy.overdueDeductEnabled,
+      collateralDisposalThreshold:s.riskPolicy.collateralDisposalThreshold,overdueDeductEnabled:s.riskPolicy.overdueDeductEnabled,overdueGraceDays:s.riskPolicy.overdueGraceDays??3,
       collateralType:enabled?currency:'',collateralAmount:qty,collateralStatus:enabled?'locked':'none',
       status:'pending',interestAccrued:0,overduePenaltyAccrued:0,createTime:now,interestStartAt:null,maturityAt:null,reviewer:''}
     if(enabled)entry(s,o,currency,-qty,'collateral_reserve',now)
@@ -92,7 +103,9 @@ export function transact(source, action, args, now = Date.now()) {
     }else if(action==='liquidate') {
       requireValue(['active','repaying','overdue'].includes(o.status)&&o.collateralStatus==='locked'&&o.overdueDeductEnabled,'status')
       const value=money(o.collateralAmount*s.prices[o.collateralType])
-      requireValue(value>0&&o.totalDebt/value*100>=o.collateralDisposalThreshold,'threshold')
+      const reason=disposalReason(s,o)
+      requireValue(value>0&&reason,'threshold')
+      o.disposalReason=reason
       const surplus=Math.max(0,value-o.totalDebt), recovered=Math.min(value,o.totalDebt)
       if(surplus)entry(s,o,o.collateralType,money(surplus/s.prices[o.collateralType]),'collateral_surplus',now)
       o.shortfall=money(Math.max(0,o.totalDebt-value));o.settledDebt=o.totalDebt;o.collateralStatus='deducted';o.status='liquidated'

@@ -209,3 +209,21 @@ test('eligibility options validate and unrestricted products accept lowest profi
  const s=seedLending();s.profiles['USR-DEMO']={verificationLevel:'none',vipLevel:0,simulated:true}
  assert.equal(apply(s).orders[0].status,'pending')
 })
+test('overdue loans may be disposed only after the snapshotted grace days, with the reason recorded',()=>{
+ // User decision 2026-11-29: overdue past the grace period allows manual disposal even below the disposal ratio.
+ let s=approve(apply());const id=s.orders[0].orderId,o=()=>s.orders.find(x=>x.orderId===id)
+ assert.equal(o().overdueGraceDays,3)
+ const maturity=o().maturityAt
+ accrue(s,maturity+2*day);assert.equal(o().status,'overdue');assert.equal(o().overdueDays,2)
+ assert.throws(()=>transact(s,'liquidate',{requestId:'liq-early',orderId:id},maturity+2*day),/threshold/)
+ s=transact(s,'liquidate',{requestId:'liq',orderId:id,actor:'管理员（模拟）'},maturity+4*day)
+ assert.equal(o().status,'liquidated');assert.equal(o().disposalReason,'overdue');assert.equal(o().collateralStatus,'deducted')
+})
+test('risk policy saves a 0–30 day overdue grace period for new applications',()=>{
+ const service=createLendingService()
+ const policy={collateralWarningThreshold:80,collateralDisposalThreshold:90,overdueDeductEnabled:true}
+ assert.throws(()=>service.command('saveRiskPolicy',{policy:{...policy,overdueGraceDays:31}}),/riskPolicy/)
+ assert.throws(()=>service.command('saveRiskPolicy',{policy:{...policy,overdueGraceDays:1.5}}),/riskPolicy/)
+ service.command('saveRiskPolicy',{policy:{...policy,overdueGraceDays:7}})
+ assert.equal(service.read().riskPolicy.overdueGraceDays,7)
+})

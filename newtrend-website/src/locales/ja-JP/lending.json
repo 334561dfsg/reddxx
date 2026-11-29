@@ -93,5 +93,13 @@
   "appliedAt": "申請日時",
   "afterApproval": "承認後に開始",
   "penaltyRate": "延滞日利",
-  "repayPlaceholder": "返済額を入力"
+  "repayPlaceholder": "返済額を入力",
+  "overdueNotice": {
+    "title": "{{days}} 日延滞中",
+    "withinGrace": "お早めにご返済ください。延滞中は 1 日あたり {{rate}}% の延滞利息がかかります。猶予期間 {{grace}} 日を過ぎると、プラットフォームが担保を処分して債務に充当できます。",
+    "pastGrace": "猶予期間 {{grace}} 日を過ぎました。プラットフォームはいつでも担保を処分して債務に充当できます。今すぐご返済ください。延滞利息は 1 日 {{rate}}% です。",
+    "disposedTitle": "担保処分済み",
+    "disposedOverdue": "猶予期間を過ぎても延滞したため、担保を処分して債務に充当し、残りの担保を返却しました。",
+    "disposedRatio": "担保率が処分ラインに達したため、担保を処分して債務に充当し、残りの担保を返却しました。"
+  }
 }

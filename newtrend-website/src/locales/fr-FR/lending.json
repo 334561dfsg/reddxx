@@ -93,5 +93,13 @@
   "appliedAt": "Date de demande",
   "afterApproval": "Début après validation",
   "penaltyRate": "Taux journalier de retard",
-  "repayPlaceholder": "Saisissez le montant à rembourser"
+  "repayPlaceholder": "Saisissez le montant à rembourser",
+  "overdueNotice": {
+    "title": "En retard de {{days}} jours",
+    "withinGrace": "Veuillez rembourser rapidement. Intérêts de retard : {{rate}} % par jour ; après le délai de grâce de {{grace}} jours, la plateforme peut liquider la garantie pour couvrir la dette.",
+    "pastGrace": "Le délai de grâce de {{grace}} jours est dépassé : la plateforme peut liquider la garantie à tout moment pour couvrir la dette. Remboursez maintenant. Intérêts de retard : {{rate}} % par jour.",
+    "disposedTitle": "Garantie liquidée",
+    "disposedOverdue": "Le prêt est resté en retard au-delà du délai de grâce : la garantie a été liquidée pour couvrir la dette et le reste restitué.",
+    "disposedRatio": "Le ratio de garantie a atteint le seuil de liquidation : la garantie a été liquidée pour couvrir la dette et le reste restitué."
+  }
 }

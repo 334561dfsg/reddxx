@@ -93,5 +93,13 @@
   "appliedAt": "Beantragt am",
   "afterApproval": "Beginn nach Genehmigung",
   "penaltyRate": "Täglicher Verzugszins",
-  "repayPlaceholder": "Rückzahlungsbetrag eingeben"
+  "repayPlaceholder": "Rückzahlungsbetrag eingeben",
+  "overdueNotice": {
+    "title": "{{days}} Tage überfällig",
+    "withinGrace": "Bitte bald zurückzahlen. Verzugszinsen: {{rate}} % pro Tag; nach der Karenzzeit von {{grace}} Tagen darf die Plattform die Sicherheiten zur Tilgung verwerten.",
+    "pastGrace": "Die Karenzzeit von {{grace}} Tagen ist abgelaufen: Die Plattform darf die Sicherheiten jederzeit zur Tilgung verwerten. Bitte jetzt zurückzahlen. Verzugszinsen: {{rate}} % pro Tag.",
+    "disposedTitle": "Sicherheiten verwertet",
+    "disposedOverdue": "Der Kredit blieb über die Karenzzeit hinaus überfällig; die Sicherheiten wurden zur Tilgung verwertet und der Rest zurückgegeben.",
+    "disposedRatio": "Die Beleihungsquote erreichte die Verwertungsgrenze; die Sicherheiten wurden zur Tilgung verwertet und der Rest zurückgegeben."
+  }
 }

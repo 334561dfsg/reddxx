@@ -93,5 +93,13 @@
   "appliedAt": "신청 일시",
   "afterApproval": "승인 후 시작",
   "penaltyRate": "연체 일일 금리",
-  "repayPlaceholder": "상환 금액 입력"
+  "repayPlaceholder": "상환 금액 입력",
+  "overdueNotice": {
+    "title": "{{days}}일 연체",
+    "withinGrace": "빨리 상환해 주세요. 연체 기간에는 매일 {{rate}}%의 연체 이자가 부과되며, 유예 기간 {{grace}}일이 지나면 플랫폼이 담보를 처분해 부채를 상환할 수 있습니다.",
+    "pastGrace": "유예 기간 {{grace}}일이 지났습니다. 플랫폼은 언제든 담보를 처분해 부채를 상환할 수 있으니 지금 상환해 주세요. 연체 이자는 매일 {{rate}}%입니다.",
+    "disposedTitle": "담보 처분 완료",
+    "disposedOverdue": "유예 기간이 지나도록 연체되어 담보를 처분해 부채를 상환하고 남은 담보를 돌려드렸습니다.",
+    "disposedRatio": "담보 비율이 처분선에 도달해 담보를 처분해 부채를 상환하고 남은 담보를 돌려드렸습니다."
+  }
 }

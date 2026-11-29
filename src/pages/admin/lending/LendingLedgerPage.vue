@@ -5,6 +5,7 @@ import {useRoute,useRouter} from 'vue-router'
 import {message,Alert,Button,Space,Tag,TypographyText} from 'ant-design-vue'
 import {useLendingFeed,lendingCommand,statusLabels,actionLabels,errorLabels} from '../../../shared/lending/client.js'
 import {loanRateRange} from '../../../shared/lending/terms.js'
+import {disposalReason} from '../../../shared/lending/domain.js'
 import LendingOrderDetails from './LendingOrderDetails.vue'
 import AdminTable from '../earn/EarnAdminTable.vue'
 import SearchForm from '../earn/EarnSearchForm.vue'
@@ -49,7 +50,9 @@ const current=computed(()=>state.value.orders.find(o=>o.orderId===selected.value
 const related=computed(()=>state.value.entries.filter(e=>e.orderId===current.value?.orderId))
 const repayments=computed(()=>state.value.repayments.filter(e=>e.orderId===current.value?.orderId))
 const collateralValue=o=>(o.collateralAmount||0)*(state.value.prices[o.collateralType]||0)
-const riskStatus=o=>o.collateralStatus!=='locked'?'不适用':o.status==='pending'?'待放款':risk(o)>=o.collateralDisposalThreshold?'达到处置线':risk(o)>=o.collateralWarningThreshold?'风险预警':'正常'
+// Overdue past the grace days may be disposed too (user decision 2026-11-29); see disposalReason in shared/lending/domain.js.
+const canDispose=o=>Boolean(disposalReason(state.value,o))
+const riskStatus=o=>o.collateralStatus!=='locked'?'不适用':o.status==='pending'?'待放款':o.status==='overdue'&&(o.overdueDays||0)>(o.overdueGraceDays??3)?'逾期超过宽限期':risk(o)>=o.collateralDisposalThreshold?'达到处置线':risk(o)>=o.collateralWarningThreshold?'风险预警':'正常'
 const risk=o=>o?.collateralAmount?o.totalDebt/(o.collateralAmount*state.value.prices[o.collateralType])*100:0
 function open(row,kind='detail'){failure.value='';selected.value=row;action.value=kind}
 function showStatus(p){statusProduct.value=JSON.parse(JSON.stringify(p));failure.value='';action.value='productStatus'}
@@ -74,7 +77,7 @@ watch(mode,()=>{reset();action.value='';selected.value=null})
   <template #cell="{column,record}">
    <Space v-if="column.key==='actions'" :size="8">
     <template v-if="mode==='products'"><Button type="link" @click="edit(record)">编辑</Button><Button type="link" :danger="record.status==='active'" @click="showStatus(record)">{{record.status==='active'?'下架':'上架'}}</Button></template>
-    <template v-else><Button type="link" @click="open(record)">{{record.status==='pending'?'审核':'详情'}}</Button><Button v-if="['active','repaying','overdue'].includes(record.status)&&record.collateralStatus==='locked'&&record.overdueDeductEnabled&&risk(record)>=record.collateralDisposalThreshold" type="link" danger @click="open(record,'liquidate')">处置质押</Button></template>
+    <template v-else><Button type="link" @click="open(record)">{{record.status==='pending'?'审核':'详情'}}</Button><Button v-if="['active','repaying','overdue'].includes(record.status)&&canDispose(record)" type="link" danger @click="open(record,'liquidate')">处置质押</Button></template>
    </Space>
    <Space v-else-if="mode==='orders'&&column.key==='orderId'" direction="vertical" :size="0"><TypographyText copyable>{{record.orderId}}</TypographyText><TypographyText type="secondary">{{record.productName}}</TypographyText></Space>
    <Space v-else-if="column.key==='terms'" direction="vertical" :size="0"><TypographyText>{{record.loanDuration}} 天</TypographyText><TypographyText type="secondary">{{Number(record.dailyRate??record.interestRate/365)}}% / 日</TypographyText></Space>
@@ -93,7 +96,7 @@ watch(mode,()=>{reset();action.value='';selected.value=null})
  <LedgerModal :open="!!action&&action!=='productStatus'" :width="960" :title="action==='liquidate'?'确认处置质押':current?.status==='pending'?'审核借款':'借款详情'" :busy="busy" :confirm-text="action==='liquidate'?'确认处置':''" :danger="action==='liquidate'" @close="action=''" @confirm="run('liquidate')">
   <FeedbackToast v-if="failure" type="error" :source="() => (failure) ? ((failure)) : ''"></FeedbackToast>
   <template v-if="current">
-   <Alert v-if="action==='liquidate'" type="warning" message="将按 Mock 行情估值处置已锁定质押，退回剩余质押；不足部分记录为结清损失。此操作不能撤销。"/>
+   <Alert v-if="action==='liquidate'" type="warning" :message="(disposalReason(state,current)==='overdue'?`已逾期 ${current.overdueDays} 天，超过 ${current.overdueGraceDays??3} 天宽限期。`:'质押率已达到处置线。')+'将按 Mock 行情估值处置已锁定质押抵扣待还本息，退回剩余质押；不足部分记录为结清损失。此操作不能撤销。'"/>
    <Alert v-if="action==='reject'&&current.status==='pending'" type="warning" message="拒绝后将释放预留质押，订单保留记录。"/>
    <LendingOrderDetails :key="current.orderId" :order="current" :prices="state.prices" :repayments="repayments" :entries="related" @user="showUser"/>
   </template>

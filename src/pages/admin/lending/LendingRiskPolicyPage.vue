@@ -26,8 +26,9 @@ onBeforeUnmount(()=>{window.removeEventListener('beforeunload',beforeUnload);res
   <Card v-if="form" title="质押风险规则" :bordered="false">
    <Form id="lending-risk-policy-form" layout="vertical" :model="form" :disabled="lendingBusy" style="max-width:640px" @finish="save">
     <FormItem label="预警质押率（%）" required help="待还本息 ÷ 质押资产当前价值 × 100%，达到后显示风险预警。"><InputNumber v-model:value="form.collateralWarningThreshold" aria-label="预警质押率（%）" :min="0" :max="100" style="width:100%"/></FormItem>
-    <FormItem label="处置质押率（%）" required help="必须高于预警质押率，达到后才允许人工处置，不自动扣除质押。"><InputNumber v-model:value="form.collateralDisposalThreshold" aria-label="处置质押率（%）" :min="0" :max="100" style="width:100%"/></FormItem>
-    <FormItem label="允许人工处置质押" help="以上设置适用于所有产品的新申请，已有订单保留申请时的规则。"><Switch v-model:checked="form.overdueDeductEnabled" aria-label="允许人工处置质押"/></FormItem>
+    <FormItem label="处置质押率（%）" required help="必须高于预警质押率，达到后允许人工处置，不自动扣除质押。"><InputNumber v-model:value="form.collateralDisposalThreshold" aria-label="处置质押率（%）" :min="0" :max="100" style="width:100%"/></FormItem>
+    <FormItem label="逾期宽限期（天）" required help="到期未还即为逾期，按逾期日费率计息；逾期超过宽限期后允许人工处置质押（不受处置质押率限制）。0–30 天。"><InputNumber v-model:value="form.overdueGraceDays" aria-label="逾期宽限期（天）" :min="0" :max="30" :precision="0" style="width:100%"/></FormItem>
+    <FormItem label="允许人工处置质押" help="开启后，质押率达到处置线或逾期超过宽限期的订单可由管理员人工处置；不会自动处置。以上设置适用于之后的新申请，已有订单保留申请时的规则。"><Switch v-model:checked="form.overdueDeductEnabled" aria-label="允许人工处置质押"/></FormItem>
    </Form>
   </Card>
   <Card v-if="form" class="policy-actions" :bordered="false" :body-style="{padding:'12px 24px'}"><div class="policy-actions-row"><Space :size="8"><Button :disabled="lendingBusy" @click="form=JSON.parse(original);error=''">重置</Button><Button type="primary" form="lending-risk-policy-form" html-type="submit" :loading="lendingBusy">保存设置</Button></Space></div></Card>
