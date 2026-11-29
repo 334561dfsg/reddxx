@@ -325,7 +325,7 @@
       "paidAt": "Bezahlt am"
     },
     "status": {
-      "active": "Aktiv",
+      "active": "Verzinst",
       "redeeming": "Wird eingelöst",
       "redeemed": "Eingelöst",
       "matured": "Fällig",

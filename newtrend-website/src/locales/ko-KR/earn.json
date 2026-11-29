@@ -325,7 +325,7 @@
       "paidAt": "지급 시각"
     },
     "status": {
-      "active": "활성",
+      "active": "이자 발생 중",
       "redeeming": "환매 중",
       "redeemed": "환매됨",
       "matured": "만기",

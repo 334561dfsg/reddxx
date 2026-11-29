@@ -325,7 +325,7 @@
       "paidAt": "Paid at"
     },
     "status": {
-      "active": "Active",
+      "active": "Earning",
       "redeeming": "Redeeming",
       "redeemed": "Redeemed",
       "matured": "Matured",

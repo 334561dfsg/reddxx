@@ -325,7 +325,7 @@
       "paidAt": "發放時間"
     },
     "status": {
-      "active": "活躍",
+      "active": "計息中",
       "redeeming": "贖回中",
       "redeemed": "已贖回",
       "matured": "已到期",

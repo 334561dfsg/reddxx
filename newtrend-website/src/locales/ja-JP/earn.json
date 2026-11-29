@@ -325,7 +325,7 @@
       "paidAt": "支払日時"
     },
     "status": {
-      "active": "アクティブ",
+      "active": "利息発生中",
       "redeeming": "償還中",
       "redeemed": "償還済み",
       "matured": "満期",

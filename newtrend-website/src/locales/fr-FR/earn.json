@@ -325,7 +325,7 @@
       "paidAt": "Payé le"
     },
     "status": {
-      "active": "Actif",
+      "active": "Productif d’intérêts",
       "redeeming": "Rachat en cours",
       "redeemed": "Racheté",
       "matured": "Arrivé à échéance",
