@@ -367,7 +367,7 @@ Transfer is a dialog (`components/overlay/AssetTransfer.vue`, Overlay type `tran
 
 ## Earn products page header (user decision, 2026-11-29)
 
-`/earn/simple` (`components/earn/EarnCatalog.vue`) opens with the title copy only (eyebrow, 理財中心, description): no holdings summary card (總持倉估值 / 本金 / 應計收益 / 累計收益 / 預估每日收益 — 我的理財 shows these) and no 日利率最高 / 活期 & 定期 chips.
+`/earn/simple` (`components/earn/EarnCatalog.vue`) opens with the title copy only (eyebrow, 理財中心, description): no holdings summary card (總持倉估值 / 本金 / 應計收益 / 累計收益 / 預估每日收益 — 我的理財 shows these) and no 日利率最高 / 活期 & 定期 chips. In 我的理財 holdings, a fixed-term product without early redemption shows only the disabled 贖回 button: its 此產品不支援提前贖回 reason is screen-reader only (user decision 2026-11-29); the 贖回中 hint stays visible.
 
 ## Asset wallets (user decision, 2026-11-29)
 
