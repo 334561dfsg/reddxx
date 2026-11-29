@@ -27,7 +27,7 @@ test('known pages resolve to their named routes', () => {
     '/ai-quant/strategy/mine/STR-1/stats': 'strategy-stats',
     '/assets': 'assets', '/assets/records': 'assets',
     '/login': 'auth', '/register': 'auth', '/news': 'news', '/news/42': 'news',
-    '/profile': 'account', '/kyc/basic': 'account', '/help-center': 'help-center', '/records': 'account', '/notifications': 'account',
+    '/profile': 'account', '/kyc/basic': 'account', '/help-center': 'help-center', '/preferences': 'account', '/security': 'account', '/notifications': 'account',
     '/about': 'legal', '/privacy': 'legal',
     '/c2c/buy': 'c2c', '/c2c/orders': 'c2c',
     '/charity': 'charity', '/deposit': 'deposit', '/withdraw': 'withdraw', '/messages': 'messages',
@@ -47,7 +47,8 @@ test('redirects keep old links working', async () => {
   for (const removed of ['/c2c/accounts', '/c2c/payment-accounts']) assert.equal((await landsOn(removed)).fullPath, '/c2c/buy', removed + ' (payment accounts were removed)')
   for (const removed of ['/joint-account', '/promotions/tasks', '/survey/019e9f01-47a3-711f-9052-e7187b9f9407', '/fund-password'])
     assert.equal((await landsOn(removed)).fullPath, '/profile', removed + ' was removed and lands on the profile')
-  for (const moved of ['/devices', '/2fa', '/security', '/preferences']) assert.equal((await landsOn(moved)).fullPath, '/profile', moved + ' is a row on the profile page')
+  for (const moved of ['/devices', '/2fa']) assert.equal((await landsOn(moved)).fullPath, '/security', moved + ' is a dialog on 安全中心')
+  assert.equal((await landsOn('/records')).fullPath, '/assets/records', '帳變記錄 merged into 資金記錄')
   const legacy = await landsOn('/zh-TW/earn/simple?tab=1#top')
   assert.equal(legacy.path, '/earn/simple')
   assert.equal(legacy.query.tab, '1')

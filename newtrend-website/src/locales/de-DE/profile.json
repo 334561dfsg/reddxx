@@ -224,7 +224,6 @@
       "preferences": "Einstellungen",
       "security": "Sicherheitscenter",
       "identity": "Identitätsprüfung",
-      "records": "Kontobewegungen",
       "invite": "Freunde einladen",
       "notifications": "Benachrichtigungen",
       "clearCache": "Cache leeren",
@@ -265,7 +264,8 @@
       "notBound": "Nicht verknüpft",
       "back": "Zurück zum Sicherheitscenter",
       "passwordNotice": "Stellen Sie zur Sicherheit Ihres Kontos sicher, dass Gerät und Netzwerk vertrauenswürdig sind, bevor Sie es ändern. Nicht auf öffentlichen Geräten durchführen.",
-      "confirmChange": "Änderung bestätigen"
+      "confirmChange": "Änderung bestätigen",
+      "securityEmail": "Sicherheits-E-Mail"
     },
     "identity": {
       "title": "Identitätsprüfung",
@@ -299,54 +299,6 @@
       "reviewHint": "Ihre Einreichung ist in der Prüfwarteschlange. Wir benachrichtigen Sie über das Ergebnis.",
       "simulateApprove": "Freigabe simulieren (Demo)",
       "approved": "Freigegeben (Demo)"
-    },
-    "records": {
-      "title": "Kontobewegungen",
-      "changeType": "Bewegungsart",
-      "accountType": "Kontotyp",
-      "currency": "Währung",
-      "all": "Alle",
-      "reset": "Zurücksetzen",
-      "columns": {
-        "type": "Bewegungsart",
-        "account": "Konto",
-        "currency": "Währung",
-        "amount": "Betrag",
-        "balance": "Saldo",
-        "time": "Zeit"
-      },
-      "accounts": {
-        "funding": "Funding",
-        "spot": "Spot",
-        "futures": "Futures",
-        "finance": "Finanzen"
-      },
-      "types": {
-        "deposit": "Einzahlung",
-        "withdraw": "Auszahlung",
-        "transfer": "Übertrag",
-        "spotBuy": "Spot-Kauf",
-        "spotSell": "Spot-Verkauf",
-        "tradeFee": "Handelsgebühr",
-        "marginFreeze": "Margin-Sperre",
-        "marginSettle": "Margin-Abrechnung",
-        "fundingFee": "Finanzierungsgebühr",
-        "earnSubscribe": "Earn-Zeichnung",
-        "earnRedeem": "Earn-Rücknahme",
-        "earnInterest": "Earn-Zinsen",
-        "loanDisbursement": "Kreditauszahlung",
-        "loanRepayment": "Kredittilgung",
-        "collateralFreeze": "Sicherheitensperre",
-        "collateralRelease": "Sicherheitenfreigabe",
-        "strategySubscribe": "KI-Strategie-Zeichnung",
-        "strategySettle": "KI-Strategie-Abrechnung",
-        "quantFundSubscribe": "KI-Finanzen-Zeichnung",
-        "quantFundRedeem": "KI-Finanzen-Rücknahme",
-        "inviteCommission": "Empfehlungsprovision"
-      },
-      "empty": "Keine Bewegungen für diese Filter",
-      "invalidFilter": "Ungültiger Filter. Bitte zurücksetzen und erneut versuchen.",
-      "back": "Zurück zum persönlichen Bereich"
     },
     "invite": {
       "title": "Freunde einladen",

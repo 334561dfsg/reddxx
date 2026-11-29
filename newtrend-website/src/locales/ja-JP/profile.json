@@ -224,7 +224,6 @@
       "preferences": "環境設定",
       "security": "セキュリティセンター",
       "identity": "本人確認",
-      "records": "口座変動履歴",
       "invite": "友達を招待",
       "notifications": "お知らせ",
       "clearCache": "キャッシュを削除",
@@ -265,7 +264,8 @@
       "notBound": "未連携",
       "back": "セキュリティセンターに戻る",
       "passwordNotice": "アカウントの安全のため、端末とネットワークが信頼できることを確認してから変更してください。公共の端末では操作しないでください。",
-      "confirmChange": "変更を確定"
+      "confirmChange": "変更を確定",
+      "securityEmail": "セキュリティメール"
     },
     "identity": {
       "title": "本人確認",
@@ -299,54 +299,6 @@
       "reviewHint": "提出内容は審査待ちです。結果はお知らせでご連絡します。",
       "simulateApprove": "承認をシミュレート（デモ）",
       "approved": "承認済み（デモ）"
-    },
-    "records": {
-      "title": "口座変動履歴",
-      "changeType": "変動タイプ",
-      "accountType": "口座タイプ",
-      "currency": "通貨",
-      "all": "すべて",
-      "reset": "リセット",
-      "columns": {
-        "type": "変動タイプ",
-        "account": "口座",
-        "currency": "通貨",
-        "amount": "変動額",
-        "balance": "残高",
-        "time": "日時"
-      },
-      "accounts": {
-        "funding": "資金口座",
-        "spot": "現物",
-        "futures": "先物",
-        "finance": "資産運用"
-      },
-      "types": {
-        "deposit": "入金",
-        "withdraw": "出金",
-        "transfer": "振替",
-        "spotBuy": "現物買い",
-        "spotSell": "現物売り",
-        "tradeFee": "取引手数料",
-        "marginFreeze": "証拠金凍結",
-        "marginSettle": "証拠金決済",
-        "fundingFee": "資金調達手数料",
-        "earnSubscribe": "Earn 申込",
-        "earnRedeem": "Earn 解約",
-        "earnInterest": "Earn 収益",
-        "loanDisbursement": "ローン実行",
-        "loanRepayment": "ローン返済",
-        "collateralFreeze": "担保凍結",
-        "collateralRelease": "担保解除",
-        "strategySubscribe": "AI 戦略申込",
-        "strategySettle": "AI 戦略決済",
-        "quantFundSubscribe": "AI ファイナンス申込",
-        "quantFundRedeem": "AI ファイナンス解約",
-        "inviteCommission": "招待コミッション"
-      },
-      "empty": "条件に一致する履歴はありません",
-      "invalidFilter": "フィルターが無効です。リセットしてもう一度お試しください。",
-      "back": "マイページに戻る"
     },
     "invite": {
       "title": "友達を招待",

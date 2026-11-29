@@ -224,7 +224,6 @@
       "preferences": "偏好設定",
       "security": "安全中心",
       "identity": "身份認證",
-      "records": "帳變記錄",
       "invite": "邀請好友",
       "notifications": "消息通知",
       "clearCache": "清除快取",
@@ -265,7 +264,8 @@
       "notBound": "未綁定",
       "back": "返回安全中心",
       "passwordNotice": "為確保帳戶安全，請確認目前裝置與網路環境可信後再修改，勿在公用設備上操作。",
-      "confirmChange": "確認修改"
+      "confirmChange": "確認修改",
+      "securityEmail": "安全郵箱"
     },
     "identity": {
       "title": "身份認證",
@@ -299,54 +299,6 @@
       "reviewHint": "資料已進入審核佇列，結果將以通知告知。",
       "simulateApprove": "模擬審核通過（演示）",
       "approved": "已通過（演示）"
-    },
-    "records": {
-      "title": "帳變記錄",
-      "changeType": "帳變類型",
-      "accountType": "帳戶類型",
-      "currency": "幣種",
-      "all": "全部",
-      "reset": "重設",
-      "columns": {
-        "type": "帳變類型",
-        "account": "帳戶",
-        "currency": "幣種",
-        "amount": "變動金額",
-        "balance": "帳戶餘額",
-        "time": "時間"
-      },
-      "accounts": {
-        "funding": "資金帳戶",
-        "spot": "現貨",
-        "futures": "合約",
-        "finance": "理財"
-      },
-      "types": {
-        "deposit": "充值",
-        "withdraw": "提現",
-        "transfer": "劃轉",
-        "spotBuy": "現貨買入",
-        "spotSell": "現貨賣出",
-        "tradeFee": "交易手續費",
-        "marginFreeze": "保證金凍結",
-        "marginSettle": "保證金結算",
-        "fundingFee": "資金費用",
-        "earnSubscribe": "理財申購",
-        "earnRedeem": "理財贖回",
-        "earnInterest": "理財收益",
-        "loanDisbursement": "借貸放款",
-        "loanRepayment": "借貸還款",
-        "collateralFreeze": "質押凍結",
-        "collateralRelease": "質押解凍",
-        "strategySubscribe": "AI 策略申購",
-        "strategySettle": "AI 策略結算",
-        "quantFundSubscribe": "AI 金融申購",
-        "quantFundRedeem": "AI 金融贖回",
-        "inviteCommission": "邀請佣金"
-      },
-      "empty": "沒有符合條件的記錄",
-      "invalidFilter": "篩選條件無效，請重設後再試。",
-      "back": "返回個人中心"
     },
     "invite": {
       "title": "邀請好友",

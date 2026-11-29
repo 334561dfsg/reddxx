@@ -224,7 +224,6 @@
       "preferences": "Preferences",
       "security": "Security center",
       "identity": "Identity verification",
-      "records": "Account change records",
       "invite": "Invite friends",
       "notifications": "Notifications",
       "clearCache": "Clear cache",
@@ -265,7 +264,8 @@
       "notBound": "Not bound",
       "back": "Back to security center",
       "passwordNotice": "For your account security, make sure this device and network are trusted before changing it. Do not do this on public equipment.",
-      "confirmChange": "Confirm change"
+      "confirmChange": "Confirm change",
+      "securityEmail": "Security email"
     },
     "identity": {
       "title": "Identity verification",
@@ -299,54 +299,6 @@
       "reviewHint": "Your submission is in the review queue. We'll notify you of the result.",
       "simulateApprove": "Simulate approval (demo)",
       "approved": "Approved (demo)"
-    },
-    "records": {
-      "title": "Account change records",
-      "changeType": "Change type",
-      "accountType": "Account type",
-      "currency": "Currency",
-      "all": "All",
-      "reset": "Reset",
-      "columns": {
-        "type": "Change type",
-        "account": "Account",
-        "currency": "Currency",
-        "amount": "Change amount",
-        "balance": "Balance",
-        "time": "Time"
-      },
-      "accounts": {
-        "funding": "Funding",
-        "spot": "Spot",
-        "futures": "Futures",
-        "finance": "Finance"
-      },
-      "types": {
-        "deposit": "Deposit",
-        "withdraw": "Withdrawal",
-        "transfer": "Transfer",
-        "spotBuy": "Spot buy",
-        "spotSell": "Spot sell",
-        "tradeFee": "Trading fee",
-        "marginFreeze": "Margin freeze",
-        "marginSettle": "Margin settlement",
-        "fundingFee": "Funding fee",
-        "earnSubscribe": "Earn subscription",
-        "earnRedeem": "Earn redemption",
-        "earnInterest": "Earn interest",
-        "loanDisbursement": "Loan disbursement",
-        "loanRepayment": "Loan repayment",
-        "collateralFreeze": "Collateral freeze",
-        "collateralRelease": "Collateral release",
-        "strategySubscribe": "AI strategy subscription",
-        "strategySettle": "AI strategy settlement",
-        "quantFundSubscribe": "AI Finance subscription",
-        "quantFundRedeem": "AI Finance redemption",
-        "inviteCommission": "Invite commission"
-      },
-      "empty": "No records match these filters",
-      "invalidFilter": "Invalid filter. Please reset and try again.",
-      "back": "Back to personal center"
     },
     "invite": {
       "title": "Invite friends",

@@ -8,16 +8,18 @@ import {message} from 'ant-design-vue'
 import Spinner from '../ui/Spinner.vue'
 import {t} from '../../i18n'
 import {walletErrorKey} from '../../api/wallet.js'
-const props=defineProps({summary:{type:Object,required:true},onSubmit:{type:Function,required:true}})
+// password=false (the fund password is off for now, user decision 2026-11-29): a plain withdrawal confirmation with the
+// same summary and button, focused on the button.
+const props=defineProps({summary:{type:Object,required:true},onSubmit:{type:Function,required:true},password:{type:Boolean,default:true}})
 const emit=defineEmits(['state','close'])
 const code=ref(''),busy=shallowRef(false),invalid=shallowRef(false),input=ref(null)
 watch([code,busy],()=>emit('state',{dirty:Boolean(code.value),busy:busy.value}),{immediate:true})
 function onInput(event){code.value=event.target.value.replace(/\D/g,'').slice(0,6);event.target.value=code.value;invalid.value=false}
 async function submit(){
  if(busy.value)return
- if(code.value.length!==6){invalid.value=true;return message.error(t('assets.withdraw.error.fundPasswordRequired'))}
+ if(props.password&&code.value.length!==6){invalid.value=true;return message.error(t('assets.withdraw.error.fundPasswordRequired'))}
  busy.value=true
- try{await props.onSubmit(code.value)}
+ try{await props.onSubmit(props.password?code.value:undefined)}
  catch(cause){
   const key=walletErrorKey(cause)
   message.error(t(key,cause?.params))
@@ -37,8 +39,8 @@ async function submit(){
   <div class="total"><dt>{{ $t('assets.withdraw.received') }}</dt><dd>{{ summary.received }} {{ summary.coin }}</dd></div>
   <div class="address"><dt>{{ $t('assets.withdraw.address') }}</dt><dd>{{ summary.address }}</dd></div>
  </dl>
- <label class="fund-field"><span>{{ $t('assets.withdraw.fundPassword') }}</span><input ref="input" data-prompt-initial-focus :value="code" type="password" inputmode="numeric" autocomplete="off" maxlength="6" :placeholder="$t('assets.withdraw.fundPasswordPlaceholder')" :readonly="busy" :aria-invalid="invalid||undefined" @input="onInput"/></label>
- <button type="submit" class="fund-primary" :class="{'is-busy':busy}" :aria-disabled="busy||undefined" :aria-busy="busy||undefined"><Spinner v-if="busy"/>{{ $t(busy?'assets.withdraw.submitting':'assets.withdraw.confirmWithdraw') }}</button>
+ <label v-if="password" class="fund-field"><span>{{ $t('assets.withdraw.fundPassword') }}</span><input ref="input" data-prompt-initial-focus :value="code" type="password" inputmode="numeric" autocomplete="off" maxlength="6" :placeholder="$t('assets.withdraw.fundPasswordPlaceholder')" :readonly="busy" :aria-invalid="invalid||undefined" @input="onInput"/></label>
+ <button type="submit" :data-prompt-initial-focus="password?undefined:''" class="fund-primary" :class="{'is-busy':busy}" :aria-disabled="busy||undefined" :aria-busy="busy||undefined"><Spinner v-if="busy"/>{{ $t(busy?'assets.withdraw.submitting':'assets.withdraw.confirmWithdraw') }}</button>
 </form>
 </template>
 <style scoped>

@@ -26,9 +26,8 @@ import AmountForm from './overlay/AmountForm.vue'
 import AssetTransfer from './overlay/AssetTransfer.vue'
 import PasswordForm from '../pages/account/PasswordForm.vue'
 import DeviceSessions from './overlay/DeviceSessions.vue'
-import AuthenticatorBinding from './overlay/AuthenticatorBinding.vue'
-import FundPasswordForm from './overlay/FundPasswordForm.vue'
 import FlashExchange from './overlay/FlashExchange.vue'
+import AuthenticatorBinding from './overlay/AuthenticatorBinding.vue'
 import FundPasswordPrompt from './overlay/FundPasswordPrompt.vue'
 import Spinner from './ui/Spinner.vue'
 import WalletConnect from './overlay/WalletConnect.vue'
@@ -131,8 +130,7 @@ onUnmounted(()=>{dialog.value?.close();cleanup()})
 <PasswordForm v-else-if="current.type==='change-password'" in-dialog @state="onFlowState" @close="close"/>
 <DeviceSessions v-else-if="current.type==='devices'" @state="onFlowState"/>
 <AuthenticatorBinding v-else-if="current.type==='authenticator'" :mode="current.data.mode" @state="onFlowState" @close="close"/>
-<FundPasswordForm v-else-if="current.type==='fund-password'" :set="current.data.set" :on-saved="current.data.onSaved" @state="onFlowState" @close="close"/>
-<FundPasswordPrompt v-else-if="current.type==='fund-password-verify'" :summary="current.data.summary" :on-submit="current.data.onSubmit" @state="onFlowState" @close="close"/>
+<FundPasswordPrompt v-else-if="current.type==='fund-password-verify'" :summary="current.data.summary" :on-submit="current.data.onSubmit" :password="current.data.password!==false" @state="onFlowState" @close="close"/>
 <AmountForm v-else-if="formType" :kind="current.type" :data="current.data" @state="onFlowState"/>
 <template v-else><p class="muted">{{ $t(current.data.description||"overlay.ui.localInterfaceDemoNotConnectedToTheOriginalAccount") }}</p></template>
 <FeedbackToast v-if="error" id="action-error" type="error" :source="() => (error) ? ($t(error)) : ''"></FeedbackToast>

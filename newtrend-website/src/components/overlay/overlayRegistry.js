@@ -27,7 +27,7 @@ export const overlayTypes = {
   'change-password': {classes: SHEET, footer: false},
   devices: {classes: SHEET, footer: false},
   authenticator: {classes: SHEET, footer: false},
-  'fund-password': {classes: SHEET, footer: false},
+  // fund-password: off for now (user decision 2026-11-29); restore with {classes: SHEET, footer: false}.
   // VIP tiers are read-only: the shared dialog look, closed with × (no lone 取消 footer).
   vip: {classes: SHEET, footer: false},
   'fund-password-verify': {classes: SHEET, initialFocus: '[data-prompt-initial-focus]', footer: false},

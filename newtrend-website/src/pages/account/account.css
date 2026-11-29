@@ -85,20 +85,6 @@
 .pc-shell .pc-done h2{margin:0;font-size:16px;font-weight:600}
 
 /* Account change records. */
-.pc-shell .pc-filters{display:flex;flex-wrap:wrap;align-items:flex-end;gap:16px}
-.pc-shell .pc-filters .pc-field{width:200px}
-.pc-shell .pc-filters .pc-field>span{color:#a0a1a2}
-.pc-shell .pc-table-card{overflow:hidden}
-.pc-shell .pc-table-scroll{overflow-x:auto}
-.pc-shell .pc-table{width:100%;min-width:760px;border-collapse:collapse;font-size:13px;line-height:20px}
-.pc-shell .pc-table th{padding:12px 16px;border-bottom:1px solid #191b1f;color:#a0a1a2;font-weight:500;text-align:left;white-space:nowrap}
-.pc-shell .pc-table td{height:48px;padding:10px 16px;border-bottom:1px solid #191b1f;white-space:nowrap}
-.pc-shell .pc-table tbody tr:last-child td{border-bottom:0}
-.pc-shell .pc-table tbody tr:hover td{background:#ffffff05}
-.pc-shell .pc-table .num{text-align:right;font-variant-numeric:tabular-nums}
-.pc-shell .pc-table .up{color:#2bc287}
-.pc-shell .pc-table .down{color:#ff6b84}
-.pc-shell .pc-time{color:#a0a1a2;font-variant-numeric:tabular-nums}
 .pc-shell .pc-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:200px;color:#a0a1a2;font-size:13px}
 .pc-shell .pc-empty svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 
@@ -159,59 +145,51 @@
  .pc-shell .pc-steps{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:640px){
- .pc-shell .pc-filters .pc-field{width:100%}
  .pc-shell .pc-select{width:160px}
 }
 
 .pc-shell .pc-chip.ok{background:#2bc2871a;color:#2bc287}
 
-/* Overview after newtrendcapital.com/zh-TW/profile (measured 2026-11-26 at 1568px): 1280px page, Syne 24/32 title,
-   #0c1017 cards with a #191b1f border and 24px corners; header card = identity row (56px avatar, Syne 24/32 name,
-   UID + copy) over metric tiles (16px 20px padding, 12/18 grey label + chevron, 18/28 600 value with an 8px status dot,
-   4px bars); two columns of boxes (12px 20px head, 16/600 title, 12px hint; 12/18 600 grey group labels; 48px rows:
-   18px grey icon, label, grey value, chevron) and a 32px pill 登出. Every row keeps a non-ring focus cue. */
-.pc-overview .pc-main{display:block}
-#main-content .pc-overview .pf-title{margin:0 0 16px;font-family:var(--nt-font-display);letter-spacing:normal;font-size:24px;line-height:32px;font-weight:600}
-.pc-overview .pf-card{border:1px solid #191b1f;border-radius:24px;background:#0c1017;overflow:hidden}
-.pc-overview .pf-identity{display:flex;align-items:center;gap:16px;padding:20px}
-.pc-overview .pf-avatar{display:grid;place-items:center;flex-shrink:0;width:56px;height:56px;border-radius:50%;background:#0c1017;color:#e6e7e9}
-.pc-overview .pf-avatar svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.pc-overview .pf-identity-text{display:grid;gap:2px;min-width:0}
-#main-content .pc-overview .pf-identity-text h2{margin:0;font-family:var(--nt-font-display);letter-spacing:normal;font-size:24px;line-height:32px;font-weight:600;overflow-wrap:anywhere}
-.pc-overview .pf-uid{display:inline-flex;align-items:center;gap:2px;margin:0;color:#a0a1a2;font-size:12px;line-height:18px;font-variant-numeric:tabular-nums}
-.pc-overview .pf-uid button{display:grid;place-items:center;width:24px;height:22px;margin:-2px 0;border-radius:8px;color:#a0a1a2}
+/* 個人中心 overview, 偏好設定 and 安全中心 (user decision 2026-11-29: gmxx.io/personal content and order, in the asset
+   centre's card style — 20px cards on the raised surface, 56px rows, mono-free 14/15px text). */
+#main-content .pc-overview .pf-title{margin:0;font-family:var(--nt-font-display);letter-spacing:normal;font-size:24px;line-height:32px;font-weight:600}
+.pc-overview .pf-card{border:1px solid var(--nt-border);border-radius:var(--nt-radius-card);background:var(--nt-surface-raised);overflow:hidden}
+.pc-overview .pf-hero{display:flex;align-items:center;gap:16px;padding:20px 24px}
+.pc-overview .pf-avatar{display:grid;place-items:center;flex-shrink:0;width:64px;height:64px;border-radius:50%;background:#ffffff0a;color:#e6e7e9}
+.pc-overview .pf-avatar svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pc-overview .pf-identity-text{display:grid;gap:4px;flex:1;min-width:0}
+#main-content .pc-overview .pf-identity-text h2{margin:0;font-family:var(--nt-font-display);letter-spacing:normal;font-size:20px;line-height:28px;font-weight:600;overflow-wrap:anywhere}
+.pc-overview .pf-uid{display:inline-flex;align-items:center;gap:2px;margin:0;color:var(--nt-text-dim);font-size:12px;line-height:18px;font-variant-numeric:tabular-nums}
+.pc-overview .pf-uid button{display:grid;place-items:center;width:24px;height:22px;margin:-2px 0;border-radius:8px;color:var(--nt-text-dim)}
 .pc-overview .pf-uid button:hover,.pc-overview .pf-uid button:focus-visible{outline:none;background:#ffffff0f;color:#fff}
 .pc-overview .pf-uid svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.pc-overview .pf-tiles{display:grid;grid-auto-columns:1fr;grid-auto-flow:column;margin-left:-1px}
-.pc-overview .pf-tile{display:flex;flex-direction:column;gap:6px;min-width:0;padding:16px 20px;border-left:1px solid #191b1f;border-top:1px solid #191b1f;text-align:left;color:inherit}
-.pc-overview a.pf-tile:hover,.pc-overview button.pf-tile:hover,.pc-overview .pf-tile:focus-visible{outline:none;background:#11161e}
-.pc-overview .pf-tile-label{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#a0a1a2;font-size:12px;line-height:18px}
-.pc-overview .pf-tile-label svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.pc-overview .pf-tile-value{display:flex;align-items:center;gap:8px;font-size:18px;line-height:28px;font-weight:600}
-.pc-overview .pf-tile-cta{color:var(--nt-accent);font-size:12px;line-height:18px;font-weight:500}
+.pc-overview .pf-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.pc-overview .pf-chip{display:inline-flex;align-items:center;gap:4px;min-height:24px;padding:2px 10px;border-radius:var(--nt-radius-pill);background:#ffffff0d;color:var(--nt-text-dim);font-size:12px;line-height:18px;font-weight:500}
+.pc-overview .pf-chip svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pc-overview .pf-chip.vip{background:#f5a5241a;color:#f5b54a}
+.pc-overview .pf-chip.warn{background:#fcd34d14;color:#fcd34d}
+.pc-overview .pf-chip.ok{background:#2bc2871a;color:#2bc287}
+.pc-overview .pf-chip:hover{filter:brightness(1.15)}
+.pc-overview .pf-chip:focus-visible{outline:none;text-decoration:underline;text-underline-offset:3px}
+.pc-overview .pf-credit{display:grid;justify-items:end;gap:2px;flex-shrink:0;text-align:right}
+.pc-overview .pf-credit span{color:var(--nt-text-dim);font-size:12px;line-height:18px}
+.pc-overview .pf-credit strong{font-family:var(--nt-font-mono);font-size:20px;line-height:28px;font-weight:600}
+.pc-overview .pf-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.pc-overview .pf-list{display:grid;padding:4px 0}
+.pc-overview .pf-row{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 20px;color:#fff;font-size:15px;line-height:22px;text-align:left}
+.pc-overview .pf-row+.pf-row{border-top:1px solid #ffffff08}
+.pc-overview .pf-row>svg:first-child{width:20px;height:20px;flex-shrink:0;color:var(--nt-text-dim);fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pc-overview .pf-row-label{flex:1;min-width:0;overflow-wrap:anywhere}
+.pc-overview .pf-row-value{display:inline-flex;align-items:center;gap:6px;max-width:55%;color:var(--nt-text-dim);font-size:14px;line-height:20px;text-align:right;overflow-wrap:anywhere}
+.pc-overview .pf-chev{width:16px;height:16px;flex-shrink:0;color:var(--nt-text-dim);fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pc-overview a.pf-row:hover,.pc-overview button.pf-row:hover:not(:disabled){background:#ffffff06}
+.pc-overview a.pf-row:focus-visible,.pc-overview button.pf-row:focus-visible{outline:none;background:#ffffff0a}
+.pc-overview a.pf-row:focus-visible .pf-row-label,.pc-overview button.pf-row:focus-visible .pf-row-label{text-decoration:underline}
+.pc-overview .pf-row.static{cursor:default}
 .pc-overview .pf-dot{display:inline-block;flex-shrink:0;width:8px;height:8px;border-radius:50%}
 .pc-overview .pf-dot.warn{background:#fcd34d}
 .pc-overview .pf-dot.ok{background:#2bc287}
 .pc-overview .pf-dot.accent{background:var(--nt-accent)}
-.pc-overview .pf-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px;align-items:start}
-.pc-overview .pf-side{display:grid;gap:16px;justify-items:start}
-.pc-overview .pf-side>.pf-box{width:100%}
-.pc-overview .pf-box-head{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 20px;border-bottom:1px solid #191b1f}
-#main-content .pc-overview .pf-box-head h2{letter-spacing:normal;margin:0;font-size:16px;line-height:25.6px;font-weight:600}
-.pc-overview .pf-box-head small{color:#a0a1a2;font-size:12px;line-height:18px}
-.pc-overview .pf-group{padding:0 0 4px}
-.pc-overview .pf-group+.pf-group{border-top:1px solid #191b1f}
-#main-content .pc-overview .pf-group h3{letter-spacing:normal;margin:0;padding:12px 20px 8px;color:#a0a1a2;font-size:12px;line-height:18px;font-weight:600}
-.pc-overview .pf-row{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:8px 20px;color:#fff;font-size:15px;line-height:22px;text-align:left}
-.pc-overview .pf-row>svg:first-child{width:18px;height:18px;flex-shrink:0;color:#a0a1a2;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.pc-overview .pf-row-label{flex:1;min-width:0;overflow-wrap:anywhere}
-.pc-overview .pf-row-value{display:inline-flex;align-items:center;gap:6px;max-width:55%;color:#a0a1a2;font-size:14px;line-height:20px;text-align:right;overflow-wrap:anywhere}
-.pc-overview .pf-chev{width:16px;height:16px;flex-shrink:0;color:#a0a1a2;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.pc-overview a.pf-row:hover,.pc-overview button.pf-row:hover:not(:disabled){background:#ffffff06}
-.pc-overview a.pf-row:focus-visible,.pc-overview button.pf-row:focus-visible{outline:none;background:#ffffff0a}
-.pc-overview a.pf-row:focus-visible .pf-row-label,.pc-overview button.pf-row:focus-visible .pf-row-label{text-decoration:underline}
-.pc-overview button.pf-row:disabled{cursor:progress}
-.pc-overview .pf-row.static{cursor:default}
 .pc-overview .pf-switch{position:relative;flex-shrink:0;width:40px;height:22px;border-radius:999px;background:#2a2e32;transition:background .15s ease-out}
 .pc-overview .pf-switch span{position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .15s ease-out}
 .pc-overview .pf-switch[aria-checked=true]{background:var(--nt-accent)}
@@ -220,27 +198,43 @@
 .pc-overview .pf-switch[aria-checked=true]:focus-visible{background:#c4ff8a}
 .pc-overview .pf-switch:disabled{opacity:.6;cursor:progress}
 .pc-overview .pf-switch-skeleton{flex-shrink:0;border-radius:999px}
-.pc-overview .pf-logout{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 12px;border:1px solid #1e2023;border-radius:999px;background:#05070b;color:#b4b5b6;font-size:12px}
-.pc-overview .pf-logout svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.pc-overview .pf-logout:hover{color:#fff}
-.pc-overview .pf-logout:focus-visible{outline:none;color:#fff;text-decoration:underline}
+.pc-overview .pf-logout{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;border:1px solid var(--nt-border);border-radius:var(--nt-radius-card);background:var(--nt-surface-raised);color:#ff6b84;font-size:14px;font-weight:500}
+.pc-overview .pf-logout svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pc-overview .pf-logout:hover{color:#ff8299}
+.pc-overview .pf-logout:focus-visible{outline:none;text-decoration:underline}
+/* 安全中心 cards: icon, title and hint, then the status and actions. */
+.pc-overview .pf-sec{display:grid;gap:16px;padding:20px}
+.pc-overview .pf-sec-head{display:flex;align-items:flex-start;gap:12px;min-width:0}
+.pc-overview .pf-sec-icon{display:grid;place-items:center;flex-shrink:0;width:40px;height:40px;border-radius:12px;background:#ffffff0a;color:var(--nt-accent)}
+.pc-overview .pf-sec-icon svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#main-content .pc-overview .pf-sec h2{margin:0;font-family:inherit;letter-spacing:normal;font-size:16px;line-height:24px;font-weight:600}
+.pc-overview .pf-sec p{margin:2px 0 0;color:var(--nt-text-dim);font-size:13px;line-height:20px}
+.pc-overview .pf-sec-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-top:16px;border-top:1px solid #ffffff08}
+.pc-overview .pf-status{display:inline-flex;align-items:center;min-height:24px;padding:2px 10px;border-radius:var(--nt-radius-pill);font-size:12px;line-height:18px;font-weight:500}
+.pc-overview .pf-status.warn{background:#fcd34d14;color:#fcd34d}
+.pc-overview .pf-status.ok{background:#2bc2871a;color:#2bc287}
+.pc-overview .pf-btn{min-height:36px;padding:7px 16px;border:1px solid #ffffff14;border-radius:var(--nt-radius-pill);background:#ffffff08;color:#fff;font-size:13px;line-height:20px;font-weight:500}
+.pc-overview .pf-btn.primary{border-color:var(--nt-accent);background:var(--nt-accent);color:#081000;font-weight:600}
+.pc-overview .pf-btn:hover{background:#ffffff12}
+.pc-overview .pf-btn.primary:hover{background:#b8ff6e}
+.pc-overview .pf-btn:focus-visible{outline:none;text-decoration:underline;text-underline-offset:3px}
+#main-content .pc-overview .pf-section-title{margin:8px 0 -4px;font-family:inherit;letter-spacing:normal;color:var(--nt-text-dim);font-size:13px;line-height:20px;font-weight:500}
 @media(prefers-reduced-motion:reduce){.pc-overview .pf-switch,.pc-overview .pf-switch span{transition:none}}
-@media(max-width:1023px){.pc-overview .pf-tiles{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr))}.pc-overview .pf-columns{grid-template-columns:1fr}}
-@media(max-width:640px){.pc-overview .pf-tiles{grid-template-columns:1fr}}
+@media(max-width:1023px){.pc-overview .pf-columns{grid-template-columns:1fr}}
 
 /* Phones (user decision 2026-11-28): the personal centre's secondary pages follow the Finance channel phone conventions
    — BackLink top bar names the page (heading and intro stay for assistive technology only), 12px rhythm, 16px card
-   padding and 20px corners, single-column forms with 48px fields, 帳變記錄 as one card per record with the filters in
-   one sideways row, and 身份認證's submit floating at the bottom (.nt-float-action, channel-system.css). */
+   padding and 20px corners, single-column forms with 48px fields, and 身份認證's submit floating at the bottom (.nt-float-action, channel-system.css). */
 @media(max-width:767px){
  #main-content .pc-shell:not(.pc-overview){padding-top:12px}
- /* /profile: the header card already names the page, so the 個人中心 title is for assistive technology only. */
+ /* /profile, 偏好設定, 安全中心: the header card or the top bar names the page, so the title is for assistive technology only. */
+ .pc-overview .pf-hero{padding:16px}
+ .pc-overview .pf-avatar{width:56px;height:56px}
+ .pc-overview .pf-row{padding:8px 16px}
+ .pc-overview .pf-sec{padding:16px}
+ .pc-overview .pf-columns{gap:12px}
  #main-content .pc-overview .pf-title{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
  #main-content .pc-shell.pc-overview{padding-top:12px}
- /* 登出: a full-width 48px row like the cards above it, with the destructive tone in the text only. */
- #main-content .pc-overview .pf-logout{display:flex;justify-content:center;width:100%;height:48px;margin-top:0;border-color:#191b1f;border-radius:20px;background:#0c1017;color:#ff6b84;font-size:14px;font-weight:500}
- #main-content .pc-overview .pf-logout svg{width:16px;height:16px}
- #main-content .pc-overview .pf-logout:hover{color:#ff8299}
  #main-content .pc-shell .pc-main{gap:12px}
  #main-content .pc-shell:not(.pc-overview) :is(h1.pc-title,.pc-subtitle){position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
  #main-content .pc-shell :is(.pc-card,.account-form){border-radius:20px}
@@ -269,24 +263,4 @@
  #main-content .pc-shell .pc-tabs button{flex:none}
  #main-content .pc-shell .pc-notice{padding:16px}
  #main-content .pc-shell .pc-notice-head{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
- /* 帳變記錄: filters in one sideways row (labels stay as accessible names), records as cards. */
- #main-content .pc-shell .pc-filters{flex-wrap:nowrap;align-items:center;gap:8px;margin:0 calc(-1 * max(16px,env(safe-area-inset-left)));padding:0 max(16px,env(safe-area-inset-left));overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
- #main-content .pc-shell .pc-filters::-webkit-scrollbar{display:none}
- #main-content .pc-shell .pc-filters .pc-field{flex:none;width:auto}
- #main-content .pc-shell .pc-filters .pc-field>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
- #main-content .pc-shell .pc-filters .pc-select{width:136px}
- #main-content .pc-shell .pc-filters .pc-button{flex:none}
- #main-content .pc-shell .pc-table-card{overflow:visible;border:0;border-radius:0;background:transparent}
- #main-content .pc-shell .pc-table-scroll{overflow:visible}
- #main-content .pc-shell .pc-table{min-width:0}
- #main-content .pc-shell .pc-table :is(tbody){display:block}
- #main-content .pc-shell .pc-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
- #main-content .pc-shell .pc-table tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px;margin:0 0 12px;padding:16px;border:1px solid #191b1f;border-radius:20px;background:#0c1017}
- #main-content .pc-shell .pc-table tbody tr:hover td{background:transparent}
- #main-content .pc-shell .pc-table td{display:block;height:auto;min-width:0;padding:0;border:0;text-align:left;white-space:normal;font-size:14px;line-height:20px}
- #main-content .pc-shell .pc-table td.pc-record-type{grid-row:1;grid-column:1;font-weight:600}
- #main-content .pc-shell .pc-table td.pc-record-amount{grid-row:1;grid-column:2;text-align:right;font-weight:600}
- #main-content .pc-shell .pc-table td[data-label]:before{content:attr(data-label);display:block;margin:0 0 2px;font-size:12px;line-height:18px;color:#a0a1a2}
- #main-content .pc-shell .pc-table td[colspan]{grid-column:1/-1}
- #main-content .pc-shell .pc-table tbody:has(td[colspan]) tr{display:block}
 }

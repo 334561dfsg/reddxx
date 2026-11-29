@@ -224,7 +224,6 @@
       "preferences": "Préférences",
       "security": "Centre de sécurité",
       "identity": "Vérification d'identité",
-      "records": "Mouvements du compte",
       "invite": "Inviter des amis",
       "notifications": "Notifications",
       "clearCache": "Vider le cache",
@@ -265,7 +264,8 @@
       "notBound": "Non lié",
       "back": "Retour au centre de sécurité",
       "passwordNotice": "Pour la sécurité de votre compte, assurez-vous que cet appareil et ce réseau sont fiables avant de le modifier. Ne le faites pas sur un équipement public.",
-      "confirmChange": "Confirmer la modification"
+      "confirmChange": "Confirmer la modification",
+      "securityEmail": "E-mail de sécurité"
     },
     "identity": {
       "title": "Vérification d'identité",
@@ -299,54 +299,6 @@
       "reviewHint": "Votre dossier est en file d'examen. Le résultat vous sera notifié.",
       "simulateApprove": "Simuler l'approbation (démo)",
       "approved": "Approuvé (démo)"
-    },
-    "records": {
-      "title": "Mouvements du compte",
-      "changeType": "Type de mouvement",
-      "accountType": "Type de compte",
-      "currency": "Devise",
-      "all": "Tous",
-      "reset": "Réinitialiser",
-      "columns": {
-        "type": "Type de mouvement",
-        "account": "Compte",
-        "currency": "Devise",
-        "amount": "Montant",
-        "balance": "Solde",
-        "time": "Date"
-      },
-      "accounts": {
-        "funding": "Financement",
-        "spot": "Spot",
-        "futures": "Contrats",
-        "finance": "Épargne"
-      },
-      "types": {
-        "deposit": "Dépôt",
-        "withdraw": "Retrait",
-        "transfer": "Transfert",
-        "spotBuy": "Achat spot",
-        "spotSell": "Vente spot",
-        "tradeFee": "Frais de trading",
-        "marginFreeze": "Gel de marge",
-        "marginSettle": "Règlement de marge",
-        "fundingFee": "Frais de financement",
-        "earnSubscribe": "Souscription Earn",
-        "earnRedeem": "Rachat Earn",
-        "earnInterest": "Intérêts Earn",
-        "loanDisbursement": "Versement du prêt",
-        "loanRepayment": "Remboursement du prêt",
-        "collateralFreeze": "Gel de la garantie",
-        "collateralRelease": "Libération de la garantie",
-        "strategySubscribe": "Souscription stratégie IA",
-        "strategySettle": "Règlement stratégie IA",
-        "quantFundSubscribe": "Souscription Finance IA",
-        "quantFundRedeem": "Rachat Finance IA",
-        "inviteCommission": "Commission de parrainage"
-      },
-      "empty": "Aucun mouvement ne correspond à ces filtres",
-      "invalidFilter": "Filtre invalide. Réinitialisez et réessayez.",
-      "back": "Retour à l'espace personnel"
     },
     "invite": {
       "title": "Inviter des amis",

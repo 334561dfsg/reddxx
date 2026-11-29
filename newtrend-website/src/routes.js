@@ -37,9 +37,10 @@ export const routes=[
  {path:'/copytrade/:pathMatch(.*)*',redirect:'/'},
  // Joint accounts, promotions (我的活動), the survey and fund password were removed (user decision, 2026-11-26); old links land on the profile.
  {path:'/:removed(joint-account|promotions|survey|fund-password)/:pathMatch(.*)*',redirect:'/profile'},
- // Security / preference settings (devices, 2FA, fund password …) are rows and dialogs on /profile since the
- // newtrendcapital-style redesign (2026-11-26).
- {path:'/:security(devices|2fa|security|preferences)/:pathMatch(.*)*',redirect:'/profile'},
+ // Devices and 2FA are dialogs on /security (user decision 2026-11-29: 個人中心 after gmxx.io/personal).
+ {path:'/:security(devices|2fa)/:pathMatch(.*)*',redirect:'/security'},
+ // The personal centre's own 帳變記錄 page was merged into the asset centre's 資金記錄 (user decision 2026-11-29).
+ {path:'/records/:pathMatch(.*)*',redirect:'/assets/records'},
  {name:'loan-order',path:'/earn/loan/order/:orderId',component:()=>import('./pages/LendingOrder.vue'),meta:{loginRedirect:true}},
  // Section params are constrained so unknown sections reach the not-found page instead of an empty shell.
  // An id is only valid under a section, so /earn/x reaches not-found instead of an empty Finance shell.
@@ -56,7 +57,7 @@ export const routes=[
  {name:'asset-wallet',path:'/assets/wallet/:wallet(funding|trading|earn|quant-fund)',component:()=>import('./pages/AssetWallet.vue'),meta:{loginRedirect:true}},
  {name:'auth',path:'/:auth(login|register|forgot-password)',component:Auth},
  {name:'news',path:'/news/:id?',component:News},
- {name:'account',path:'/:account(profile|records|notifications|bind-email|bind-phone|change-password|kyc|referrals)/:id?',component:Account,meta:{loginRedirect:true}},
+ {name:'account',path:'/:account(profile|preferences|security|notifications|bind-email|bind-phone|change-password|kyc|referrals)/:id?',component:Account,meta:{loginRedirect:true}},
  {name:'legal',path:'/:section(about|privacy|agreement|risk-disclosure|regulatory-information|content)/:id?',component:Legal},
  {name:'c2c',path:'/c2c/:c2cPage(buy|sell|orders)',component:()=>import('./pages/C2CBuy.vue'),meta:{loginRedirect:true}},
  // Payment accounts were removed (user decision, 2026-11-27): orders go straight to back-office review.

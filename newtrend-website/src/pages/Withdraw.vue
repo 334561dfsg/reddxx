@@ -19,7 +19,7 @@ import '../styles/withdraw-fidelity.css'
 // Withdraw page, laid out after newtrendcapital.com/zh-TW/withdraw (measured 2026-11-26): available balance card,
 // coin / network / address (paste) / amount (unit + 最大) on the left; a 380px column with the 合計扣除 / 手續費 /
 // 實際到帳 summary and the 安全提示 card; full-width submit. Validation and the balance lock happen in the wallet API
-// (address format per network, amount, balance) and the fund password is asked for in a dialog before the request;
+// (address format per network, amount, balance) and a confirmation dialog shows the summary before the request;
 // results are toast-only. Nothing is ever sent on-chain.
 const coin=ref('USDT'),network=ref('ETH'),address=ref(''),amount=ref(''),invalid=ref('')
 const networks=computed(()=>networksOf(coin.value))
@@ -35,9 +35,9 @@ const hasAmount=computed(()=>amount.value.trim()!==''&&Number.isFinite(value.val
 const fee=computed(()=>withdrawFee(coin.value,network.value))
 const received=computed(()=>hasAmount.value?Math.max(0,value.value-fee.value):0)
 
-// 提現 first asks the wallet API to validate the form (no funds locked), then asks for the 6-digit fund password in
-// a dialog; the request itself re-validates and checks the password server-side. Without a fund password the
-// set-password dialog opens instead (user decision 2026-11-26).
+// 提現 first asks the wallet API to validate the form (no funds locked), then confirms the summary in a dialog; the
+// request itself re-validates. The fund password step is off for now (user decision 2026-11-29); the dialog is the
+// fund-password prompt with password=false.
 const checking=useMutation(checkWithdrawal),submitting=useMutation(requestWithdrawal)
 const busy=computed(()=>checking.pending.value||submitting.pending.value)
 const markInvalid=key=>{invalid.value=key.includes('ddress')?'address':key.includes('mount')||key.includes('alance')||key.includes('fee')?'amount':''}
@@ -54,14 +54,10 @@ async function submit(){
  let check
  try{check=await checking.run(request)}
  catch(cause){const key=walletErrorKey(cause);markInvalid(key);return message.error(t(key,cause.params))}
- if(!check.fundPasswordSet){
-  message.error(t('assets.withdraw.error.fundPasswordNotSet'))
-  return openModal('fund-password','profile.center.fundPassword.setTitle',{set:false})
- }
- openModal('fund-password-verify','assets.withdraw.fundPasswordTitle',{
+ openModal('fund-password-verify','assets.withdraw.confirmWithdraw',{password:false,
   summary:{coin:coin.value,amount:fmt(check.amount),fee:fmt(check.fee),received:fmt(check.received),address:address.value.trim()},
-  onSubmit:async fundPassword=>{
-   try{await submitting.run({...request,fundPassword})}
+  onSubmit:async()=>{
+   try{await submitting.run(request)}
    catch(cause){markInvalid(walletErrorKey(cause));throw cause}
    message.success(t('assets.withdraw.success'))
    amount.value='';address.value='';invalidate('wallet')
