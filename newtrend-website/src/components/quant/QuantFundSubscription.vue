@@ -44,9 +44,11 @@ const feedback=computed(()=>amountError.value||(ackError.value?['aiQuant.quantFu
 watch([amount,ack,done,busy,ready],()=>emit('state',{dirty:amount.value!==String(props.product.minAmount)||ack.value,done:Boolean(done.value),busy:busy.value,valid:ready.value}),{immediate:true})
 const walletFailure=computed(()=>wallet.status.value==='error'?'common.loadFailed':'')
 function onInput(event){if(isAmountDraft(event.target.value)){amount.value=event.target.value;failure.value=null}else event.target.value=amount.value}
-function fillMax(){if(!busy.value&&ready.value&&maxAmount.value>0){amount.value=String(maxAmount.value);failure.value=null}}
+// 最大 stays clickable (user decision 2026-11-29: no input-based disabling); with nothing to fill it explains why by toast.
+function fillMax(){if(busy.value||!ready.value)return;if(maxAmount.value<=0)return message.error(balance.value>0?t('aiQuant.quantFund.subscribe.errorExceedsAvailable',{available:fmt(0),currency:asset.value}):t('aiQuant.quantFund.subscribe.errorInsufficientBalance',{available:fmt(balance.value),currency:asset.value}));amount.value=String(maxAmount.value);failure.value=null}
 async function submit(){
- if(busy.value||done.value||props.closing||!ready.value)return
+ if(busy.value||done.value||props.closing)return
+ if(!ready.value){if(wallet.status.value==='error')wallet.refresh();return message.error(t(wallet.status.value==='error'?'common.loadFailed':'common.loading'))}
  failure.value=null
  attempted.value=true
  if(validation.value){await nextTick();document.getElementById('qf-subscribe-amount')?.focus();return}
@@ -75,7 +77,7 @@ async function submit(){
  </div>
  <div class="qf-field">
   <div class="qf-amount-head"><label for="qf-subscribe-amount">{{ $t('aiQuant.quantFund.subscribe.amountLabel',{currency:asset}) }}</label><template v-if="wallet.status.value==='error'"><button type="button" class="qf-balance" @click="wallet.refresh"><span>{{ $t('aiQuant.quantFund.subscribe.availableBalanceLabel') }}</span><b>{{ $t('common.retry') }}</b></button><FeedbackToast type="error" :source="() => $t(walletFailure)"/></template><button v-else type="button" class="qf-balance" :disabled="busy||!ready" :aria-busy="!ready||undefined" @click="fillMax"><span>{{ $t('aiQuant.quantFund.subscribe.availableBalanceLabel') }}</span><b v-if="ready">{{ fmt(balance) }} {{ asset }}</b><Skeleton v-else width="96px" height="12px"/><span v-if="!ready" class="sr-only">{{ $t('common.loading') }}</span></button></div>
-  <div class="qf-input"><input id="qf-subscribe-amount" data-fund-initial-focus :value="amount" inputmode="decimal" autocomplete="off" aria-required="true" :aria-invalid="Boolean(amountError)" aria-describedby="qf-subscribe-hint qf-subscribe-feedback" :readonly="busy" @input="onInput"/><button type="button" class="qf-max" :disabled="busy||!ready||maxAmount<=0" @click="fillMax">{{ $t('aiQuant.quantFund.subscribe.maxButton') }}</button><span class="qf-input-divider" aria-hidden="true"></span><span>{{ asset }}</span></div>
+  <div class="qf-input"><input id="qf-subscribe-amount" data-fund-initial-focus :value="amount" inputmode="decimal" autocomplete="off" aria-required="true" :aria-invalid="Boolean(amountError)" aria-describedby="qf-subscribe-hint qf-subscribe-feedback" :readonly="busy" @input="onInput"/><button type="button" class="qf-max" :disabled="busy||!ready" @click="fillMax">{{ $t('aiQuant.quantFund.subscribe.maxButton') }}</button><span class="qf-input-divider" aria-hidden="true"></span><span>{{ asset }}</span></div>
   <p id="qf-subscribe-hint" class="qf-faint">{{ $t('aiQuant.quantFund.subscribe.amountHint',{min:fmt(product.minAmount),max:fmt(product.maxAmount),currency:asset}) }}</p>
  </div>
  <label class="qf-ack"><input id="qf-subscribe-ack" v-model="ack" type="checkbox" :disabled="busy" :aria-invalid="ackError" aria-describedby="qf-subscribe-feedback"/><span>{{ $t('aiQuant.quantFund.subscribe.riskAckPrefix') }}<a :href="riskHref" target="_blank" rel="noopener" class="qf-inline-link" @click.stop>{{ $t('aiQuant.quantFund.subscribe.riskAckLink') }}</a>{{ $t('aiQuant.quantFund.subscribe.riskAckSuffix') }}</span></label>

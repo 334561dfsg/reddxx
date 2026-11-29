@@ -13,6 +13,7 @@ import EarnTimeline from './EarnTimeline.vue'
 import {getEarnSubscriptionContext,subscribeEarn} from '../../api/earn.js'
 import {invalidate,useMutation,useRequest} from '../../composables/useRequest.js'
 import {t} from '../../i18n.js'
+import {message} from 'ant-design-vue'
 const props=defineProps({product:{type:Object,required:true},closing:Boolean})
 const emit=defineEmits(['state','close'])
 const amount=shallowRef(''),touched=shallowRef(false),done=shallowRef(false)
@@ -39,7 +40,8 @@ async function submit(){
  if(done.value||props.closing||submission.pending.value)return
  failure.value=null
  touched.value=true
- if(!ready.value||validation.value)return
+ if(!ready.value){if(context.status.value==='error')context.refresh();return message.error(t(context.status.value==='error'?'common.loadFailed':'common.loading'))}
+ if(validation.value)return
  try{
   await submission.run({productId:props.product.id,amount:Number(amount.value),mode:session.mode,requestId})
   done.value=true

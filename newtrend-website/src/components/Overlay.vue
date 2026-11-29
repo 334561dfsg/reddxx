@@ -80,7 +80,7 @@ const primary=computed(()=>{
  if(p.confirm)return {form:p.form,label:c.data.confirmLabel||'earn.redeem.success.done',danger:c.data.destructive,disabled:done.value||closing.value}
  if(p.amountForm)return {form:p.form,label:f.done?'assets.statusCompleted':'earn.redeem.success.done',disabled:f.done||!f.valid}
  if(f.done)return null
- return {form:p.form,label:(p.labelFromFlow&&f.confirmLabel)||p.label,disabled:closing.value||!!f.busy||(p.requiresValid&&!f.valid)}
+ return {form:p.form,label:(p.labelFromFlow&&f.confirmLabel)||p.label,disabled:closing.value||!!f.busy}
 })
 // <dialog> classes: the type's shape from the registry plus live state.
 const dialogClasses=computed(()=>[...(config.value.classes||[]),{closing:closing.value,'mode-confirm':current.value?.data.modeSwitch,'support-chat-open':isSupport.value}])

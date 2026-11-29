@@ -24,14 +24,22 @@ function payerError(){
 }
 const result=computed(()=>quoteAmount(props.quote,amount.value,mode.value))
 const unit=computed(()=>mode.value==='asset'?props.quote.symbol:props.quote.fiat)
+watch(amount,()=>{if(error.value==='c2c.order.amountRequired')error.value=''})
 watch(()=>props.quote.id,()=>{amount.value='';completed.value=false;error.value='';orderId.value='';requestId=crypto.randomUUID()})
 function changeMode(next){if(completed.value||mode.value===next)return;const old=result.value;mode.value=next;if(Number(amount.value)>0)amount.value=String(Number((next==='fiat'?old.total:old.quantity).toFixed(8)));error.value=''}
 function resetOrder(){invalid.value={};amount.value='';completed.value=false;agreed.value=false;orderId.value='';error.value='';requestId=crypto.randomUUID()}
 function agreement(){openModal('c2c-agreement','c2c.agreement.title',{confirmLabel:'c2c.agreement.agree',onConfirm:()=>{agreed.value=true}})}
 function submit(){
- if(result.value.error||!agreed.value||completed.value)return
+ if(completed.value)return
+ // Amount and payer checks report by toast on submit, never by a disabled button (user decision 2026-11-29).
+ // FeedbackToast re-announces the same key on each submit, so a repeated mistake is reported again.
+ // An empty amount has no live amount toast yet, so it goes through the form error; other amount errors are already
+ // shown by the amount field's toast (also re-announced on submit).
+ if(result.value.error){if(!String(amount.value).trim())error.value='c2c.order.amountRequired';return}
  const payerKey=payerError()
  if(payerKey){error.value=payerKey;return}
+ // The agreement is the one exception: the button stays disabled until it is ticked (user decision 2026-11-29).
+ if(!agreed.value)return
  if(!isDemo(session.mode)){error.value='overlay.ui.insufficientBalanceDeposit';return}
  error.value=''
  const snapshot={...result.value,symbol:props.quote.symbol,fiat:props.quote.fiat,price:props.quote.price}
@@ -65,7 +73,7 @@ function submit(){
  <div class="c2c-agreement"><label><input v-model="agreed" type="checkbox" :disabled="completed"/>{{ $t('c2c.order.agreementCheckbox') }}</label><button type="button" @click="agreement">{{ $t('c2c.order.agreementLink') }}</button></div>
  <FeedbackToast v-if="error" type="error" :source="() => (error) ? ($t(error)) : ''"></FeedbackToast>
  <FeedbackToast v-if="completed" type="success" :source="() => (completed) ? ($t('c2c.order.submitted')) : ''"/>
- <button class="c2c-submit" :class="{sell:side==='sell'}" :disabled="!agreed||Boolean(result.error)||completed">{{ $t(completed?'assets.statusCompleted':submitLabel) }}</button>
+ <button class="c2c-submit" :class="{sell:side==='sell'}" :disabled="!agreed||completed">{{ $t(completed?'assets.statusCompleted':submitLabel) }}</button>
 <button v-if="completed" type="button" class="c2c-text-button" @click="resetOrder">{{ $t('c2c.order.newOrder') }}</button>
 <button v-if="orderId" class="c2c-text-button" type="button" @click="openModal('c2c-detail','c2c.detail.title',{id:orderId})">{{ $t('c2c.order.viewOrder') }}</button>
 </form>

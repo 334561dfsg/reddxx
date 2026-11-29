@@ -6,7 +6,9 @@
 // initialFocus   selector focused after opening (defaults: [data-cancel] for confirmations asking it, else the title)
 // backdropClose  pure pickers close on a backdrop tap (user decision 2026-11-27); everything else ignores it
 // footer         false hides the shared footer (the body brings its own actions)
-// primary        footer submit button bound to a form in the body: {form, label, requiresValid, labelFromFlow, confirm}
+// primary        footer submit button bound to a form in the body: {form, label, labelFromFlow, confirm}. It is
+//                disabled only while the flow is busy or closing: invalid input is reported by toast on submit
+//                (finance / AI quant forms, user decision 2026-11-29), never by a disabled button.
 const SHEET = ['earn-subscribe-dialog', 'transfer-dialog']
 export const overlayTypes = {
   'option-sheet': {classes: ['language-sheet', 'option-sheet-dialog'], backdropClose: true, footer: false},
@@ -20,8 +22,8 @@ export const overlayTypes = {
   'quant-fund-order': {classes: ['strategy-detail-drawer'], footer: false},
   'strategy-subscribe': {classes: ['strategy-subscribe-dialog'], initialFocus: '[data-strategy-initial-focus]', primary: {form: 'strategy-subscribe-form', label: 'aiQuant.create.submit'}},
   'quant-fund-subscribe': {classes: ['earn-subscribe-dialog'], initialFocus: '[data-fund-initial-focus]', primary: {form: 'quant-fund-subscribe-form', label: 'aiQuant.quantFund.subscribe.submit'}},
-  'earn-subscribe': {classes: ['earn-subscribe-dialog'], initialFocus: '[data-earn-initial-focus]', primary: {form: 'earn-subscribe-form', label: 'earn.subscribe.submit', requiresValid: true}},
-  'earn-redeem': {classes: ['earn-subscribe-dialog'], primary: {form: 'earn-redeem-form', label: 'earn.redeem.submit', requiresValid: true, labelFromFlow: true}},
+  'earn-subscribe': {classes: ['earn-subscribe-dialog'], initialFocus: '[data-earn-initial-focus]', primary: {form: 'earn-subscribe-form', label: 'earn.subscribe.submit'}},
+  'earn-redeem': {classes: ['earn-subscribe-dialog'], primary: {form: 'earn-redeem-form', label: 'earn.redeem.submit', labelFromFlow: true}},
   transfer: {classes: SHEET, footer: false},
   'flash-exchange': {classes: SHEET, footer: false},
   'change-password': {classes: SHEET, footer: false},
