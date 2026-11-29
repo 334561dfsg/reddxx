@@ -13,7 +13,6 @@ const {page,total,shown}=useFinancePagination(()=>props.products,6)
 <template>
  <header class="loan-market-hero">
   <div><span class="loan-market-eyebrow">{{$t('margin.market.subtitle')}}</span><h1>{{$t('margin.market.title')}}</h1><p>{{$t('margin.market.description')}}</p></div>
-  <RouterLink :to="path('/earn/loan/my')" class="loan-market-mine">{{$t('margin.market.myLoans')}}<LineIcon set="lending" name="arrow-right"/></RouterLink>
  </header>
  <div class="loan-market-grid">
   <article v-for="p in shown" :key="p.productId" class="loan-market-card">
