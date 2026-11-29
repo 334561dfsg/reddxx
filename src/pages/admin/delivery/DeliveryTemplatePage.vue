@@ -3,6 +3,7 @@ import FeedbackToast from '../../../shared/feedback/FeedbackToast.vue'
 import { computed, nextTick, onBeforeUnmount, reactive, ref, watch } from 'vue'
 import { COMMON_FILTER_ALL, DELIVERY_STATUS } from '../../../admin/constants/delivery'
 import { createDeliveryTemplatesMock, saveDeliveryTemplatesMock } from '../../../admin/mock/delivery'
+import { mockLatency } from '../../../shared/mockLatency.js'
 
 const statusTab = ref(COMMON_FILTER_ALL)
 const search = ref('')
@@ -189,8 +190,11 @@ const performTemplateClose = () => {
   showTemplateModal.value = false
 }
 
+// 保存等待模拟服务端返回期间弹窗保持打开，关闭路径被阻止
+const templateSaving = ref(false)
+
 const requestTemplateClose = ({ force = false } = {}) => {
-  if (isTemplateClosing.value) return
+  if (isTemplateClosing.value || templateSaving.value) return
   if (!force && isTemplateDirty.value) {
     showTemplateUnsavedConfirm.value = true
     focusTemplateUnsavedDialogTitle()
@@ -326,7 +330,8 @@ const removeCycle = (id) => {
   })
 }
 
-const saveTemplate = () => {
+const saveTemplate = async () => {
+  if (templateSaving.value) return
   templateHasSubmitted.value = true
   if (templateErrors.value.length > 0) {
     focusTemplateErrorTarget(templateErrors.value[0])
@@ -344,8 +349,17 @@ const saveTemplate = () => {
     }))
   }
 
-  if (editingTemplateId.value) {
-    templates.value = templates.value.map((tpl) => (tpl.id === editingTemplateId.value ? { ...tpl, ...payload } : tpl))
+  const targetId = editingTemplateId.value
+  templateSaving.value = true
+  try {
+    await mockLatency()
+  } finally {
+    templateSaving.value = false
+  }
+  if (!showTemplateModal.value || targetId !== editingTemplateId.value) return
+
+  if (targetId) {
+    templates.value = templates.value.map((tpl) => (tpl.id === targetId ? { ...tpl, ...payload } : tpl))
   } else {
     templates.value.unshift({ id: `tpl-${Date.now()}`, ...payload })
   }
@@ -567,6 +581,7 @@ const statusClass = (status) =>
               type="button"
               class="inline-flex h-9 w-9 items-center justify-center rounded text-2xl leading-none text-slate-400 transition-colors hover:text-slate-600 focus:outline-none"
               aria-label="关闭"
+              :disabled="templateSaving"
               @click="requestTemplateClose"
             >
               ×
@@ -723,6 +738,7 @@ const statusClass = (status) =>
             <button
               type="button"
               class="ant-btn"
+              :disabled="templateSaving"
               @click="requestTemplateClose"
             >
               取消
@@ -731,9 +747,11 @@ const statusClass = (status) =>
               type="button"
               class="ant-btn ant-btn-primary"
               aria-label="保存周期模板"
+              :disabled="templateSaving"
+              :aria-busy="templateSaving ? 'true' : 'false'"
               @click="saveTemplate"
             >
-              保存模板
+              {{ templateSaving ? '保存中…' : '保存模板' }}
             </button>
           </footer>
           </section>

@@ -1,6 +1,7 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { deliveryContractsData, deliveryWhalesList } from '../../../admin/mock/deliveryReport'
+import { withMockSubmit } from '../../../shared/mockLatency.js'
 
 const formatCompactNumber = (n, digits) => {
   const str = Number(n).toFixed(digits)
@@ -391,9 +392,26 @@ const oneClickFlatten = () => {
   lastAction.value = `一键抹平：${formatPrice(bestPrice.value)}（平台利润峰值 ${formatCompactUsd(bestProfit.value, true)}）`
 }
 
+// 提交类操作（确定收割 / 一键收割 / 锁定结果）等待模拟服务端返回，期间显示加载并忽略重复点击
+const submitting = ref(false)
+const submittingAction = ref('')
+const runSubmit = async (action, fn) => {
+  if (submitting.value) return
+  submittingAction.value = action
+  try {
+    await withMockSubmit(submitting, fn)
+  } finally {
+    submittingAction.value = ''
+  }
+}
+
 const lockResult = () => {
-  locked.value = true
-  lastAction.value = `锁定结果：${formatPrice(manualPrice.value)}`
+  if (locked.value) return
+  const price = manualPrice.value
+  return runSubmit('lock', () => {
+    locked.value = true
+    lastAction.value = `锁定结果：${formatPrice(price)}`
+  })
 }
 
 const undoIntervention = () => {
@@ -406,16 +424,22 @@ const undoIntervention = () => {
 const confirmHarvest = () => {
   const row = selectedRow.value
   if (!row) return
-  row.lastManualAt = now.value
-  lastAction.value = `确定收割：${row.key} 结算价 ${formatPrice(manualPrice.value)}`
-  alert(`已提交：${row.key} 结算价 ${formatPrice(manualPrice.value)}\n（示意页面：未接真实接口）`)
+  const price = manualPrice.value
+  return runSubmit('harvest', () => {
+    row.lastManualAt = now.value
+    lastAction.value = `确定收割：${row.key} 结算价 ${formatPrice(price)}`
+    alert(`已提交：${row.key} 结算价 ${formatPrice(price)}\n（示意页面：未接真实接口）`)
+  })
 }
 
 const harvestAll = () => {
   if (locked.value) return
-  manualPrice.value = bestPrice.value
-  locked.value = true
-  lastAction.value = `一键收割以上所有人：${formatPrice(manualPrice.value)}`
+  const price = bestPrice.value
+  return runSubmit('harvestAll', () => {
+    manualPrice.value = price
+    locked.value = true
+    lastAction.value = `一键收割以上所有人：${formatPrice(manualPrice.value)}`
+  })
 }
 
 const harvestOneWhale = (pos) => {
@@ -605,8 +629,8 @@ const rowTone = (row) => {
                     <button type="button" class="ant-btn ant-btn-default !h-9 !px-3 !text-xs" :disabled="locked" @click="oneClickFlatten">
                       一键抹平
                     </button>
-                    <button type="button" class="ant-btn ant-btn-primary !h-9 !px-3 !text-xs" :disabled="locked" @click="confirmHarvest">
-                      确定收割
+                    <button type="button" class="ant-btn ant-btn-primary !h-9 !px-3 !text-xs" :disabled="locked || submitting" :aria-busy="submittingAction === 'harvest' ? 'true' : 'false'" @click="confirmHarvest">
+                      {{ submittingAction === 'harvest' ? '提交中…' : '确定收割' }}
                     </button>
                     <button type="button" class="ant-btn !h-9 !px-3 !text-xs" @click="undoIntervention">撤销干预</button>
                   </div>
@@ -688,11 +712,11 @@ const rowTone = (row) => {
                   </div>
 
                   <div class="flex items-center justify-between gap-2">
-                    <button type="button" class="ant-btn ant-btn-default !h-9 !px-3 !text-xs" :disabled="locked" @click="harvestAll">
-                      一键收割以上所有人
+                    <button type="button" class="ant-btn ant-btn-default !h-9 !px-3 !text-xs" :disabled="locked || submitting" :aria-busy="submittingAction === 'harvestAll' ? 'true' : 'false'" @click="harvestAll">
+                      {{ submittingAction === 'harvestAll' ? '提交中…' : '一键收割以上所有人' }}
                     </button>
-                    <button type="button" class="ant-btn ant-btn-primary !h-9 !px-3 !text-xs" :disabled="locked || !isSprint" @click="lockResult">
-                      锁定结果
+                    <button type="button" class="ant-btn ant-btn-primary !h-9 !px-3 !text-xs" :disabled="locked || !isSprint || submitting" :aria-busy="submittingAction === 'lock' ? 'true' : 'false'" @click="lockResult">
+                      {{ submittingAction === 'lock' ? '锁定中…' : '锁定结果' }}
                     </button>
                   </div>
                 </div>

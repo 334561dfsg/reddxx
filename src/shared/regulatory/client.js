@@ -1,4 +1,5 @@
 import {ref, onMounted} from 'vue'
+import {mockLatency} from '../mockLatency.js'
 import {ATTACHMENT_MAX_BYTES, createRegulatoryState} from './domain.js'
 import {regulatoryService} from './service.js'
 
@@ -15,6 +16,7 @@ export async function regulatoryCommand(action, args = {}) {
   if (regulatoryBusy.value) throw new Error('busy')
   regulatoryBusy.value = true
   try {
+    await mockLatency() // simulated server round trip: the submit shows its loading state until here
     regulatoryState.value = regulatoryService().command(action, {...args, requestId: args.requestId || crypto.randomUUID()})
     regulatoryError.value = ''
     regulatoryLoaded.value = true

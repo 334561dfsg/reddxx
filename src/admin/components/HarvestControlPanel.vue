@@ -1,5 +1,6 @@
 <script setup>
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { withMockSubmit } from '../../shared/mockLatency.js'
 
 const clamp = (n, min, max) => Math.min(max, Math.max(min, n))
 
@@ -91,6 +92,7 @@ const open = computed({
 })
 
 const close = () => {
+  if (lockSubmitting.value) return
   open.value = false
 }
 
@@ -243,6 +245,8 @@ const mode = ref('force')
 const squeezePoints = ref(6)
 const squeezeCenter = ref(0)
 const locked = ref(false)
+// 执行方案等待模拟服务端返回，期间按钮显示加载、关闭被阻止
+const lockSubmitting = ref(false)
 const lastAction = ref('')
 const hoverPrice = ref(null)
 
@@ -679,16 +683,16 @@ const squeezeNudge = (dir) => {
 }
 
 const lockPlan = () => {
-  locked.value = true
+  if (locked.value || lockSubmitting.value) return
   const picked = selectedUids.value.map((x) => String(x))
   const userLabel = picked.length ? `已选 ${picked.length}` : '全部'
   const s = summaryAt(finalSettlementPrice.value)
   const winPct = Math.round(Number(s.winRate || 0) * 100)
-  lastAction.value =
+  const actionText =
     mode.value === 'squeeze'
       ? `锁定结算方案：多 ${formatPrice(settlementPrices.value.long)} / 空 ${formatPrice(settlementPrices.value.short)} · 范围：${userLabel}`
       : `锁定结算方案：${formatPrice(finalSettlementPrice.value)} · 范围：${userLabel}`
-  emit('lock', {
+  const payload = {
     key: key.value,
     label: label.value,
     asset: asset.value,
@@ -706,6 +710,11 @@ const lockPlan = () => {
     outcomeWinRate: winPct,
     outcomeWinCount: s.winCount,
     outcomeLossCount: s.lossCount
+  }
+  return withMockSubmit(lockSubmitting, () => {
+    locked.value = true
+    lastAction.value = actionText
+    emit('lock', payload)
   })
 }
 
@@ -875,7 +884,8 @@ const klineSvg = computed(() => {
             </div>
           <button
             type="button"
-            class="rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-700 hover:bg-slate-50"
+            class="rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+            :disabled="lockSubmitting"
             @click="close"
           >
             关闭
@@ -1301,10 +1311,11 @@ const klineSvg = computed(() => {
                 <button
                   type="button"
                   class="w-full rounded-xl bg-rose-600 px-4 py-3 text-sm font-semibold text-white hover:bg-rose-500 disabled:opacity-50"
-                  :disabled="locked || !ready"
+                  :disabled="locked || !ready || lockSubmitting"
+                  :aria-busy="lockSubmitting ? 'true' : 'false'"
                   @click="lockPlan"
                 >
-                  执行方案
+                  {{ lockSubmitting ? '执行中…' : '执行方案' }}
                 </button>
               </div>
             </section>

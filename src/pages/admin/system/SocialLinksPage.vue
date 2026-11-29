@@ -9,6 +9,7 @@ import {
 const config = ref({ ...DEFAULT_SITE_CONFIG })
 const loading = ref(true)
 const isSaving = ref(false)
+const busyRowId = ref('')
 
 const rows = computed(() => config.value.socialLinks || [])
 
@@ -48,6 +49,7 @@ function openEdit(row) {
 }
 
 function closeModal() {
+  if (isSaving.value) return
   showModal.value = false
 }
 
@@ -101,6 +103,7 @@ function clearIcon() {
 }
 
 async function submitModal() {
+  if (isSaving.value) return
   const name = String(formName.value ?? '').trim()
   const url = String(formUrl.value ?? '').trim()
   if (!name) {
@@ -152,6 +155,8 @@ async function persist() {
 }
 
 async function toggleEnabled(row) {
+  if (isSaving.value) return
+  busyRowId.value = row.id
   config.value.socialLinks = normalizeSocialLinksList(
     rows.value.map((x) => (x.id === row.id ? { ...x, enabled: !x.enabled } : x))
   )
@@ -159,7 +164,9 @@ async function toggleEnabled(row) {
 }
 
 async function removeRow(row) {
+  if (isSaving.value) return
   if (!confirm(`确定删除该社媒链接？（${row.name || row.url}）`)) return
+  busyRowId.value = row.id
   config.value.socialLinks = rows.value.filter((x) => x.id !== row.id)
   await persist()
 }
@@ -232,13 +239,13 @@ onMounted(() => {
                 </span>
               </td>
               <td class="whitespace-nowrap px-4 py-3 text-right">
-                <button type="button" class="text-slate-600 hover:underline" @click="toggleEnabled(row)">
-                  {{ row.enabled ? '禁用' : '启用' }}
+                <button type="button" class="text-slate-600 hover:underline" :disabled="isSaving" :aria-busy="isSaving && busyRowId === row.id" @click="toggleEnabled(row)">
+                  {{ isSaving && busyRowId === row.id ? '处理中…' : row.enabled ? '禁用' : '启用' }}
                 </button>
                 <span class="mx-2 text-slate-300">|</span>
                 <button type="button" class="text-indigo-600 hover:underline" @click="openEdit(row)">编辑</button>
                 <span class="mx-2 text-slate-300">|</span>
-                <button type="button" class="text-red-600 hover:underline" @click="removeRow(row)">删除</button>
+                <button type="button" class="text-red-600 hover:underline" :disabled="isSaving" :aria-busy="isSaving && busyRowId === row.id" @click="removeRow(row)">{{ isSaving && busyRowId === row.id ? '删除中…' : '删除' }}</button>
               </td>
             </tr>
             <tr v-if="rows.length === 0">
@@ -262,7 +269,7 @@ onMounted(() => {
         <div class="w-full max-w-xl rounded-xl border border-slate-200 bg-white shadow-xl">
           <div class="flex items-start justify-between gap-3 border-b border-slate-200 px-5 py-4">
             <h2 id="social-link-modal-title" class="text-lg font-semibold text-slate-900">{{ editingId ? '编辑社媒' : '添加社媒' }}</h2>
-            <button type="button" class="flex min-h-10 min-w-10 shrink-0 items-center justify-center rounded-lg text-2xl text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label="关闭" @click="closeModal">×</button>
+            <button type="button" class="flex min-h-10 min-w-10 shrink-0 items-center justify-center rounded-lg text-2xl text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label="关闭" :disabled="isSaving" @click="closeModal">×</button>
           </div>
           <div class="space-y-4 px-5 py-4">
             <div>
@@ -317,8 +324,8 @@ onMounted(() => {
             </div>
           </div>
           <div class="flex justify-end gap-2 border-t border-slate-200 px-5 py-4">
-            <button type="button" class="ant-btn" @click="closeModal">取消</button>
-            <button type="button" class="ant-btn ant-btn-primary" :disabled="isSaving" @click="submitModal">
+            <button type="button" class="ant-btn" :disabled="isSaving" @click="closeModal">取消</button>
+            <button type="button" class="ant-btn ant-btn-primary" :disabled="isSaving" :aria-busy="isSaving" @click="submitModal">
               {{ isSaving ? '保存中…' : '保存' }}
             </button>
           </div>

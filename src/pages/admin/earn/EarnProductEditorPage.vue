@@ -1,5 +1,6 @@
 <script setup>
 import FeedbackToast from '../../../shared/feedback/FeedbackToast.vue'
+import { mockLatency } from '../../../shared/mockLatency.js'
 import { computed, nextTick, onBeforeUnmount, reactive, ref, watch } from 'vue'
 import { onBeforeRouteLeave, onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router'
 import {verificationOptions,vipOptions} from '../../../shared/lending/eligibility.js'
@@ -66,8 +67,9 @@ async function save(){
  busy.value=true;error.value=''
  try{
   if(productType.value==='fixed'&&(!Number.isInteger(form.days)||form.days<1))throw new Error('定期期限须为 1–3650 天的整数。')
-  await nextTick();saveEarnProduct(earnAdmin,form)
-  original.value=JSON.stringify(form);busy.value=false
+  const snapshot=clone(form) // the request carries the form as clicked; edits during the round trip are not sent
+  await mockLatency();saveEarnProduct(earnAdmin,snapshot)
+  original.value=JSON.stringify(snapshot);busy.value=false
   await router.push({path:'/admin/earn/products',query:{...returnQuery(),saved:'1'}})
  }catch(cause){
   error.value=cause.message
@@ -82,13 +84,13 @@ async function save(){
   <Card v-if="!found"><Empty description="产品不存在或已失效"><Button @click="back">返回产品列表</Button></Empty></Card>
   <template v-else>
    <div v-if="error" ref="errorRef" tabindex="-1"><FeedbackToast  type="error" :source="() => (error)"></FeedbackToast></div>
-   <Form class="earn-editor-form" name="earn-product-editor" layout="vertical" :model="form" @finish="save">
+   <Form class="earn-editor-form" name="earn-product-editor" layout="vertical" :model="form" :disabled="busy" @finish="save">
       <Card title="基本信息" :bordered="false">
        <Row :gutter="24" class="earn-editor-fields">
         <Col :xs="24"><FormItem name="name" label="产品名称" required><Input v-model:value="form.name" :maxlength="80" placeholder="请输入产品名称"/></FormItem></Col>
-        <Col :xs="24" :lg="12"><FormItem name="symbol" label="申购币种" required><Select v-model:value="form.symbol"  :search-value="currencyQuery" @search="currencyQuery=$event" show-search :disabled="!!form.id" :options="currencies.map(value=>({value,label:value}))" :filter-option="filterCurrency" aria-required="true" placeholder="请选择申购币种" not-found-content="无匹配币种" @dropdown-visible-change="currencyDropdown" @change="currencyQuery=''"/></FormItem></Col>
-        <Col :xs="24" :lg="12"><FormItem label="产品类型" required><RadioGroup v-model:value="productType" aria-label="产品类型" :disabled="!!form.id" @change="changeProductType"><Radio value="flexible">活期</Radio><Radio value="fixed">定期</Radio></RadioGroup></FormItem></Col>
-        <Col v-if="productType==='fixed'" :xs="24" :lg="12"><FormItem name="days" label="定期期限（天）" required><InputNumber style="width:100%" v-model:value="form.days" :min="1" :max="3650" :precision="0" :disabled="!!form.id"/></FormItem></Col>
+        <Col :xs="24" :lg="12"><FormItem name="symbol" label="申购币种" required><Select v-model:value="form.symbol"  :search-value="currencyQuery" @search="currencyQuery=$event" show-search :disabled="busy||!!form.id" :options="currencies.map(value=>({value,label:value}))" :filter-option="filterCurrency" aria-required="true" placeholder="请选择申购币种" not-found-content="无匹配币种" @dropdown-visible-change="currencyDropdown" @change="currencyQuery=''"/></FormItem></Col>
+        <Col :xs="24" :lg="12"><FormItem label="产品类型" required><RadioGroup v-model:value="productType" aria-label="产品类型" :disabled="busy||!!form.id" @change="changeProductType"><Radio value="flexible">活期</Radio><Radio value="fixed">定期</Radio></RadioGroup></FormItem></Col>
+        <Col v-if="productType==='fixed'" :xs="24" :lg="12"><FormItem name="days" label="定期期限（天）" required><InputNumber style="width:100%" v-model:value="form.days" :min="1" :max="3650" :precision="0" :disabled="busy||!!form.id"/></FormItem></Col>
        </Row>
       </Card>
       <Card title="申购条件" :bordered="false"><Row :gutter="24">

@@ -1,5 +1,6 @@
 <script setup>
 import FeedbackToast from '../../../shared/feedback/FeedbackToast.vue'
+import { mockLatency } from '../../../shared/mockLatency.js'
 import { computed, nextTick, reactive, ref, watch } from 'vue'
 import PanelSingleSelect from '../form/PanelSingleSelect.vue'
 import { getDescendants, getParentCandidates, getUserById, resetParent } from '../../repositories/userRelationshipRepository.js'
@@ -100,7 +101,7 @@ const confirmReset = async () => {
   if (phase.value !== 'open' || submitting.value) return
   submitting.value = true
   try {
-    await Promise.resolve()
+    await mockLatency()
     const updated = resetParent({
       userId: userId.value,
       parentId: form.parentId || null,

@@ -494,7 +494,7 @@ onUnmounted(() => {
             <button type="button" class="ant-btn" :disabled="confirmDialog.loading" @click="closeConfirm">
               取消
             </button>
-            <button type="button" class="ant-btn ant-btn-primary" :disabled="confirmDialog.loading" @click="submitConfirm">
+            <button type="button" class="ant-btn ant-btn-primary" :disabled="confirmDialog.loading" :aria-busy="confirmDialog.loading" @click="submitConfirm">
               {{ confirmDialog.loading ? '处理中…' : '确定' }}
             </button>
           </div>

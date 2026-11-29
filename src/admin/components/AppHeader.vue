@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import AdminChangePasswordDialog from './AdminChangePasswordDialog.vue'
 import AdminSoundGuideDialog from './AdminSoundGuideDialog.vue'
 import MfaVerificationModal from './MfaVerificationModal.vue'
+import { mockLatency } from '../../shared/mockLatency.js'
 import UserDetailDrawer from './user/UserDetailDrawer.vue'
 import { useAdminAccountStore } from '../stores/adminAccount'
 import { useAdminNotificationsStore } from '../stores/adminNotifications'
@@ -125,7 +126,7 @@ const verifyPasswordMfa = async (code) => {
   passwordMfaError.value = ''
 
   try {
-    await new Promise((resolve) => setTimeout(resolve, 400))
+    await mockLatency()
     adminAccount.changePassword({
       currentPassword: pendingPasswordChange.value.currentPassword,
       newPassword: pendingPasswordChange.value.newPassword,

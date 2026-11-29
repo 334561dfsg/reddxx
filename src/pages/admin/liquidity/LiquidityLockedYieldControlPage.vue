@@ -10,6 +10,7 @@ import {
 	lockedYieldAdjustmentLogs
 } from '../../../admin/state/lockedYieldAdjustmentLogs'
 import { appendLiquidityLockedOperationLog } from '../../../admin/state/liquidityLockedOperationLogs'
+import { mockLatency, withMockSubmit } from '../../../shared/mockLatency.js'
 
 // 产品数据（baseRate 为年化 %，与锁仓产品配置一致）
 const products = ref([
@@ -131,8 +132,18 @@ function formatYieldLogTime() {
 }
 
 // Checked on click (user decision 2026-11-29): no input-based disabling; the first problem is reported by toast.
+const savingControl = ref(false)
+const resettingId = ref(null)
+
+const closeControlModal = () => {
+	if (savingControl.value) return
+	showControlModal.value = false
+}
+
 const saveControl = () => {
+	if (savingControl.value) return
 	if (!controlForm.value.reason.trim()) return message.error('请填写调整原因')
+	return withMockSubmit(savingControl, () => {
 	const product = products.value.find((p) => p.id === activeProductId.value)
 	if (!product) return
 	const afterRate = controlForm.value.adjustmentRate
@@ -177,9 +188,17 @@ const saveControl = () => {
 		return p
 	})
 	showControlModal.value = false
+	})
 }
 
-const resetControl = (productId) => {
+const resetControl = async (productId) => {
+	if (resettingId.value !== null) return
+	resettingId.value = productId
+	try {
+		await mockLatency()
+	} finally {
+		resettingId.value = null
+	}
 	const product = products.value.find((p) => p.id === productId)
 	if (!product || product.adjustmentRate === 0) return
 
@@ -429,10 +448,12 @@ const validUntilMin = computed(() => {
 								<button
 									v-if="product.adjustmentRate !== 0"
 									type="button"
-									class="font-medium text-slate-600 hover:text-slate-800"
+									class="font-medium text-slate-600 hover:text-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
+									:disabled="resettingId !== null"
+									:aria-busy="resettingId === product.id"
 									@click="resetControl(product.id)"
 								>
-									重置
+									{{ resettingId === product.id ? '重置中…' : '重置' }}
 								</button>
 								<template v-if="product.adjustmentRate !== 0">
 									<span class="mx-2 text-slate-200">|</span>
@@ -468,7 +489,8 @@ const validUntilMin = computed(() => {
 							type="button"
 							class="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-200/60 hover:text-slate-700"
 							aria-label="关闭"
-							@click="showControlModal = false"
+							:disabled="savingControl"
+							@click="closeControlModal"
 						>
 							<svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 								<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
@@ -869,17 +891,20 @@ const validUntilMin = computed(() => {
 						<div class="flex justify-end gap-2">
 							<button
 								type="button"
-								class="h-10 rounded-lg border border-slate-200 bg-white px-4 text-sm font-medium text-slate-700 hover:bg-slate-50"
-								@click="showControlModal = false"
+								class="h-10 rounded-lg border border-slate-200 bg-white px-4 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+								:disabled="savingControl"
+								@click="closeControlModal"
 							>
 								取消
 							</button>
 							<button
 								type="button"
 								class="h-10 rounded-lg bg-blue-600 px-4 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-slate-300"
+								:disabled="savingControl"
+								:aria-busy="savingControl"
 								@click="saveControl"
 							>
-								确认调整
+								{{ savingControl ? '提交中…' : '确认调整' }}
 							</button>
 						</div>
 					</div>

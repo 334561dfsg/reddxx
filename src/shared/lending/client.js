@@ -1,4 +1,5 @@
 import {ref,onMounted,onUnmounted} from 'vue'
+import {mockLatency} from '../mockLatency.js'
 import {createLedger} from './domain.js'
 import {createLendingService} from './service.js'
 // Static data (user decision, 2026-11-27): the lending Mock runs in this page's memory, so a static deploy needs no
@@ -21,6 +22,7 @@ export async function lendingCommand(action,args={}) {
  if(lendingBusy.value)throw new Error('busy')
  lendingBusy.value=true;++revision
  try {
+  await mockLatency() // simulated server round trip: the submit shows its loading state until here
   const result=await request({method:'POST',body:JSON.stringify({action,args:{...args,requestId:args.requestId||crypto.randomUUID()}})})
   ++revision;lendingState.value=result
   lendingError.value=''

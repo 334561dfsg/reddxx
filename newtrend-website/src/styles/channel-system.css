@@ -66,7 +66,12 @@
  #main-content#main-content .portfolio-record-table .portfolio-info{display:grid;place-items:center;width:28px;height:28px;min-width:28px;min-height:28px;margin:-4px 0;padding:0}
  #main-content#main-content :is(.portfolio-record-table,.loan-portfolio-table) td.portfolio-row-action{grid-column:1/-1;display:flex;align-items:center;justify-content:flex-end;gap:12px;padding-top:12px;border-top:1px solid var(--nt-border)}
  #main-content#main-content :is(.portfolio-record-table,.loan-portfolio-table) .portfolio-row-action .earn-buy{width:auto;min-width:72px;min-height:32px;padding:6px 16px;font-size:13px;line-height:20px}
- #main-content#main-content .loan-portfolio-table .portfolio-row-action .earn-buy{background:transparent;border:1px solid #ffffff1f;color:#fff}
+ /* 我的借貸 cards: the whole card opens the detail; only a chevron shows on the right (no 詳情 button row). */
+ #main-content#main-content .loan-portfolio-table tr{padding-right:40px}
+ #main-content#main-content .loan-portfolio-table td.portfolio-row-action{position:absolute;inset:0;grid-column:auto;grid-row:auto;display:block;padding:0;border:0}
+ #main-content#main-content .loan-portfolio-table .loan-detail-link{position:absolute;inset:0;justify-content:flex-end;width:100%;min-height:0;padding:0 14px;border-radius:inherit;font-size:0;color:var(--nt-text-quiet)}
+ #main-content#main-content .loan-portfolio-table .loan-detail-link svg{width:18px;height:18px}
+ #main-content#main-content .loan-portfolio-table .loan-detail-link:focus-visible{background:#ffffff08}
  #main-content#main-content .portfolio-record-table .portfolio-row-action .portfolio-disabled-hint{order:-1;flex:1;margin:0;text-align:left}
  #main-content#main-content .portfolio-record-table .portfolio-row-action .earn-buy:disabled{background:var(--nt-border-strong);color:var(--nt-text-muted);opacity:1}
  #main-content#main-content :is(.portfolio-record-table,.loan-portfolio-table) .portfolio-skeleton-row td:first-child{padding-right:0}

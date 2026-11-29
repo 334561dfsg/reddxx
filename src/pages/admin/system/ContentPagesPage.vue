@@ -10,6 +10,7 @@ import { FRONT_LOCALE_CATALOG } from '../../../admin/constants/i18nCatalog'
 const config = ref({ ...DEFAULT_SITE_CONFIG })
 const loading = ref(true)
 const isSaving = ref(false)
+const busyRowId = ref('')
 const editorRef = ref(null)
 
 const rows = computed(() => config.value.contentPages?.pages || [])
@@ -176,6 +177,7 @@ async function openEdit(row) {
 }
 
 function closeModal() {
+  if (isSaving.value) return
   modalOpen.value = false
 }
 
@@ -348,6 +350,7 @@ async function persist() {
 }
 
 async function submitModal() {
+  if (isSaving.value) return
   saveActiveLocaleFields()
   const slug = formSlug.value.trim().toLowerCase()
   const locales = Object.fromEntries(
@@ -397,7 +400,9 @@ async function submitModal() {
 }
 
 async function removeRow(row) {
+  if (isSaving.value) return
   if (!confirm(`确定删除该页面？（${row.title}）`)) return
+  busyRowId.value = row.id
   config.value.contentPages = normalizeContentPages({
     ...config.value.contentPages,
     pages: rows.value.filter((item) => item.id !== row.id)
@@ -479,7 +484,7 @@ onMounted(load)
               <td class="whitespace-nowrap px-4 py-3 text-right">
                 <button type="button" class="text-indigo-600 hover:underline" @click="openEdit(row)">编辑</button>
                 <span class="mx-2 text-slate-300">|</span>
-                <button type="button" class="text-red-600 hover:underline" @click="removeRow(row)">删除</button>
+                <button type="button" class="text-red-600 hover:underline" :disabled="isSaving" :aria-busy="isSaving && busyRowId === row.id" @click="removeRow(row)">{{ isSaving && busyRowId === row.id ? '删除中…' : '删除' }}</button>
               </td>
             </tr>
             <tr v-if="pagedRows.length === 0">
@@ -505,7 +510,7 @@ onMounted(load)
         <div class="flex h-[min(92vh,820px)] w-full max-w-6xl flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl">
           <div class="shrink-0 flex items-start justify-between gap-3 border-b border-slate-200 px-5 py-4">
             <h2 id="content-page-modal-title" class="text-lg font-semibold text-slate-900">{{ editingId ? '编辑页面' : '添加页面' }}</h2>
-            <button type="button" class="flex min-h-10 min-w-10 shrink-0 items-center justify-center rounded-lg text-2xl text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label="关闭" @click="closeModal">×</button>
+            <button type="button" class="flex min-h-10 min-w-10 shrink-0 items-center justify-center rounded-lg text-2xl text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label="关闭" :disabled="isSaving" @click="closeModal">×</button>
           </div>
           <div class="min-h-0 flex-1 overflow-y-auto px-5 py-4">
             <div class="grid min-h-full gap-5 lg:grid-cols-[minmax(0,1fr)_18rem]">
@@ -611,8 +616,8 @@ onMounted(load)
             </div>
           </div>
           <div class="shrink-0 flex justify-end gap-2 border-t border-slate-200 px-5 py-4">
-            <button type="button" class="ant-btn" @click="closeModal">取消</button>
-            <button type="button" class="ant-btn ant-btn-primary" :disabled="isSaving" @click="submitModal">
+            <button type="button" class="ant-btn" :disabled="isSaving" @click="closeModal">取消</button>
+            <button type="button" class="ant-btn ant-btn-primary" :disabled="isSaving" :aria-busy="isSaving" @click="submitModal">
               {{ isSaving ? '保存中…' : '保存' }}
             </button>
           </div>

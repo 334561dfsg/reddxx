@@ -12,6 +12,7 @@ const config = ref({
 })
 const loading = ref(true)
 const isSaving = ref(false)
+const busyRowId = ref('')
 
 /** @type {import('vue').Ref<string>} */
 const dialFilter = ref('')
@@ -76,6 +77,7 @@ function openEdit(row) {
 }
 
 function closeModal() {
+  if (isSaving.value) return
   showModal.value = false
   showDialPicker.value = false
 }
@@ -141,6 +143,7 @@ function dialSummary(row) {
 }
 
 async function submitModal() {
+  if (isSaving.value) return
   if (formDials.value.length === 0) {
     alert('请至少选择一个国际区号')
     return
@@ -199,7 +202,9 @@ async function persist() {
 }
 
 async function removeRow(row) {
+  if (isSaving.value) return
   if (!confirm(`确定删除该短信通道？（${dialSummary(row)}）`)) return
+  busyRowId.value = row.id
   config.value.smsChannels = (config.value.smsChannels || []).filter((x) => x.id !== row.id)
   await persist()
 }
@@ -280,7 +285,7 @@ onMounted(() => {
               <td class="px-4 py-3 text-right">
                 <button type="button" class="text-indigo-600 hover:underline" @click="openEdit(row)">编辑</button>
                 <span class="mx-2 text-slate-300">|</span>
-                <button type="button" class="text-red-600 hover:underline" @click="removeRow(row)">删除</button>
+                <button type="button" class="text-red-600 hover:underline" :disabled="isSaving" :aria-busy="isSaving && busyRowId === row.id" @click="removeRow(row)">{{ isSaving && busyRowId === row.id ? '删除中…' : '删除' }}</button>
               </td>
             </tr>
             <tr v-if="filteredRows.length === 0">
@@ -305,7 +310,7 @@ onMounted(() => {
       <div class="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl border border-slate-200 bg-white shadow-xl">
         <div class="flex items-start justify-between gap-3 border-b border-slate-200 px-5 py-4">
             <h2 id="system-modal-title" class="text-lg font-semibold text-slate-900">{{ editingId ? '编辑通道' : '添加通道' }}</h2>
-            <button type="button" class="flex min-h-10 min-w-10 shrink-0 items-center justify-center rounded-lg text-2xl text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label="关闭" @click="closeModal">×</button>
+            <button type="button" class="flex min-h-10 min-w-10 shrink-0 items-center justify-center rounded-lg text-2xl text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label="关闭" :disabled="isSaving" @click="closeModal">×</button>
         </div>
         <div class="space-y-4 px-5 py-4">
           <div>
@@ -401,8 +406,8 @@ onMounted(() => {
           </div>
         </div>
         <div class="flex justify-end gap-2 border-t border-slate-200 px-5 py-4">
-          <button type="button" class="ant-btn" @click="closeModal">取消</button>
-          <button type="button" class="ant-btn ant-btn-primary" :disabled="isSaving" @click="submitModal">
+          <button type="button" class="ant-btn" :disabled="isSaving" @click="closeModal">取消</button>
+          <button type="button" class="ant-btn ant-btn-primary" :disabled="isSaving" :aria-busy="isSaving" @click="submitModal">
             {{ isSaving ? '保存中…' : '保存' }}
           </button>
         </div>

@@ -13,6 +13,11 @@ const props = defineProps({
   config: {
     type: Object,
     default: () => ({})
+  },
+  // 父组件直接保存时传入：等待模拟服务端返回期间显示加载并阻止关闭
+  saving: {
+    type: Boolean,
+    default: false
   }
 })
 
@@ -248,7 +253,13 @@ const calculatedPreview = computed(() => {
   }
 })
 
+const requestClose = () => {
+  if (props.saving) return
+  emit('close')
+}
+
 const save = () => {
+  if (props.saving) return
   normalize()
   emit('save', {
     priceOffset: Number(form.priceOffset),
@@ -271,7 +282,7 @@ const save = () => {
             <h2 class="text-xl font-semibold text-slate-900">配置 {{ symbol }} 线控参数</h2>
             <p class="mt-0.5 text-xs text-slate-500">调整参数后可在右侧查看实时影响</p>
           </div>
-          <button type="button" class="text-2xl text-slate-400 hover:text-slate-600 transition-colors" @click="emit('close')">×</button>
+          <button type="button" class="text-2xl text-slate-400 hover:text-slate-600 transition-colors disabled:cursor-not-allowed disabled:opacity-40" aria-label="关闭" :disabled="saving" @click="requestClose">×</button>
         </header>
 
         <div class="flex-1 space-y-5 overflow-y-auto px-6 py-5">
@@ -476,8 +487,8 @@ const save = () => {
         </div>
 
         <footer class="flex justify-end gap-3 border-t border-slate-200 bg-slate-50 px-6 py-4">
-          <button type="button" class="ant-btn !h-10 !px-6" @click="emit('close')">取消</button>
-          <button type="button" class="ant-btn ant-btn-primary !h-10 !px-8" @click="save">保存配置</button>
+          <button type="button" class="ant-btn !h-10 !px-6" :disabled="saving" @click="requestClose">取消</button>
+          <button type="button" class="ant-btn ant-btn-primary !h-10 !px-8" :disabled="saving" :aria-busy="saving ? 'true' : 'false'" @click="save">{{ saving ? '保存中…' : '保存配置' }}</button>
         </footer>
       </div>
       <!-- 右侧数据计算预览 -->

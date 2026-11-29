@@ -5,6 +5,7 @@ import { Alert, Button, Descriptions, DescriptionsItem, Modal } from 'ant-design
 import { CloseOutlined } from '@ant-design/icons-vue'
 import { useDialogLifecycle } from '../../../admin/composables/useDialogLifecycle.js'
 import { redeemAiQuantAdminOrder } from '../../../admin/state/aiQuantOrders'
+import { mockLatency } from '../../../shared/mockLatency.js'
 
 const props = defineProps({ open: Boolean, order: { type: Object, default: null } })
 const emit = defineEmits(['close', 'saved', 'closed'])
@@ -41,6 +42,8 @@ async function submit() {
   error.value = ''
   try {
     await nextTick()
+    await mockLatency()
+    if (!props.open) { submitting.value = false; return }
     const updated = redeemAiQuantAdminOrder(snapshot.value.id)
     emit('saved', updated)
     submitting.value = false

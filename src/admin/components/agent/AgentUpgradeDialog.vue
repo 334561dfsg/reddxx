@@ -264,8 +264,8 @@ watch(() => props.visible, async (visible) => {
           </div>
 
           <footer class="flex shrink-0 justify-end gap-3 border-t border-slate-200 bg-slate-50 px-5 py-3">
-            <button type="button" class="ant-btn" @click="close">{{ delivery ? '关闭' : '取消' }}</button>
-            <button v-if="!delivery" type="button" class="ant-btn ant-btn-primary" :disabled="submitting" @click="submit">
+            <button type="button" class="ant-btn" :disabled="submitting" @click="close">{{ delivery ? '关闭' : '取消' }}</button>
+            <button v-if="!delivery" type="button" class="ant-btn ant-btn-primary" :disabled="submitting" :aria-busy="submitting" @click="submit">
               {{ submitting ? '提交中…' : '确认添加' }}
             </button>
           </footer>

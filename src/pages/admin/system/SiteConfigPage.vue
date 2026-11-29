@@ -151,6 +151,7 @@ onMounted(() => {
             type="button"
             class="ant-btn ant-btn-primary"
             :disabled="isSaving"
+            :aria-busy="isSaving"
             @click="saveConfig"
           >
             {{ isSaving ? '保存中…' : '保存' }}

@@ -15,12 +15,16 @@ import {
   previewUserTagRule,
   updateUserTagRuleItem
 } from '../../../admin/mock/user'
+import { mockLatency, withMockSubmit } from '../../../shared/mockLatency.js'
 
 const keyword = ref('')
 const statusFilter = ref('all')
 
 const loading = ref(false)
 const rules = ref([])
+const submitting = ref(false)
+// 行内启用/禁用、删除进行中的操作：`${ruleId}:toggle` / `${ruleId}:delete`
+const rowAction = ref('')
 
 const pagination = reactive({
   currentPage: 1,
@@ -258,6 +262,7 @@ const openDuplicate = (rule) => {
 }
 
 const closeModal = () => {
+  if (submitting.value) return
   modalOpen.value = false
 }
 
@@ -269,6 +274,7 @@ const validateForm = () => {
 }
 
 const submit = async () => {
+  if (submitting.value) return
   const error = validateForm()
   if (error) {
     alert(error)
@@ -284,26 +290,42 @@ const submit = async () => {
     conditions: form.conditions.map((c) => ({ ...c }))
   }
 
-  if (modalMode.value === 'edit' && editingRuleId.value) {
-    await updateUserTagRuleItem(editingRuleId.value, payload)
-  } else {
-    await createUserTagRuleItem(payload)
-  }
+  await withMockSubmit(submitting, async () => {
+    if (modalMode.value === 'edit' && editingRuleId.value) {
+      await updateUserTagRuleItem(editingRuleId.value, payload)
+    } else {
+      await createUserTagRuleItem(payload)
+    }
+  })
 
   closeModal()
   fetchRules()
 }
 
 const toggleStatus = async (rule) => {
-  await updateUserTagRuleItem(rule.id, {
-    status: rule.status === USER_TAG_RULE_STATUS.ENABLED ? USER_TAG_RULE_STATUS.DISABLED : USER_TAG_RULE_STATUS.ENABLED
-  })
+  if (rowAction.value) return
+  rowAction.value = `${rule.id}:toggle`
+  try {
+    await mockLatency()
+    await updateUserTagRuleItem(rule.id, {
+      status: rule.status === USER_TAG_RULE_STATUS.ENABLED ? USER_TAG_RULE_STATUS.DISABLED : USER_TAG_RULE_STATUS.ENABLED
+    })
+  } finally {
+    rowAction.value = ''
+  }
   fetchRules()
 }
 
 const deleteRule = async (rule) => {
+  if (rowAction.value) return
   if (!confirm(`确定要删除规则「${rule.name}」吗？`)) return
-  await deleteUserTagRuleItem(rule.id)
+  rowAction.value = `${rule.id}:delete`
+  try {
+    await mockLatency()
+    await deleteUserTagRuleItem(rule.id)
+  } finally {
+    rowAction.value = ''
+  }
   fetchRules()
 }
 
@@ -439,12 +461,12 @@ const conditionSummary = (conditions = []) => {
               </td>
               <td class="px-4 py-3 text-right">
                 <div class="inline-flex items-center gap-3">
-                  <button class="text-sm text-slate-600 hover:text-slate-800" @click="toggleStatus(rule)">
-                    {{ rule.status === USER_TAG_RULE_STATUS.ENABLED ? '禁用' : '启用' }}
+                  <button class="text-sm text-slate-600 hover:text-slate-800 disabled:cursor-not-allowed disabled:opacity-50" :disabled="!!rowAction" :aria-busy="rowAction === `${rule.id}:toggle`" @click="toggleStatus(rule)">
+                    {{ rowAction === `${rule.id}:toggle` ? '处理中…' : rule.status === USER_TAG_RULE_STATUS.ENABLED ? '禁用' : '启用' }}
                   </button>
                   <button class="text-sm text-blue-600 hover:text-blue-700 font-medium" @click="openEdit(rule)">编辑</button>
                   <button class="text-sm text-slate-600 hover:text-slate-800" @click="openDuplicate(rule)">复制</button>
-                  <button class="text-sm text-rose-600 hover:text-rose-700 font-medium" @click="deleteRule(rule)">删除</button>
+                  <button class="text-sm text-rose-600 hover:text-rose-700 font-medium disabled:cursor-not-allowed disabled:opacity-50" :disabled="!!rowAction" :aria-busy="rowAction === `${rule.id}:delete`" @click="deleteRule(rule)">{{ rowAction === `${rule.id}:delete` ? '删除中…' : '删除' }}</button>
                 </div>
               </td>
             </tr>
@@ -551,7 +573,7 @@ const conditionSummary = (conditions = []) => {
               </h2>
               <p class="mt-0.5 text-xs text-slate-500">配置规则的基础信息与条件组合</p>
             </div>
-            <button type="button" aria-label="关闭" class="text-2xl text-slate-400 hover:text-slate-600 transition-colors" @click="closeModal">×</button>
+            <button type="button" aria-label="关闭" :disabled="submitting" class="text-2xl text-slate-400 hover:text-slate-600 transition-colors disabled:cursor-not-allowed disabled:opacity-40" @click="closeModal">×</button>
           </header>
 
           <div class="flex-1 space-y-5 overflow-y-auto px-6 py-5">
@@ -661,9 +683,9 @@ const conditionSummary = (conditions = []) => {
 
           <footer class="border-t border-slate-200 bg-white px-6 py-4">
             <div class="flex items-center justify-end gap-3">
-              <button type="button" class="ant-btn !h-10 !px-5" @click="closeModal">取消</button>
-              <button type="button" class="ant-btn ant-btn-primary !h-10 !px-5" @click="submit">
-                {{ modalMode === 'edit' ? '保存规则' : '创建规则' }}
+              <button type="button" class="ant-btn !h-10 !px-5" :disabled="submitting" @click="closeModal">取消</button>
+              <button type="button" class="ant-btn ant-btn-primary !h-10 !px-5" :disabled="submitting" :aria-busy="submitting" @click="submit">
+                {{ submitting ? (modalMode === 'edit' ? '保存中…' : '创建中…') : modalMode === 'edit' ? '保存规则' : '创建规则' }}
               </button>
             </div>
           </footer>

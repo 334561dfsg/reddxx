@@ -1,5 +1,6 @@
 <script setup>
 import FeedbackToast from '../../../shared/feedback/FeedbackToast.vue'
+import { mockLatency } from '../../../shared/mockLatency.js'
 import { computed, nextTick, onBeforeUnmount, reactive, ref, watch } from 'vue'
 import AgentDeliveryCard from '../agent/AgentDeliveryCard.vue'
 import { salespersonDelivery } from '../../../features/user-staff/credentialDelivery.js'
@@ -48,6 +49,8 @@ async function submit(){
   const generation=session
   const isCurrent=()=>!disposed&&props.visible&&generation===session
   try{
+    await mockLatency()
+    if(!isCurrent())return
     const repo=getUserStaffRepository()
     const result=isCreate.value?await repo.createUser({email:form.email,phone:form.phone,password:form.password,isSalesperson:form.isSalesperson,isCurrent}):repo.assignEmployee({customerId:props.user.id,employeeId:form.employeeId,reason:form.reason})
     if(!isCurrent())return

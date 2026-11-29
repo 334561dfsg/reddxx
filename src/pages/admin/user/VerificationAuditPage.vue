@@ -1,6 +1,7 @@
 <script setup>
 import { ref, computed, onMounted, watch, reactive } from 'vue'
 import { getVerificationAudits, verificationAuditList } from '../../../admin/mock/verification'
+import { withMockSubmit } from '../../../shared/mockLatency.js'
 import AuditStatsCards from '../../../admin/components/verification-audit/AuditStatsCards.vue'
 import AuditFilters from '../../../admin/components/verification-audit/AuditFilters.vue'
 import AuditTable from '../../../admin/components/verification-audit/AuditTable.vue'
@@ -23,6 +24,7 @@ const showDetailModal = ref(false)
 const selectedAudit = ref(null)
 const auditAction = ref(null)
 const auditNote = ref('')
+const submittingAudit = ref(false)
 const toast = ref({ visible: false, message: '' })
 
 const statusConfig = {
@@ -125,6 +127,7 @@ const viewDetail = (audit) => {
 }
 
 const closeDetail = () => {
+  if (submittingAudit.value) return
   showDetailModal.value = false
   selectedAudit.value = null
   auditAction.value = null
@@ -135,6 +138,12 @@ const startAuditAction = (action) => { auditAction.value = action }
 
 const submitAudit = () => {
   if (!selectedAudit.value || !auditAction.value) return
+  const auditId = selectedAudit.value.id
+  return withMockSubmit(submittingAudit, () => applyAudit(auditId))
+}
+
+const applyAudit = (auditId) => {
+  if (!showDetailModal.value || selectedAudit.value?.id !== auditId || !auditAction.value) return
   const idx = verificationAuditList.findIndex(a => a.id === selectedAudit.value.id)
   if (idx === -1) return
   const now = new Date().toISOString()
@@ -157,6 +166,7 @@ const submitAudit = () => {
     audit.rejectReason = auditNote.value || '需要补充材料'
     showToast('已要求用户补件！')
   }
+  submittingAudit.value = false
   closeDetail()
   fetchAudits()
 }
@@ -274,10 +284,10 @@ const showToast = (message) => {
             <section class="shrink-0 border-t border-slate-200 bg-white px-5 py-4">
               <div class="text-xs text-slate-500">审核操作</div>
               <div class="mt-3 flex flex-wrap justify-end gap-2">
-                <button class="ant-btn" @click="closeDetail">关闭</button>
-                <button class="ant-btn ant-btn-primary" @click="startAuditAction('approve')">通过</button>
-                <button class="ant-btn" @click="startAuditAction('resubmit')">要求补件</button>
-                <button class="ant-btn ant-btn-danger" @click="startAuditAction('reject')">拒绝</button>
+                <button class="ant-btn" :disabled="submittingAudit" @click="closeDetail">关闭</button>
+                <button class="ant-btn ant-btn-primary" :disabled="submittingAudit" @click="startAuditAction('approve')">通过</button>
+                <button class="ant-btn" :disabled="submittingAudit" @click="startAuditAction('resubmit')">要求补件</button>
+                <button class="ant-btn ant-btn-danger" :disabled="submittingAudit" @click="startAuditAction('reject')">拒绝</button>
               </div>
 
               <div v-if="auditAction" class="mt-3 rounded-lg border border-slate-200 bg-slate-50 p-3">
@@ -298,8 +308,8 @@ const showToast = (message) => {
                   :placeholder="auditAction === 'reject' ? '请填写拒绝原因' : '请填写补件说明'"
                 />
                 <div class="mt-3 flex justify-end gap-2">
-                  <button class="ant-btn ant-btn-primary" @click="submitAudit">确认提交</button>
-                  <button class="ant-btn" @click="auditAction = null">取消</button>
+                  <button class="ant-btn ant-btn-primary" :disabled="submittingAudit" :aria-busy="submittingAudit" @click="submitAudit">{{ submittingAudit ? '提交中…' : '确认提交' }}</button>
+                  <button class="ant-btn" :disabled="submittingAudit" @click="auditAction = null">取消</button>
                 </div>
               </div>
             </section>

@@ -176,6 +176,7 @@ onMounted(loadConfig)
           type="button"
           class="ant-btn ant-btn-primary"
           :disabled="loading || isSaving || !isDirty"
+          :aria-busy="isSaving"
           @click="saveConfig"
         >
           {{ isSaving ? '保存中…' : '保存配置' }}

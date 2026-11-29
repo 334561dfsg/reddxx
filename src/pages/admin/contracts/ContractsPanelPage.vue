@@ -6,6 +6,7 @@ import { createPerpetualControlContractsMock } from '../../../admin/mock/perpetu
 import { PERP_CONTROL_OFFSET_DIRECTION } from '../../../admin/constants/perpetualControl'
 import PerpetualManualLineModal from '../../../admin/components/PerpetualManualLineModal.vue'
 import HarvestControlPanel from '../../../admin/components/HarvestControlPanel.vue'
+import { withMockSubmit } from '../../../shared/mockLatency.js'
 
 const router = useRouter()
 
@@ -223,19 +224,49 @@ const openPerpManualDialog = (contractId) => {
 }
 
 const closePerpManualDialog = () => {
+  if (perpManualSubmitting.value) return
   showPerpManualModal.value = false
   manualContractId.value = ''
 }
 
-const onRemovePerpManual = ({ contractId }) => {
-  if (!contractId) return
-  revertManual(contractId)
-  closePerpManualDialog()
+// 手动插线保存 / 解除等待模拟服务端返回，期间抽屉保持打开并显示加载
+const perpManualSubmitting = ref(false)
+const perpManualBusyAction = ref('')
+const runPerpManual = async (action, fn) => {
+  if (perpManualSubmitting.value) return
+  perpManualBusyAction.value = action
+  try {
+    await withMockSubmit(perpManualSubmitting, fn)
+  } finally {
+    perpManualBusyAction.value = ''
+  }
 }
 
-const applyPerpManual = ({ contractId, payload }) => {
+const onRemovePerpManual = async ({ contractId }) => {
+  if (!contractId) return
+  let done = false
+  await runPerpManual('remove', () => {
+    revertManual(contractId)
+    done = true
+  })
+  if (done) closePerpManualDialog()
+}
+
+const applyPerpManual = async ({ contractId, payload }) => {
+  if (!perpContracts.value.some((c) => c.id === contractId)) return
+  let done = false
+  await runPerpManual('save', () => {
+    done = commitPerpManual({ contractId, payload })
+  })
+  if (done) {
+    alert('手动插线已生效！')
+    closePerpManualDialog()
+  }
+}
+
+const commitPerpManual = ({ contractId, payload }) => {
   const contract = perpContracts.value.find((c) => c.id === contractId)
-  if (!contract) return
+  if (!contract) return false
   const id = contract.id
   const existing = manualOverrides.value[id]
   const baseConfig = existing?.baseConfig ? { ...existing.baseConfig } : { ...contract.config }
@@ -255,8 +286,7 @@ const applyPerpManual = ({ contractId, payload }) => {
 
   perpContracts.value = perpContracts.value.map((c) => (c.id === id ? { ...c, config: { ...overrideConfig } } : c))
   scheduleManualExpiry(id, durationSec)
-  alert('手动插线已生效！')
-  closePerpManualDialog()
+  return true
 }
 
 const refreshData = () => {
@@ -577,6 +607,7 @@ const onLockDeliveryHarvest = (payload) => {
       :initial-duration-sec="manualInitialDurationSec"
       :allow-remove="true"
       :is-manual-active="Boolean(manualContractId && isManualActive(manualContractId))"
+      :busy-action="perpManualBusyAction"
       @close="closePerpManualDialog"
       @save="applyPerpManual"
       @remove="onRemovePerpManual"

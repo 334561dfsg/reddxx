@@ -194,6 +194,7 @@ test('deposit radio choice emits the existing deposit payload', async (t) => {
   await setInput(harness, '请输入入金数量', ' 25.50 ')
   await setInput(harness, '请输入备注信息（可选）', ' 批量入金 ')
   harness.findByText('确认入金操作', 'button').click()
+  await harness.flush()
 
   assert.deepEqual(harness.emitted, [[
     'onSubmit',
@@ -221,6 +222,7 @@ test('transfer keyboard combobox choices emit the existing transfer payload', as
 
   await setInput(harness, '请输入划转的数量', ' 10.25 ')
   harness.allNodes().filter((node) => node.tag === 'button' && node.textContent.trim() === '划转').at(-1).click()
+  await harness.flush()
 
   assert.deepEqual(harness.emitted, [[
     'onSubmit',
@@ -254,6 +256,7 @@ test('transfer preserves the destination conflict until the operator selects a d
   assert.equal(harness.allNodes().some((node) => node.getAttribute?.('id') === 'transfer-to-error'), false)
   await selectComboboxWithKeyboard(harness, 'transfer-coin', 1)
   harness.allNodes().filter((node) => node.tag === 'button' && node.textContent.trim() === '划转').at(-1).click()
+  await harness.flush()
 
   assert.deepEqual(harness.emitted, [[
     'onSubmit',

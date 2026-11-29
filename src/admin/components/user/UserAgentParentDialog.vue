@@ -1,5 +1,6 @@
 <script setup>
 import FeedbackToast from '../../../shared/feedback/FeedbackToast.vue'
+import { mockLatency } from '../../../shared/mockLatency.js'
 import { computed, nextTick, reactive, ref, watch } from 'vue'
 import PanelSingleSelect from '../form/PanelSingleSelect.vue'
 import { getAgentParentCandidates, getUserById, setAgentParent } from '../../repositories/userRelationshipRepository.js'
@@ -102,6 +103,7 @@ const confirmSet = async () => {
   if (phase.value !== 'open' || submitting.value) return
   submitting.value = true
   try {
+    await mockLatency()
     const updated = setAgentParent({
       userId: userId.value,
       agentParentId: form.agentParentId || null,

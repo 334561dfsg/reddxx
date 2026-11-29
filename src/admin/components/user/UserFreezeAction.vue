@@ -1,5 +1,6 @@
 <script setup>
 import { computed, ref } from 'vue'
+import { withMockSubmit } from '../../../shared/mockLatency.js'
 import { USER_STATUS } from '../../constants/user'
 import { createDialogCloseAction, useDialogLifecycle } from '../../composables/useDialogLifecycle.js'
 
@@ -35,6 +36,7 @@ const freezeDialog = computed(() => {
 })
 
 const showModal = ref(false)
+const submitting = ref(false)
 const dialogRef = ref(null)
 const titleRef = ref(null)
 const returnFocusRef = ref(null)
@@ -63,6 +65,7 @@ const {
   dialogRef,
   initialFocusRef: titleRef,
   returnFocusRef,
+  closeDisabled: submitting,
   requestClose: () => { showModal.value = false }
 })
 
@@ -77,11 +80,10 @@ defineExpose({ open })
 
 const close = createDialogCloseAction(requestDialogClose)
 
-const confirm = () => {
+const confirm = () => withMockSubmit(submitting, () => {
   emit('submit', { type: 'freeze', targetStatus: freezeDialog.value.targetStatus })
   showToast(`已提交${freezeDialog.value.confirmText}`)
-  close()
-}
+}).then(() => close())
 </script>
 
 <template>
@@ -117,6 +119,7 @@ const confirm = () => {
               <button
                 type="button"
                 class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-50 transition-colors"
+                :disabled="submitting"
                 @click="close"
                 aria-label="关闭"
               >
@@ -140,6 +143,7 @@ const confirm = () => {
               <button
                 type="button"
                 class="px-4 py-2.5 text-sm font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors"
+                :disabled="submitting"
                 @click="close"
               >
                 取消
@@ -148,9 +152,11 @@ const confirm = () => {
                 type="button"
                 class="px-5 py-2.5 text-sm font-medium text-white rounded-lg transition-colors"
                 :class="freezeDialog.confirmButtonClass"
+                :disabled="submitting"
+                :aria-busy="submitting"
                 @click="confirm"
               >
-                {{ freezeDialog.confirmText }}
+                {{ submitting ? '提交中…' : freezeDialog.confirmText }}
               </button>
             </div>
           </div>

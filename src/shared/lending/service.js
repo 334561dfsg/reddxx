@@ -33,7 +33,7 @@ export function createLendingService() {
     const existing=state.products.find(row=>row.productId===p.productId)
     p.status=existing?.status||'inactive'
     for(const key of ['minLoanAmount','maxLoanAmount','overduePenaltyRate'])if(!Number.isFinite(Number(p[key]))||Number(p[key])<0)throw new Error('amount')
-    if(!p.productName?.trim()||!['USDT','USDC'].includes(p.loanCurrency)||!['active','inactive','suspended'].includes(p.status)||p.minLoanAmount<=0||p.maxLoanAmount<p.minLoanAmount||typeof p.collateralEnabled!=='boolean'||(p.collateralEnabled&&(!Number.isFinite(p.collateralMultiplier)||p.collateralMultiplier<1||!Array.isArray(p.collateralCurrencies)||!p.collateralCurrencies.length||p.collateralCurrencies.some(c=>!state.prices[c]))))throw new Error('product')
+    if(!p.productName?.trim()||p.loanCurrency!=='USDT'||!['active','inactive','suspended'].includes(p.status)||p.minLoanAmount<=0||p.maxLoanAmount<p.minLoanAmount||typeof p.collateralEnabled!=='boolean'||(p.collateralEnabled&&(!Number.isFinite(p.collateralMultiplier)||p.collateralMultiplier<1||!Array.isArray(p.collateralCurrencies)||!p.collateralCurrencies.length||p.collateralCurrencies.some(c=>!state.prices[c]))))throw new Error('product')
     const index=state.products.findIndex(x=>x.productId===p.productId)
     if(index>=0&&args.expectedProduct&&JSON.stringify(state.products[index])!==JSON.stringify(args.expectedProduct))throw new Error('stale')
     if(index<0)p.productId=`LND-${Date.now()}`

@@ -10,9 +10,11 @@ import {
   summarizeCustomerServiceThreads
 } from '../../../features/customer-service/customerService.js'
 import { customerServiceRepository } from '../../../features/customer-service/customerServiceRepository.js'
+import { withMockSubmit } from '../../../shared/mockLatency.js'
 
 const snapshot = ref(customerServiceRepository.getSnapshot())
 const selectedId = ref('')
+const sending = ref(false)
 const query = ref('')
 const unreadOnly = ref(false)
 const draft = ref('')
@@ -98,19 +100,20 @@ function selectThread(thread) {
 
 // Checked on click (user decision 2026-11-29): no input-based disabling; the first problem is reported by toast.
 function sendReply() {
-  if (!selected.value) return
+  if (!selected.value || sending.value) return
   if (!draft.value.trim()) return message.error('请输入回复内容')
   errorMessage.value = ''
-  try {
-    customerServiceRepository.sendAgentMessage({
-      threadId: selected.value.id,
-      text: draft.value
-    })
-    draft.value = ''
-    scrollToLatest()
-  } catch (error) {
-    errorMessage.value = `回复失败：${error?.message || '未知错误'}`
-  }
+  const threadId = selected.value.id
+  const text = draft.value
+  return withMockSubmit(sending, () => {
+    try {
+      customerServiceRepository.sendAgentMessage({ threadId, text })
+      if (draft.value === text) draft.value = ''
+      scrollToLatest()
+    } catch (error) {
+      errorMessage.value = `回复失败：${error?.message || '未知错误'}`
+    }
+  })
 }
 
 function onReplyKeydown(event) {
@@ -217,7 +220,7 @@ onUnmounted(() => unsubscribe?.())
           <footer class="border-t border-slate-200 bg-white p-3 md:p-4">
             <div class="flex items-end gap-2">
               <textarea v-model="draft" rows="2" class="min-h-16 min-w-0 flex-1 resize-none rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none transition" placeholder="输入回复内容，Enter 发送" aria-label="客服回复" @keydown="onReplyKeydown" />
-              <button type="button" class="h-10 rounded-lg bg-blue-600 px-4 text-sm font-medium text-white transition hover:bg-blue-500 disabled:cursor-not-allowed disabled:bg-slate-300" :disabled="!selected" @click="sendReply">发送</button>
+              <button type="button" class="h-10 rounded-lg bg-blue-600 px-4 text-sm font-medium text-white transition hover:bg-blue-500 disabled:cursor-not-allowed disabled:bg-slate-300" :disabled="!selected || sending" :aria-busy="sending" @click="sendReply">{{ sending ? '发送中…' : '发送' }}</button>
             </div>
           </footer>
         </template>

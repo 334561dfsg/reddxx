@@ -100,7 +100,7 @@ Lending products use a sorted `loanTerms` array of `{ days, dailyRate }` objects
 
 Each lending term owns its daily rate; APR is derived as dailyRate × 365. Public cards display the rate range, application forms display the selected rate and estimated full-term simple interest. Applications snapshot duration/daily rate/APR; approval and accrual use that snapshot. Reject stale confirmed quotes when the configured rate changes. Product edits must never rewrite existing order rates.
 
-Lending products have no availableLiquidity funding-pool field. Do not display or save it, enforce pool capacity, or deduct/replenish a product pool on approval, repayment or collateral settlement. Retain loan amount, collateral and user balance validation.
+Lending is USDT-only (user decision 2026-11-29, site-wide USDT denomination): every product lends USDT, the editor's 借出币种 is fixed to USDT and the shared service rejects any other loan currency; USDC and other coins remain valid collateral. Lending products have no availableLiquidity funding-pool field. Do not display or save it, enforce pool capacity, or deduct/replenish a product pool on approval, repayment or collateral settlement. Retain loan amount, collateral and user balance validation.
 
 ## Lending collateral configuration (2026-11-25)
 
@@ -115,6 +115,10 @@ Lending daily percentage rates are the sole configurable source of truth. Seed m
 Lending product application conditions include minVerificationLevel (none/basic/advanced using existing verification levels) and minVipLevel (existing VIP level numbers, 0 means unrestricted). Both default unrestricted and must be satisfied together. The shared Mock service checks its own user profile, never request-supplied levels, before reserving collateral. Applications snapshot their eligibility conditions/profile; later configuration changes do not invalidate existing orders. Public UI displays conditions, explicitly simulated current levels and actionable links when blocked. These gates do not restore credit caps.
 
 Earn products also define minVerificationLevel and minVipLevel, default unrestricted, using the same level options and AND eligibility rule as lending. Editors label the group 申购条件. Public product detail and subscription dialogs display the conditions and explicitly simulated profile; record creation checks eligibility and snapshots it before adding a pending order. Later condition changes must not revalidate already pending orders or holdings. The existing independent admin/public Mock stores remain separate; do not imply backend configuration is synchronized without implementing an explicit shared interface.
+
+## Submit loading (user decision, 2026-11-29)
+
+Every button that submits to the "server" shows a loading state from the click until the response: Ant Design Vue `Button :loading` (or the shared modal's busy/confirm loading) in admin, `ui/Spinner.vue` plus the existing 提交中… label and `aria-busy` on the public site. The flag must span a real await and repeat clicks are ignored; dialogs keep their close paths blocked while busy, and toasts fire after the response. There is no server yet: the public site's `api/transport.js` `mockCall` and the admin's `src/shared/mockLatency.js` (`mockLatency`, `withMockSubmit`, used by every `src/shared/*/client.js` command) simulate a 300–800 ms round trip; `?mock-delay=0|<ms>` overrides it. Pages saving into local mock state wrap the save in `withMockSubmit`. Filters, pagination, tabs and pure local toggles are out of scope.
 
 ## Form validation by toast (user decision, 2026-11-29)
 

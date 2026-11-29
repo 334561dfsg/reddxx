@@ -11,6 +11,7 @@ import {
   createRuleStatisticsMock
 } from '../../../admin/mock/deliveryControl'
 import DeliveryRuleModal from '../../../admin/components/DeliveryRuleModal.vue'
+import { withMockSubmit } from '../../../shared/mockLatency.js'
 
 const rules = ref(createDeliveryAutoRulesMock())
 const statistics = ref(createRuleStatisticsMock())
@@ -122,7 +123,21 @@ const actionTypeLabel = (type) => {
   return map[type] || '-'
 }
 
-const toggleRuleStatus = (ruleId) => {
+// 规则操作（启停/删除/保存）等待模拟服务端返回，期间显示加载并忽略重复点击
+const ruleActionLoading = ref(false)
+const ruleActionKey = ref('')
+const ruleSaving = ref(false)
+const runRuleAction = async (key, fn) => {
+  if (ruleActionLoading.value) return
+  ruleActionKey.value = key
+  try {
+    await withMockSubmit(ruleActionLoading, fn)
+  } finally {
+    ruleActionKey.value = ''
+  }
+}
+
+const toggleRuleStatus = (ruleId) => runRuleAction(`toggle:${ruleId}`, () => {
   const rule = rules.value.find((r) => r.id === ruleId)
   if (!rule) return
   
@@ -131,11 +146,14 @@ const toggleRuleStatus = (ruleId) => {
   } else {
     rule.status = DELIVERY_RULE_STATUS.ENABLED
   }
-}
+})
 
 const deleteRule = (ruleId) => {
+  if (ruleActionLoading.value) return
   if (confirm('确定要删除这条规则吗？删除后将无法恢复。')) {
-    rules.value = rules.value.filter((r) => r.id !== ruleId)
+    runRuleAction(`delete:${ruleId}`, () => {
+      rules.value = rules.value.filter((r) => r.id !== ruleId)
+    })
   }
 }
 
@@ -168,7 +186,7 @@ const closeModal = () => {
   currentRule.value = null
 }
 
-const saveRule = (ruleData) => {
+const saveRule = (ruleData) => withMockSubmit(ruleSaving, () => {
   if (modalMode.value === 'create' || modalMode.value === 'duplicate') {
     // 新增规则
     const newRule = {
@@ -194,7 +212,7 @@ const saveRule = (ruleData) => {
   }
   
   closeModal()
-}
+})
 </script>
 
 <template>
@@ -412,9 +430,11 @@ const saveRule = (ruleData) => {
                     type="button"
                     class="ant-btn !h-8 !px-3  !text-rose-600 !border-rose-300 hover:!text-rose-700 hover:!border-rose-500"
                     title="删除"
+                    :disabled="ruleActionLoading"
+                    :aria-busy="ruleActionKey === `delete:${rule.id}` ? 'true' : 'false'"
                     @click="deleteRule(rule.id)"
                   >
-                    删除
+                    {{ ruleActionKey === `delete:${rule.id}` ? '删除中…' : '删除' }}
                   </button>
                 </div>
               </div>
@@ -430,9 +450,11 @@ const saveRule = (ruleData) => {
                 <button
                   type="button"
                   class="mt-3 rounded-lg bg-white border border-slate-200 px-4 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50 transition-all shadow-sm"
+                  :disabled="ruleActionLoading"
+                  :aria-busy="ruleActionKey === `toggle:${rule.id}` ? 'true' : 'false'"
                   @click="toggleRuleStatus(rule.id)"
                 >
-                  立即启用
+                  {{ ruleActionKey === `toggle:${rule.id}` ? '启用中…' : '立即启用' }}
                 </button>
               </div>
             </div>
@@ -472,6 +494,7 @@ const saveRule = (ruleData) => {
       :open="modalOpen"
       :mode="modalMode"
       :rule="currentRule"
+      :saving="ruleSaving"
       @close="closeModal"
       @save="saveRule"
     />

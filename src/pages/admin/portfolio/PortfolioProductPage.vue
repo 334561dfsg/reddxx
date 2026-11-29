@@ -7,6 +7,7 @@ import AdminListPaginationBar from '../../../admin/components/AdminListPaginatio
 import { useAdminListPagination } from '../../../admin/composables/useAdminListPagination'
 import { portfolioProductsCatalog } from '../../../admin/state/financeCatalogs'
 import { appendPortfolioOperationLog } from '../../../admin/state/portfolioOperationLogs'
+import { mockLatency, withMockSubmit } from '../../../shared/mockLatency.js'
 import {
   COMMON_FILTER_ALL,
   EARLY_REDEEM_MODE,
@@ -136,7 +137,17 @@ function removeAsset(index) {
   productForm.assets.splice(index, 1)
 }
 
+const saving = ref(false)
+const togglingId = ref(null)
+
+function closeModal() {
+  if (saving.value) return
+  showModal.value = false
+}
+
 function saveProduct() {
+  if (saving.value) return
+  return withMockSubmit(saving, () => {
   const row = {
     ...JSON.parse(JSON.stringify(productForm)),
     sortOrder: Number(productForm.sortOrder)
@@ -158,15 +169,23 @@ function saveProduct() {
     summary: `保存投资组合产品：${row.name}`
   })
   showModal.value = false
+  })
 }
 
-function toggleStatus(product) {
+async function toggleStatus(product) {
+  if (togglingId.value !== null) return
   const nextStatus = product.status === PRODUCT_STATUS.ENABLED ? PRODUCT_STATUS.DISABLED : PRODUCT_STATUS.ENABLED
   const confirmMessage =
     nextStatus === PRODUCT_STATUS.DISABLED ? '确认禁用该投资组合产品？' : '确认启用该投资组合产品？'
   const confirmed = window.confirm(confirmMessage)
   if (!confirmed) return
 
+  togglingId.value = product.id
+  try {
+    await mockLatency()
+  } finally {
+    togglingId.value = null
+  }
   product.status = nextStatus
   appendPortfolioOperationLog({
     operator: 'admin',
@@ -270,8 +289,8 @@ function statusClass(status) {
             </td>
             <td class="px-6 py-4 text-right">
               <button class="mr-3 text-sm font-medium text-blue-600 transition hover:text-blue-800" @click="openEdit(product)">编辑</button>
-              <button class="text-sm font-medium text-slate-600 transition hover:text-slate-900" @click="toggleStatus(product)">
-                {{ product.status === PRODUCT_STATUS.ENABLED ? '禁用' : '启用' }}
+              <button class="text-sm font-medium text-slate-600 transition hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-50" :disabled="togglingId !== null" :aria-busy="togglingId === product.id" @click="toggleStatus(product)">
+                {{ togglingId === product.id ? '处理中…' : product.status === PRODUCT_STATUS.ENABLED ? '禁用' : '启用' }}
               </button>
             </td>
           </tr>
@@ -296,7 +315,7 @@ function statusClass(status) {
               <h2 class="text-xl font-semibold text-slate-900">{{ editingId ? '编辑组合产品' : '创建组合产品' }}</h2>
               <p class="mt-1 text-sm text-slate-500">左侧配置，右侧实时预览前台展示口径</p>
             </div>
-            <button class="text-2xl leading-none text-slate-400 hover:text-slate-700" @click="showModal = false">×</button>
+            <button class="text-2xl leading-none text-slate-400 hover:text-slate-700" :disabled="saving" @click="closeModal">×</button>
           </div>
           <div class="flex min-h-0 flex-1">
             <div class="w-3/5 border-r border-slate-200">
@@ -418,8 +437,8 @@ function statusClass(status) {
             </aside>
           </div>
           <div class="flex justify-end gap-3 border-t border-slate-200 px-6 py-4">
-            <button class="rounded-lg border border-slate-300 px-4 py-2 text-sm text-slate-700" @click="showModal = false">取消</button>
-            <button class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700" @click="saveProduct">保存产品</button>
+            <button class="rounded-lg border border-slate-300 px-4 py-2 text-sm text-slate-700 disabled:opacity-50" :disabled="saving" @click="closeModal">取消</button>
+            <button class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60" :disabled="saving" :aria-busy="saving" @click="saveProduct">{{ saving ? '保存中…' : '保存产品' }}</button>
           </div>
         </div>
       </div>

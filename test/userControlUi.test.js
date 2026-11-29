@@ -137,12 +137,14 @@ test('shared modal presents simplified point-control settings across user list a
   assert.match(source, /点控备注/)
 })
 
-test('shared modal exposes note validation on blur while submit stays disabled', () => {
+test('shared modal exposes note validation on blur and reports an incomplete form by toast on submit', () => {
   const source = read('../src/admin/components/user-control/UserControlModal.vue')
   assert.match(source, /@blur="noteTouched = true"/)
   assert.match(source, /noteRequired && noteTouched && !form\.note\.trim\(\)/)
   assert.match(source, /选填，最多 200 字/)
-  assert.match(source, /:disabled="phase !== 'open' \|\| !isComplete"/)
+  // User decision 2026-11-29: the confirm button is not disabled for incomplete input.
+  assert.match(source, /:disabled="phase !== 'open' \|\| submitting"/)
+  assert.match(source, /const problem = userControlFormError\(formInput\.value\)\n  if \(problem\) return message\.error\(problem\)/)
 })
 
 test('shared modal defaults new point-control rules to loss without overriding existing rules', () => {
@@ -391,7 +393,7 @@ test('user point-control setting and cancellation no longer require MFA', () => 
 
   assert.match(source, /if \(payload\.strategy === 'normal'\) \{[\s\S]*?cancelUnifiedUserControl\(\{[\s\S]*?note: payload\.note \|\| '恢复正常'/)
   assert.match(source, /const submitControlSetting = \(payload\) => \{[\s\S]*?applyControl\(payload\)[\s\S]*?\}/)
-  assert.match(source, /const confirmControlCancel = \(\) => \{[\s\S]*?cancelUnifiedUserControl\(payload\)[\s\S]*?closeControlCancel\(\)[\s\S]*?\}/)
+  assert.match(source, /const confirmControlCancel = async \(\) => \{[\s\S]*?withMockSubmit\(cancelControlSubmitting, \(\) => cancelUnifiedUserControl\(payload\)\)[\s\S]*?closeControlCancel\(\)[\s\S]*?\}/)
   assert.doesNotMatch(source, /requestMfa\(\{ type: 'apply'/)
   assert.doesNotMatch(source, /requestMfa\(\{ type: 'cancel'/)
   assert.doesNotMatch(source, /pendingMfaAction\.value = \{ type: 'cancel'/)
@@ -734,7 +736,7 @@ test('ordinary point-control dialogs keep a safe close button in the fixed heade
 test('unified cancellation keeps the leaving dialog mounted before clearing user state', () => {
   const source = read('../src/pages/admin/user/UserListPage.vue')
   const confirm = source.slice(
-    source.indexOf('const confirmControlCancel = () => {'),
+    source.indexOf('const confirmControlCancel = async () => {'),
     source.indexOf('const roleConfig =')
   )
 

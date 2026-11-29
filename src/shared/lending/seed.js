@@ -16,12 +16,12 @@ export function seedLendingOrders(state, now = Date.now()) {
   const DAY = 86400000
   const plan = [
     // [daysAgo, productId, amount, days, collateral, outcome]
-    [120, 'LND-001', 5000, 30, 'BTC', 'repaid'], [112, 'LND-002', 2000, 14, 'ETH', 'repaid'], [105, 'LND-003', 800, 30, 'USDT', 'repaid'],
+    [120, 'LND-001', 5000, 30, 'BTC', 'repaid'], [112, 'LND-002', 2000, 14, 'ETH', 'repaid'], [105, 'LND-003', 800, 30, 'USDC', 'repaid'],
     [98, 'LND-001', 12000, 60, 'ETH', 'repaid'], [90, 'LND-004', 20000, 30, 'BTC', 'repaid'], [84, 'LND-002', 1500, 7, 'USDT', 'rejected'],
     [77, 'LND-003', 2500, 14, 'BTC', 'repaid'], [70, 'LND-001', 3000, 14, 'BTC', 'repaid'], [63, 'LND-002', 6000, 30, 'ETH', 'repaid'],
     [56, 'LND-004', 8000, 30, 'ETH', 'repaid'], [49, 'LND-001', 1500, 7, 'USDT', 'repaid'], [42, 'LND-003', 1200, 30, 'USDC', 'repaid'],
     [35, 'LND-002', 4000, 60, 'BTC', 'active'], [28, 'LND-001', 9000, 90, 'ETH', 'active'], [20, 'LND-004', 15000, 60, 'BTC', 'active'],
-    [12, 'LND-003', 600, 30, 'USDT', 'partial'], [5, 'LND-001', 2500, 30, 'BTC', 'active'], [0, 'LND-002', 1000, 14, 'ETH', 'pending'],
+    [12, 'LND-003', 600, 30, 'USDC', 'partial'], [5, 'LND-001', 2500, 30, 'BTC', 'active'], [0, 'LND-002', 1000, 14, 'ETH', 'pending'],
   ]
   let s = state
   plan.forEach(([daysAgo, productId, amount, days, collateralCurrency, outcome], index) => {

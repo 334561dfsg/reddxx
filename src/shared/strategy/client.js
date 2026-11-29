@@ -1,4 +1,5 @@
 import {ref, onMounted, onUnmounted} from 'vue'
+import {mockLatency} from '../mockLatency.js'
 import {createStrategyState} from './domain.js'
 import {createStrategyService} from './service.js'
 
@@ -30,6 +31,7 @@ export async function strategyCommand(action, args = {}) {
   strategyBusy.value = true
   ++revision
   try {
+    await mockLatency() // simulated server round trip: the submit shows its loading state until here
     strategyState.value = await request({method: 'POST', body: JSON.stringify({action, args: {...args, requestId: args.requestId || crypto.randomUUID()}})})
     strategyError.value = ''
     strategyLoaded.value = true

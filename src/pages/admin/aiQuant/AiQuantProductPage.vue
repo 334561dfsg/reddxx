@@ -107,8 +107,8 @@
 						</td>
 						<td class="px-6 py-4 text-right">
 							<button @click="openEditProduct(product)" class="text-sm font-medium text-blue-600 hover:text-blue-800 transition mr-3">编辑</button>
-							<button @click="toggleProductStatus(product)" class="text-sm font-medium text-slate-600 transition hover:text-slate-800">
-								{{ product.status === PRODUCT_STATUS.ENABLED ? '禁用' : '启用' }}
+							<button type="button" :disabled="togglingId !== null" :aria-busy="togglingId === product.id" @click="toggleProductStatus(product)" class="text-sm font-medium text-slate-600 transition hover:text-slate-800 disabled:cursor-not-allowed disabled:opacity-50">
+								{{ togglingId === product.id ? '处理中…' : product.status === PRODUCT_STATUS.ENABLED ? '禁用' : '启用' }}
 							</button>
 						</td>
 					</tr>
@@ -143,7 +143,7 @@
 						<h2 class="text-xl font-semibold text-slate-900">{{ editingProductId ? '编辑产品' : '创建产品' }}</h2>
 						<p class="text-sm text-slate-500 mt-1">配置产品信息，右侧实时预览效果</p>
 					</div>
-					<button type="button" aria-label="关闭" @click="showProductModal = false" class="text-slate-400 hover:text-slate-600">
+					<button type="button" aria-label="关闭" :disabled="saving" @click="closeProductModal" class="text-slate-400 hover:text-slate-600">
 						<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
 						</svg>
@@ -538,8 +538,8 @@
 
 				<!-- 底部操作栏 -->
 				<div class="px-6 py-4 border-t border-slate-200 flex justify-end gap-3 flex-shrink-0">
-					<button @click="showProductModal = false" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100">取消</button>
-					<button @click="saveProduct" class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 transition">保存产品</button>
+					<button type="button" :disabled="saving" @click="closeProductModal" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100 disabled:opacity-50">取消</button>
+					<button type="button" :disabled="saving" :aria-busy="saving" @click="saveProduct" class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 transition disabled:cursor-not-allowed disabled:opacity-60">{{ saving ? '保存中…' : '保存产品' }}</button>
 				</div>
 				</div>
 			</div>
@@ -573,6 +573,7 @@ import {
 } from '../../../admin/constants/aiQuantOperationLog'
 import { appendAiQuantOperationLog } from '../../../admin/state/aiQuantOperationLogs'
 import { aiQuantProductsCatalog } from '../../../admin/state/financeCatalogs'
+import { mockLatency, withMockSubmit } from '../../../shared/mockLatency.js'
 
 const products = aiQuantProductsCatalog
 const search = ref('')
@@ -662,13 +663,23 @@ const previewYieldDays = computed(() => {
 	return Number.isFinite(n) && n > 0 ? n : 30
 })
 
+const saving = ref(false)
+const togglingId = ref(null)
+
+const closeProductModal = () => {
+	if (saving.value) return
+	showProductModal.value = false
+}
+
 const saveProduct = () => {
+	if (saving.value) return
 	const payload = {
 		...productForm,
 		sortOrder: Number(productForm.sortOrder),
 		icon: productForm.currency === 'USDT' ? '₮' : productForm.currency === 'BTC' ? '₿' : productForm.currency === 'ETH' ? 'Ξ' : productForm.currency
 	}
 
+	return withMockSubmit(saving, () => {
 	if (editingProductId.value) {
 		products.value = products.value.map(p => p.id === editingProductId.value ? { ...p, ...payload } : p)
 		appendAiQuantOperationLog({
@@ -698,9 +709,19 @@ const saveProduct = () => {
 	}
 
 	showProductModal.value = false
+	})
 }
 
-const toggleProductStatus = (product) => {
+const toggleProductStatus = async (product) => {
+	if (togglingId.value !== null) return
+	togglingId.value = product.id
+	try {
+		await mockLatency()
+	} finally {
+		togglingId.value = null
+	}
+	product = products.value.find(p => p.id === product.id)
+	if (!product) return
 	const prevStatus = product.status
 	const newStatus = product.status === PRODUCT_STATUS.ENABLED ? PRODUCT_STATUS.DISABLED : PRODUCT_STATUS.ENABLED
 	products.value = products.value.map(p => p.id === product.id ? { ...p, status: newStatus } : p)

@@ -1,4 +1,5 @@
 import {ref, onMounted} from 'vue'
+import {mockLatency} from '../mockLatency.js'
 import {createCharityState} from './domain.js'
 import {charityService} from './service.js'
 
@@ -15,6 +16,7 @@ export async function charityCommand(action, args = {}) {
   if (charityBusy.value) throw new Error('busy')
   charityBusy.value = true
   try {
+    await mockLatency() // simulated server round trip: the submit shows its loading state until here
     charityState.value = charityService().command(action, {...args, requestId: args.requestId || crypto.randomUUID()})
     charityError.value = ''
     charityLoaded.value = true

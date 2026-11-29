@@ -1,5 +1,5 @@
 <script setup>
-import {ref} from 'vue'
+import {ref,watch} from 'vue'
 import {message} from 'ant-design-vue'
 import {t} from '../../i18n'
 import {path} from '../../data'
@@ -7,10 +7,11 @@ import {login} from '../../session'
 import {signInAs} from '../../account'
 import {walletLogin} from '../../api/auth.js'
 import {WALLETS, walletLink} from '../../utils/walletLinks.js'
+import Spinner from '../ui/Spinner.vue'
 // Connect-wallet dialog body: a radio list of wallet apps (check mark on the chosen one), 確認 opens the site in
 // that wallet's DApp browser, 複製 copies the site link; the local demo connection stays below (user request,
 // 2026-11-28). Native radios keep arrow-key selection; the focused row gets a background wash, no ring.
-const emit = defineEmits(['close'])
+const emit = defineEmits(['close', 'state'])
 const chosen = ref(WALLETS[0].id)
 const siteUrl = () => location.origin + path('/')
 
@@ -24,12 +25,14 @@ async function copyLink() {
   catch { message.error(t('common.copyFailed')) }
 }
 // The demo wallet account has no 安全郵箱 until the user binds one (user decision 2026-11-29).
-let connecting = false
+// connecting: the demo login is in flight (the button spins; the dialog holds its close paths until it answers).
+const connecting = ref(false)
+watch(connecting, busy => emit('state', {busy}), {immediate: true})
 async function connectDemo() {
-  if (connecting) return
-  connecting = true
+  if (connecting.value) return
+  connecting.value = true
   try { signInAs(await walletLogin()) }
-  catch { connecting = false; return message.error(t('common.loadFailed')) }
+  catch { connecting.value = false; return message.error(t('common.loadFailed')) }
   login()
   emit('close', () => message.success(t('overlay.ui.localDemoAccountConnected')))
 }
@@ -54,7 +57,7 @@ async function connectDemo() {
   <button type="button" class="primary-button wide-button" @click="copyLink">{{ t('overlay.wallet.copy') }}</button>
  </div>
  <div class="divider"><span>{{ t('auth.or') }}</span></div>
- <button type="button" class="secondary-button wide-button" @click="connectDemo">{{ t('overlay.ui.connectDemoWallet') }}</button>
+ <button type="button" class="secondary-button wide-button" :aria-disabled="connecting||undefined" :aria-busy="connecting||undefined" @click="connectDemo"><Spinner v-if="connecting"/>{{ t('overlay.ui.connectDemoWallet') }}</button>
  <p class="muted wallet-hint">{{ t('overlay.ui.thisLocalDemoDoesNotRequestWalletPermissionsOr') }}</p>
 </div></template>
 <style>

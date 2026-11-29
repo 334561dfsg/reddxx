@@ -6,6 +6,7 @@ import {path,fmt} from '../../data'
 import {annualLoanRate,loanRateRange} from '../../platform/lendingRules.js'
 import Coin from '../Coin.vue'
 import Icon from '../Icon.vue'
+import Spinner from '../ui/Spinner.vue'
 const props=defineProps({product:Object,amount:[String,Number],days:Number,collateral:String,profile:Object,wallet:Object,required:Number,estimated:Number,eligibility:Array,busy:Boolean,failure:String})
 const emit=defineEmits(['update:amount','update:days','update:collateral','submit'])
 const term=computed(()=>props.product.loanTerms.find(t=>t.days===Number(props.days)))
@@ -32,7 +33,7 @@ const term=computed(()=>props.product.loanTerms.find(t=>t.days===Number(props.da
     <dl><dt>{{$t('lending.amount')}}</dt><dd>{{amount?fmt(Number(amount)):'—'}} {{product.loanCurrency}}</dd><dt>{{$t('lending.term')}}</dt><dd>{{$t('margin.market.termDays',{days})}}</dd><dt>{{$t('lending.daily')}}</dt><dd>{{term?loanRateRange([term]):'—'}}%</dd><dt>{{$t('lending.apr')}}</dt><dd>{{term?Number(annualLoanRate(term.dailyRate).toFixed(2)):'—'}}%</dd><dt>{{$t('lending.penalty')}}</dt><dd>{{product.overduePenaltyRate}}%</dd><template v-if="product.collateralEnabled"><dt>{{$t('lending.reserve')}}</dt><dd>{{fmt(required)}} {{collateral}}</dd></template></dl>
     <p class="earn-caption">{{$t('lending.estimateNote')}}</p><p class="loan-application-note">{{$t('lending.pendingNote')}}</p>
 
-    <button class="earn-buy nt-float-action" type="submit" :disabled="busy" :aria-busy="busy">{{$t('lending.submit')}}</button>
+    <button class="earn-buy nt-float-action" type="submit" :disabled="busy" :aria-busy="busy||undefined"><Spinner v-if="busy"/>{{$t(busy?'margin.borrow.submitting':'lending.submit')}}</button>
    </aside>
   </form>
  </div>

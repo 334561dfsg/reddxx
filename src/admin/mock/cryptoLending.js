@@ -13,6 +13,7 @@ import {
 } from '../constants/cryptoLending.js'
 
 // 产品管理 Mock 数据
+// Lending is USDT-only (user decision 2026-11-29, site-wide USDT denomination): every product lends USDT.
 export const mockProducts = [
   {
     productId: 'LND-001',
@@ -71,15 +72,15 @@ export const mockProducts = [
   {
     productId: 'LND-003',
     sortOrder: 40,
-    productName: 'USDT稳定币借贷',
-    loanCurrency: 'USDC',
+    productName: '稳定币质押借贷',
+    loanCurrency: 'USDT',
     minLoanAmount: 100,
     maxLoanAmount: 100000,
     interestRate: 6.8,
     interestRateType: INTEREST_RATE_TYPE.FIXED,
     collateralEnabled: true,
     collateralMultiplier: 1.2,
-    collateralCurrencies: ['USDT', 'USDC', 'BTC'],
+    collateralCurrencies: ['USDC', 'BTC'],
     overdueDeductEnabled: true,
     minLoanDuration: 7,
     maxLoanDuration: 90,
@@ -126,7 +127,7 @@ export const mockProducts = [
     productId: 'LND-005',
     sortOrder: 20,
     productName: 'ETH超短期借贷',
-    loanCurrency: 'USDC',
+    loanCurrency: 'USDT',
     minLoanAmount: 200,
     maxLoanAmount: 50000,
     interestRate: 12.0,
@@ -153,7 +154,7 @@ export const mockProducts = [
     productId: 'LND-006',
     sortOrder: 10,
     productName: 'SOL小额借贷（已停用）',
-    loanCurrency: 'USDC',
+    loanCurrency: 'USDT',
     minLoanAmount: 50,
     maxLoanAmount: 20000,
     interestRate: 11.0,

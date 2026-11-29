@@ -2,6 +2,7 @@
 import FeedbackToast from '../../../shared/feedback/FeedbackToast.vue'
 import { ref, computed, onMounted, watch } from 'vue'
 import { getAllCreditScoreConfig, updateCreditScoreConfigs } from '../../../admin/mock/creditScore'
+import { mockLatency } from '../../../shared/mockLatency.js'
 import { CREDIT_SCORE_CONFIG_KEYS, CREDIT_SCORE_CHANGE_TYPE, CREDIT_SCORE_CHANGE_TYPE_OPTIONS } from '../../../admin/constants/creditScore'
 
 // 当前激活的标签
@@ -422,6 +423,7 @@ const removeCustomEarnRule = (id) => {
 
 // 保存配置
 const saveConfig = () => {
+  if (isSaving.value) return
   // 验证
   if (!validateForm()) {
     return
@@ -429,8 +431,8 @@ const saveConfig = () => {
 
   isSaving.value = true
 
-  // 模拟保存
-  setTimeout(() => {
+  // 模拟保存（等待模拟的服务端往返）
+  mockLatency().then(() => {
     // 将“自定义扣分表 draft”提交到正式配置里，更新右侧预览
     formData.value.deductionCustomRules = deductionCustomRulesDraft.value
 
@@ -488,7 +490,7 @@ const saveConfig = () => {
     setTimeout(() => {
       saveSuccess.value = false
     }, 3000)
-  }, 500)
+  })
 }
 
 // 格式化数字为货币
@@ -546,6 +548,7 @@ const tabs = [
           <button
             @click="saveConfig"
             :disabled="isSaving"
+            :aria-busy="isSaving"
             class="ant-btn ant-btn-primary !h-9"
           >
             <svg v-if="isSaving" class="animate-spin h-4 w-4 mr-1.5" fill="none" viewBox="0 0 24 24">

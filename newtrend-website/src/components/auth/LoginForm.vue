@@ -7,6 +7,7 @@ import {message} from 'ant-design-vue'
 import {path} from '../../data'
 import {t} from '../../i18n'
 import DialCodePicker from '../ui/DialCodePicker.vue'
+import Spinner from '../ui/Spinner.vue'
 import {DEFAULT_DIAL_ISO,DIAL_CODES} from '../../utils/dialCodes.js'
 import {loginWithPassword,registerAccount} from '../../api/auth.js'
 import {errorKey} from '../../api/transport.js'
@@ -36,7 +37,7 @@ async function submit(){
   <label v-else>{{ $t(tab) }}<input v-model="identifier" :placeholder="identifierPrompt" :inputmode="tab==='common.email'?'email':'text'" autocomplete="off"/></label>
   <label>{{ $t('auth.password') }}<div class="password-field"><input v-model="password" :type="show?'text':'password'" :placeholder="$t('auth.enterPassword')" autocomplete="off"/><button type="button" :aria-label="$t(show?'auth.ui.hidePassword':'auth.ui.showPassword')" @click="show=!show">{{ $t(show?'assets.hide':'assets.show') }}</button></div></label>
   <RouterLink v-if="mode==='login'" class="green-link" :to="path('/forgot-password')">{{ $t('auth.forgotPassword') }}</RouterLink>
-  <button class="primary-button wide-button" :disabled="busy" :aria-busy="busy">{{ $t(mode==='login'?'auth.loginNow':'assets.onboarding.steps.register') }}</button>
+  <button class="primary-button wide-button" :disabled="busy" :aria-busy="busy||undefined"><Spinner v-if="busy"/>{{ $t(mode==='login'?'auth.loginNow':'assets.onboarding.steps.register') }}</button>
  </form>
 </div>
 </template>

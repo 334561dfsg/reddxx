@@ -7,7 +7,7 @@
 						<h2 class="text-lg font-semibold text-slate-900">订单收益调整</h2>
 						<p class="text-xs text-slate-500 mt-0.5">仅作用于当前订单，提交后可在「收益调整记录」中查询</p>
 					</div>
-					<button type="button" class="text-slate-400 hover:text-slate-600 p-1" aria-label="关闭" @click="showAdjustmentModal = false">
+					<button type="button" class="text-slate-400 hover:text-slate-600 p-1" aria-label="关闭" :disabled="submitting" @click="closeAdjustment">
 						<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
 						</svg>
@@ -126,16 +126,18 @@
 				</div>
 
 				<footer class="flex justify-end gap-2 border-t border-slate-200 px-5 py-3 flex-shrink-0 bg-slate-50">
-					<button type="button" class="rounded-lg border border-slate-300 px-4 py-2 text-sm text-slate-700 hover:bg-slate-100" @click="showAdjustmentModal = false">
+					<button type="button" class="rounded-lg border border-slate-300 px-4 py-2 text-sm text-slate-700 hover:bg-slate-100 disabled:opacity-50" :disabled="submitting" @click="closeAdjustment">
 						取消
 					</button>
 					<button
 						type="button"
-						class="rounded-lg px-4 py-2 text-sm font-medium text-white transition"
+						class="rounded-lg px-4 py-2 text-sm font-medium text-white transition disabled:cursor-not-allowed disabled:opacity-60"
 						:class="'bg-blue-600 hover:bg-blue-700'"
+						:disabled="submitting"
+						:aria-busy="submitting"
 						@click="saveAdjustment"
 					>
-						提交调整
+						{{ submitting ? '提交中…' : '提交调整' }}
 					</button>
 				</footer>
 			</article>
@@ -156,6 +158,7 @@ import {
 } from '../../../admin/constants/aiQuantOperationLog'
 import { aiQuantYieldAdjustments } from '../../../admin/state/aiQuantYieldAdjustments'
 import { appendAiQuantOperationLog } from '../../../admin/state/aiQuantOperationLogs'
+import { withMockSubmit } from '../../../shared/mockLatency.js'
 
 const amountPresetsUsdt = [100, 500, 1000, 5000]
 
@@ -281,9 +284,16 @@ const adjustmentError = () => {
 	return ''
 }
 // Checked on click (user decision 2026-11-29): no input-based disabling; the first problem is reported by toast.
+const submitting = ref(false)
+const closeAdjustment = () => {
+	if (submitting.value) return
+	showAdjustmentModal.value = false
+}
 const saveAdjustment = () => {
+	if (submitting.value) return
 	const problem = adjustmentError()
 	if (problem) return message.error(problem)
+	return withMockSubmit(submitting, () => {
 	const orderId = adjustmentForm.orderId.trim()
 	const hasPercentage = activeTypeConfig.value.showPercentage
 	const payload = {
@@ -317,6 +327,7 @@ const saveAdjustment = () => {
 	})
 
 	showAdjustmentModal.value = false
+	})
 }
 
 defineExpose({ openForOrder })

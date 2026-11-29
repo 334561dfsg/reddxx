@@ -2,6 +2,7 @@
 import { message } from 'ant-design-vue'
 import { computed, reactive, ref, watch, onMounted } from 'vue'
 import ControlConfigModal from '../../../admin/components/ControlConfigModal.vue'
+import { mockLatency, withMockSubmit } from '../../../shared/mockLatency.js'
 import CurrencyTypeSelect from '../../../admin/components/CurrencyTypeSelect.vue'
 import { ASSET_CURRENCY_TYPE } from '../../../admin/constants/assets'
 import {
@@ -121,10 +122,17 @@ const openControlModal = (item) => {
   controlModalOpen.value = true
 }
 
+// 线控配置 / 合约保存等待模拟服务端返回，期间弹窗保持打开并显示加载
+const controlSaving = ref(false)
+const contractSaving = ref(false)
+
 const saveControlConfig = (next) => {
-  if (!activeControlSymbol.value) return
-  controlConfigs[activeControlSymbol.value] = { ...next }
-  controlModalOpen.value = false
+  const symbol = activeControlSymbol.value
+  if (!symbol) return
+  return withMockSubmit(controlSaving, () => {
+    controlConfigs[symbol] = { ...next }
+    if (activeControlSymbol.value === symbol) controlModalOpen.value = false
+  })
 }
 
 const normalizeProductOrder = () => {
@@ -298,7 +306,8 @@ const contractError = () => {
   return ''
 }
 // Checked on click (user decision 2026-11-29): no input-based disabling; the first problem is reported by toast.
-const submitContract = () => {
+const submitContract = async () => {
+  if (contractSaving.value) return
   const problem = contractError()
   if (problem) return message.error(problem)
   const payload = {
@@ -319,8 +328,17 @@ const submitContract = () => {
     leverageBadges: buildLeverageBadges(selectedTemplate.value.levels)
   }
 
-  if (editingContractId.value) {
-    products.value = products.value.map((item) => (item.id === editingContractId.value ? { ...item, ...payload } : item))
+  const targetId = editingContractId.value
+  contractSaving.value = true
+  try {
+    await mockLatency()
+  } finally {
+    contractSaving.value = false
+  }
+  if (!showContractModal.value || targetId !== editingContractId.value) return
+
+  if (targetId) {
+    products.value = products.value.map((item) => (item.id === targetId ? { ...item, ...payload } : item))
   } else {
     products.value.unshift({
       id: `prod-${Date.now()}`,
@@ -580,7 +598,7 @@ onMounted(() => {
     <section class="w-full max-w-3xl rounded-xl bg-white">
       <header class="flex items-center justify-between border-b border-slate-200 px-6 py-4">
         <h2 class="text-2xl font-semibold text-slate-900">{{ editingContractId ? '编辑永续合约' : '新增永续合约' }}</h2>
-        <button aria-label="关闭" type="button" class="text-2xl text-slate-400 hover:text-slate-700" @click="showContractModal = false">×</button>
+        <button aria-label="关闭" type="button" class="text-2xl text-slate-400 hover:text-slate-700 disabled:cursor-not-allowed disabled:opacity-40" :disabled="contractSaving" @click="showContractModal = false">×</button>
       </header>
 
       <div class="px-6 pt-4">
@@ -716,14 +734,16 @@ onMounted(() => {
       </div>
 
       <footer class="flex justify-end gap-3 border-t border-slate-200 px-6 py-4">
-        <button type="button" class="rounded-lg border border-slate-200 px-4 py-2" @click="showContractModal = false">取消</button>
+        <button type="button" class="rounded-lg border border-slate-200 px-4 py-2 disabled:cursor-not-allowed disabled:opacity-50" :disabled="contractSaving" @click="showContractModal = false">取消</button>
         <button
           type="button"
-          class="rounded-lg px-4 py-2 font-medium text-white"
+          class="rounded-lg px-4 py-2 font-medium text-white disabled:cursor-not-allowed disabled:opacity-70"
           :class="'bg-blue-600 hover:bg-blue-700'"
+          :disabled="contractSaving"
+          :aria-busy="contractSaving ? 'true' : 'false'"
           @click="submitContract"
         >
-          {{ editingContractId ? '保存' : '创建' }}
+          {{ contractSaving ? (editingContractId ? '保存中…' : '创建中…') : (editingContractId ? '保存' : '创建') }}
         </button>
       </footer>
     </section>
@@ -733,6 +753,7 @@ onMounted(() => {
     :open="controlModalOpen"
     :symbol="activeControlSymbol"
     :config="controlConfigs[activeControlSymbol] || createDefaultPerpetualControlConfig()"
+    :saving="controlSaving"
     @close="controlModalOpen = false"
     @save="saveControlConfig"
   />

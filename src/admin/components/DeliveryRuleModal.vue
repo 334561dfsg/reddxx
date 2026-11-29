@@ -23,6 +23,11 @@ const props = defineProps({
     type: String,
     default: "create", // 'create' | 'edit' | 'duplicate'
   },
+  // 父组件受控保存：传入后由父组件在模拟往返结束后关闭弹窗，期间显示加载并阻止关闭。
+  saving: {
+    type: Boolean,
+    default: null,
+  },
 });
 
 const emit = defineEmits(["close", "save"]);
@@ -292,10 +297,12 @@ const normalize = () => {
 
 // 方法
 const close = () => {
+  if (props.saving) return;
   emit("close");
 };
 
 const save = () => {
+  if (props.saving) return;
   normalize();
 
   if (!form.name.trim()) { alert("请输入规则名称"); return; }
@@ -316,7 +323,7 @@ const save = () => {
   }
 
   emit("save", { ...form });
-  close();
+  if (props.saving === null) close();
 };
 
 // 监听触发类型变化
@@ -381,7 +388,7 @@ watch(() => props.open, (isOpen) => {
               <h2 class="text-lg font-semibold text-black/85">{{ modalTitle }}</h2>
               <p class="mt-1 text-sm text-black/65">配置自动化规则的触发条件和执行动作</p>
             </div>
-            <button type="button" class="text-black/45 hover:text-black/85 transition-colors text-2xl leading-none" @click="close">×</button>
+            <button type="button" class="text-black/45 hover:text-black/85 transition-colors text-2xl leading-none disabled:cursor-not-allowed disabled:opacity-40" aria-label="关闭" :disabled="saving" @click="close">×</button>
           </header>
 
           <div class="flex-1 space-y-6 overflow-y-auto px-6 py-6 bg-[#f0f2f5]">
@@ -571,8 +578,8 @@ watch(() => props.open, (isOpen) => {
           </div>
 
           <footer class="flex justify-end gap-3 border-t border-black/[0.06] bg-white px-6 py-4">
-            <button type="button" class="ant-btn" @click="close">取消</button>
-            <button type="button" class="ant-btn ant-btn-primary" @click="save">保存规则</button>
+            <button type="button" class="ant-btn" :disabled="saving" @click="close">取消</button>
+            <button type="button" class="ant-btn ant-btn-primary" :disabled="saving" :aria-busy="saving ? 'true' : 'false'" @click="save">{{ saving ? '保存中…' : '保存规则' }}</button>
           </footer>
         </div>
 

@@ -75,7 +75,7 @@ async function save(){
    <Form name="lending-product-editor" class="lending-editor-form" layout="vertical" :model="form" :disabled="lendingBusy" @finish="save">
     <Card title="基本信息" :bordered="false"><Row :gutter="24" class="lending-editor-fields">
      <Col :xs="24"><FormItem name="productName" label="产品名称" required><Input v-model:value="form.productName" :maxlength="80" placeholder="请输入产品名称"/></FormItem></Col>
-     <Col :xs="24" :lg="12"><FormItem name="loanCurrency" label="借出币种" required><Select v-model:value="form.loanCurrency" show-search option-filter-prop="label" :options="['USDT','USDC'].map(value=>({value,label:value}))"/></FormItem></Col>
+     <Col :xs="24" :lg="12"><FormItem name="loanCurrency" label="借出币种" required><Select v-model:value="form.loanCurrency" show-search option-filter-prop="label" :options="[{value:'USDT',label:'USDT'}]" disabled/></FormItem></Col>
      <Col :xs="24" :lg="12"><FormItem name="sortOrder" label="排序权重" help="数值越大越靠前"><InputNumber style="width:100%" v-model:value="form.sortOrder" :min="0" :precision="0"/></FormItem></Col>
     </Row></Card>
     <Card v-for="group in groups" :key="group.title" :title="group.title" :bordered="false"><Row :gutter="24" class="lending-editor-fields"><Col v-for="[key,label] in group.fields" :key="key" :xs="24" :lg="12"><FormItem :name="key" :label="label" required><InputNumber style="width:100%" v-model:value="form[key]" :min="0" :precision="key.includes('Duration')?0:undefined"/></FormItem></Col>

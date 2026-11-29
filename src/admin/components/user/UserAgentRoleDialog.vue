@@ -1,5 +1,6 @@
 <script setup>
 import FeedbackToast from '../../../shared/feedback/FeedbackToast.vue'
+import { mockLatency } from '../../../shared/mockLatency.js'
 import { computed, nextTick, reactive, ref, watch } from 'vue'
 import PanelSingleSelect from '../form/PanelSingleSelect.vue'
 import { USER_ROLE } from '../../constants/user.js'
@@ -109,6 +110,7 @@ const confirmChange = async () => {
   if (phase.value !== 'open' || submitting.value) return
   submitting.value = true
   try {
+    await mockLatency()
     let updated
     const affectedUserIds = [userId.value, ...directChildren.value.map((row) => row.id)]
     const payload = {

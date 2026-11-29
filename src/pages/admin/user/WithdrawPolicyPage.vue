@@ -11,6 +11,7 @@ import {
   createEmptyCreditScoreRule,
   computeEffectiveWithdrawPolicy
 } from '../../../admin/mock/withdrawPolicy'
+import { mockLatency } from '../../../shared/mockLatency.js'
 import { VERIFICATION_LEVEL } from '../../../constants/verification'
 
 const policy = ref(null)
@@ -100,9 +101,11 @@ function load() {
 
 onMounted(load)
 
-function persist() {
+async function persist() {
+  if (saving.value) return
   saving.value = true
   try {
+    await mockLatency()
     policy.value = saveWithdrawPolicy(policy.value)
     showToast('已保存出金策略配置')
   } finally {
@@ -156,8 +159,8 @@ function toggleDimensionEnabled(dim) {
       </div>
       <div class="flex flex-wrap gap-2">
         <button type="button" class="ant-btn" :disabled="saving" @click="resetToSample">重新加载</button>
-        <button type="button" class="ant-btn ant-btn-primary" :disabled="saving" @click="persist">
-          保存配置
+        <button type="button" class="ant-btn ant-btn-primary" :disabled="saving" :aria-busy="saving" @click="persist">
+          {{ saving ? '保存中…' : '保存配置' }}
         </button>
       </div>
     </div>

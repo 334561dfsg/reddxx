@@ -1,5 +1,6 @@
 <script setup>
 import FeedbackToast from '../../../shared/feedback/FeedbackToast.vue'
+import { mockLatency } from '../../../shared/mockLatency.js'
 import { computed, inject, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { matchedRouteKey, onBeforeRouteLeave } from 'vue-router'
 import MfaVerificationModal from '../MfaVerificationModal.vue'
@@ -74,6 +75,8 @@ async function verify(code) {
   if (verifying.value || !pending.value) return
   verifying.value = true
   try {
+    await mockLatency()
+    if (disposed) return
     const saved = await repository.confirm(pending.value, code)
     if (disposed) return
     result.value = saved; mfaOpen.value = false; pending.value = null

@@ -647,6 +647,7 @@ onMounted(() => {
             type="button"
             class="ant-btn ant-btn-primary"
             :disabled="isSaving"
+            :aria-busy="isSaving"
             @click="saveConfig"
           >
             {{ isSaving ? '保存中…' : '保存' }}
@@ -876,7 +877,7 @@ onMounted(() => {
       </div>
 
       <div class="flex justify-end border-t border-slate-200 bg-slate-50/50 px-4 py-4">
-        <button type="button" class="ant-btn ant-btn-primary" :disabled="isSaving" @click="saveConfig">
+        <button type="button" class="ant-btn ant-btn-primary" :disabled="isSaving" :aria-busy="isSaving" @click="saveConfig">
           {{ isSaving ? '保存中…' : '保存' }}
         </button>
       </div>

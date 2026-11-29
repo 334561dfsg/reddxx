@@ -1,5 +1,6 @@
 <script setup>
 import FeedbackToast from '../../../shared/feedback/FeedbackToast.vue'
+import { mockLatency } from '../../../shared/mockLatency.js'
 import { computed, nextTick, reactive, ref, shallowRef, watch } from 'vue'
 import { Alert, Button, Descriptions, DescriptionsItem, Form, FormItem, Radio, RadioGroup, Space, Tag, TypographyText } from 'ant-design-vue'
 import UserDetailDrawer from '../../../admin/components/user/UserDetailDrawer.vue'
@@ -83,7 +84,7 @@ const settleable=computed(()=>props.section==='redemptions'&&selected.value?.sta
 const confirmText=computed(()=>reviewable.value?'确认'+(decision.value==='approve'?'通过审核':'拒绝申购'):settleable.value?(decision.value==='approve'?'通过并结算':'拒绝赎回'):'')
 const extraFields=computed(()=>props.section==='holdings'?[['orderId','来源申购订单'],['rate','最近计息日利率（%）'],['rateRange','申购时日利率区间（%）'],['maturityAt','到期时间'],['lastAccruedAt','上次计息时间'],['nextAccrualAt','下次计息时间']]:props.section==='redemptions'?[['holdingId','关联持仓'],['feeBase','手续费基数'],['feeRate','手续费率'],['fee','手续费'],['receive','到账金额'],['createdAt','申请时间'],['completedAt','完成时间']]:[])
 function show(row){selected.value=clone(row);error.value='';decision.value='approve';if(props.section==='redemptions'&&row.status==='pending'){try{Object.assign(selected.value,quoteEarnRedemption(row,earnAdmin.holdings.find(h=>h.id===row.holdingId)))}catch(cause){error.value=cause.message}}open.value=true}
-async function submit(){if(busy.value)return;busy.value=true;error.value='';try{await nextTick();if(reviewable.value)reviewEarnOrder(earnAdmin,selected.value.id,decision.value);else if(settleable.value)reviewEarnRedemption(earnAdmin,selected.value.id,decision.value);else return;notice.value=reviewable.value?(decision.value==='approve'?'审核通过，已创建持仓并从审核通过时间开始计息。':'已拒绝申购，不创建持仓、不产生收益。'):(decision.value==='approve'?'赎回审核通过，已完成结算。':'已拒绝赎回，持仓已恢复。');open.value=false}catch(cause){error.value=cause.message;await nextTick();errorRef.value?.focus()}finally{busy.value=false}}
+async function submit(){if(busy.value||!(reviewable.value||settleable.value))return;busy.value=true;error.value='';const choice=decision.value,id=selected.value.id,review=reviewable.value,settle=settleable.value;try{await mockLatency();if(review)reviewEarnOrder(earnAdmin,id,choice);else if(settle)reviewEarnRedemption(earnAdmin,id,choice);else return;notice.value=review?(choice==='approve'?'审核通过，已创建持仓并从审核通过时间开始计息。':'已拒绝申购，不创建持仓、不产生收益。'):(choice==='approve'?'赎回审核通过，已完成结算。':'已拒绝赎回，持仓已恢复。');open.value=false}catch(cause){error.value=cause.message;await nextTick();errorRef.value?.focus()}finally{busy.value=false}}
 </script>
 <template>
  <FeedbackToast v-if="notice" type="success" :source="() => (notice) ? ((notice)) : ''"></FeedbackToast>
@@ -98,7 +99,7 @@ async function submit(){if(busy.value)return;busy.value=true;error.value='';try{
   <div v-if="error" ref="errorRef" tabindex="-1"><FeedbackToast  type="error" :source="() => (error)"></FeedbackToast></div>
   <Descriptions v-if="selected" bordered size="small" :column="2"><DescriptionsItem v-for="[key,title] in [...fields[section],...extraFields]" :key="key" :label="title"><Tag v-if="key==='status'" :color="statusMeta[selected.status]?.[1]">{{ section==='redemptions'&&selected.status==='pending'?'待审核':statusMeta[selected.status]?.[0] }}</Tag><Button v-else-if="key==='userId'" type="link" :aria-label="'查看用户 '+selected.userId" @click.stop="showUser(selected,$event)">{{ selected.userId }}</Button><template v-else>{{ label(selected,key) }}</template></DescriptionsItem></Descriptions>
   <template v-if="section==='logs'&&selected"><TypographyText strong>变更前</TypographyText><pre class="earn-log-snapshot">{{ selected.before }}</pre><TypographyText strong>变更后</TypographyText><pre class="earn-log-snapshot">{{ selected.after }}</pre></template>
-  <Form v-if="reviewable||settleable" layout="vertical"><FormItem name="decision" label="审核结果" required><RadioGroup v-model:value="decision"><Space wrap><Radio value="approve">{{ reviewable?'通过，开始理财':'通过并结算' }}</Radio><Radio value="reject">{{ reviewable?'拒绝申购':'拒绝赎回' }}</Radio></Space></RadioGroup></FormItem></Form>
+  <Form v-if="reviewable||settleable" layout="vertical"><FormItem name="decision" label="审核结果" required><RadioGroup v-model:value="decision" :disabled="busy"><Space wrap><Radio value="approve">{{ reviewable?'通过，开始理财':'通过并结算' }}</Radio><Radio value="reject">{{ reviewable?'拒绝申购':'拒绝赎回' }}</Radio></Space></RadioGroup></FormItem></Form>
  </EarnAdminModal>
  <EarnHoldingRewardsDrawer :open="rewardsOpen" :holding="rewardsHolding" :return-focus="rewardsReturnFocus" @close="rewardsOpen=false" @closed="rewardsHolding=null;rewardsReturnFocus=null"/>
  <UserDetailDrawer :visible="userOpen" :user="detailUser" :return-focus="userReturnFocus" @close="userOpen=false" @closed="detailUser=null;userReturnFocus=null"/>

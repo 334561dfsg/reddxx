@@ -11,6 +11,7 @@ import { FRONT_LOCALE_CATALOG } from '../../../admin/constants/i18nCatalog'
 const config = ref({ ...DEFAULT_SITE_CONFIG })
 const loading = ref(false)
 const isSaving = ref(false)
+const busyRowId = ref('')
 const resultMessage = ref('')
 const keyword = ref('')
 const statusFilter = ref('all')
@@ -409,6 +410,7 @@ async function persist(message) {
 }
 
 async function submitModal() {
+  if (isSaving.value) return
   pullEditorHtml()
   const title = formTitle.value.trim()
   if (!title) {
@@ -448,7 +450,9 @@ async function submitModal() {
 }
 
 async function removeRow(row) {
+  if (isSaving.value) return
   if (!confirm(`确定删除该新闻？（${row.title}）`)) return
+  busyRowId.value = row.id
   config.value.frontNews = normalizeFrontNews(rows.value.filter((item) => item.id !== row.id), defaultLocale.value)
   await persist('新闻已删除')
 }
@@ -642,7 +646,7 @@ onMounted(load)
               <td class="whitespace-nowrap px-4 py-3 text-right">
                 <button type="button" class="text-indigo-600 hover:underline" @click="openEdit(row)">编辑</button>
                 <span class="mx-2 text-slate-300">|</span>
-                <button type="button" class="text-red-600 hover:underline" @click="removeRow(row)">删除</button>
+                <button type="button" class="text-red-600 hover:underline" :disabled="isSaving" :aria-busy="isSaving && busyRowId === row.id" @click="removeRow(row)">{{ isSaving && busyRowId === row.id ? '删除中…' : '删除' }}</button>
               </td>
             </tr>
             <tr v-if="pagedRows.length === 0">
@@ -676,7 +680,7 @@ onMounted(load)
             <h2 id="front-news-editor-title" class="text-lg font-semibold text-slate-900">
               {{ editingId ? '编辑新闻' : '发布新闻' }}
             </h2>
-            <button type="button" class="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-800" aria-label="关闭" @click="closeModal">
+            <button type="button" class="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-800" aria-label="关闭" :disabled="isSaving" @click="closeModal">
               <span aria-hidden="true">×</span>
             </button>
           </div>
@@ -915,7 +919,7 @@ onMounted(load)
           </div>
           <footer class="flex shrink-0 flex-col-reverse gap-2 border-t border-slate-200 px-5 py-4 sm:flex-row sm:justify-end">
             <button type="button" class="ant-btn" :disabled="isSaving" @click="closeModal">取消</button>
-            <button type="button" class="ant-btn ant-btn-primary" :disabled="isSaving" @click="submitModal">
+            <button type="button" class="ant-btn ant-btn-primary" :disabled="isSaving" :aria-busy="isSaving" @click="submitModal">
               {{ isSaving ? '保存中…' : '保存新闻' }}
             </button>
           </footer>

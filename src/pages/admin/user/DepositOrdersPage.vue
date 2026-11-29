@@ -10,6 +10,7 @@ import {
   depositStatusOptions,
   fundOrderApi
 } from '../../../admin/mock/fundOrders'
+import { mockLatency } from '../../../shared/mockLatency.js'
 
 const keyword = ref('')
 const statusFilter = ref(FUND_ORDER_FILTER_ALL)
@@ -43,6 +44,7 @@ const manualConfirmation = reactive({
 })
 const actionType = ref('')
 const actionNote = ref('')
+const submittingAction = ref(false)
 const previewVoucher = ref(null)
 const toast = ref({ show: false, text: '', kind: 'info' })
 
@@ -168,6 +170,7 @@ function openDetail(order) {
 }
 
 function closeDetail() {
+  if (submittingAction.value) return
   selectedOrder.value = null
   chainEvents.value = []
   selectedChainEventId.value = ''
@@ -226,7 +229,7 @@ async function loadChainEvents() {
 }
 
 async function submitAction(action) {
-  if (!selectedOrder.value) return
+  if (!selectedOrder.value || submittingAction.value) return
   if (action === 'credit') {
     if (confirmationMode.value === 'chain' && !selectedChainEventId.value) {
       showToast('确认入账前请选择一条未确认链上通知记录', 'error')
@@ -251,7 +254,11 @@ async function submitAction(action) {
     showToast('驳回入金审核时必须填写原因', 'error')
     return
   }
-  const res = await fundOrderApi.updateDepositOrder(
+  submittingAction.value = true
+  let res
+  try {
+    await mockLatency()
+    res = await fundOrderApi.updateDepositOrder(
     selectedOrder.value.id,
     action,
     actionNote.value.trim(),
@@ -263,7 +270,10 @@ async function submitAction(action) {
           amount: Number(manualConfirmation.amount)
         }
       : null
-  )
+    )
+  } finally {
+    submittingAction.value = false
+  }
   showToast(res.message, res.success ? 'success' : 'error')
   if (res.success) {
     actionType.value = ''
@@ -420,7 +430,7 @@ onMounted(loadList)
                 <p class="text-xs font-medium text-slate-500">入金审核详情</p>
                 <h2 id="deposit-order-detail-title" class="mt-1 text-xl font-semibold text-slate-900">{{ selectedOrder.id }}</h2>
               </div>
-              <button type="button" aria-label="关闭" class="rounded-lg p-2 text-slate-500 hover:bg-slate-100" @click="closeDetail">关闭</button>
+              <button type="button" aria-label="关闭" :disabled="submittingAction" class="rounded-lg p-2 text-slate-500 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40" @click="closeDetail">关闭</button>
             </div>
           </header>
           <div class="min-h-0 flex-1 space-y-5 overflow-y-auto p-6">
@@ -564,14 +574,14 @@ onMounted(loadList)
                     {{ confirmationMode === 'manual' ? '手动确认时 TxHash、付款地址和实际到账金额均为必填；驳回时必须填写原因。' : '确认入账前必须选择一条未确认链上通知记录；驳回时必须填写原因。' }}
                   </p>
                   <div class="mt-3 flex gap-2">
-                    <button type="button" class="ant-btn ant-btn-primary" @click="actionType = 'credit'">确认入账</button>
-                    <button type="button" class="ant-btn" @click="actionType = 'reject'">驳回</button>
+                    <button type="button" class="ant-btn ant-btn-primary" :disabled="submittingAction" @click="actionType = 'credit'">确认入账</button>
+                    <button type="button" class="ant-btn" :disabled="submittingAction" @click="actionType = 'reject'">驳回</button>
                   </div>
                   <div v-if="actionType" class="mt-3">
                     <textarea v-model="actionNote" rows="3" class="ant-input w-full" :placeholder="actionType === 'reject' ? '请输入驳回原因' : '请输入入账备注（可选）'"></textarea>
                     <div class="mt-3 flex justify-end gap-2">
-                      <button type="button" class="ant-btn" @click="actionType = ''">取消</button>
-                      <button type="button" class="ant-btn ant-btn-primary" @click="submitAction(actionType)">确认提交</button>
+                      <button type="button" class="ant-btn" :disabled="submittingAction" @click="actionType = ''">取消</button>
+                      <button type="button" class="ant-btn ant-btn-primary" :disabled="submittingAction" :aria-busy="submittingAction" @click="submitAction(actionType)">{{ submittingAction ? '提交中…' : '确认提交' }}</button>
                     </div>
                   </div>
                 </div>

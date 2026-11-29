@@ -1,6 +1,7 @@
 <script setup>
 import FeedbackToast from '../../../shared/feedback/FeedbackToast.vue'
 import { computed, ref } from 'vue'
+import { withMockSubmit } from '../../../shared/mockLatency.js'
 import { createDialogCloseAction, useDialogLifecycle } from '../../composables/useDialogLifecycle.js'
 import SelectOnlyCombobox from '../form/SelectOnlyCombobox.vue'
 
@@ -22,6 +23,7 @@ const formatMoney = (value, opts = {}) => {
 }
 
 const showModal = ref(false)
+const submitting = ref(false)
 const dialogRef = ref(null)
 const titleRef = ref(null)
 const returnFocusRef = ref(null)
@@ -108,6 +110,7 @@ const {
   dialogRef,
   initialFocusRef: titleRef,
   returnFocusRef,
+  closeDisabled: submitting,
   requestClose: () => { showModal.value = false }
 })
 
@@ -129,7 +132,8 @@ defineExpose({ open })
 
 const close = createDialogCloseAction(requestDialogClose)
 
-const confirm = () => {
+const confirm = async () => {
+  if (submitting.value) return
   const amount = String(form.value.amount || '').trim()
   if (!form.value.fromAccountKey) return showToast('请选择“从”账户')
   if (!form.value.toAccountKey) return showToast('请选择“到”账户')
@@ -143,15 +147,17 @@ const confirm = () => {
   }
   if (!amount || Number.isNaN(Number(amount))) return showToast('请输入有效的划转数量')
 
-  emit('submit', {
-    type: 'transfer',
-    amount,
-    fromAccountKey: form.value.fromAccountKey,
-    toAccountKey: form.value.toAccountKey,
-    coinKey: form.value.coinKey
-  })
+  await withMockSubmit(submitting, () => {
+    emit('submit', {
+      type: 'transfer',
+      amount,
+      fromAccountKey: form.value.fromAccountKey,
+      toAccountKey: form.value.toAccountKey,
+      coinKey: form.value.coinKey
+    })
 
-  showToast(`已提交划转：${amount} ${coinOptions.find((c) => c.value === form.value.coinKey)?.label || form.value.coinKey}`)
+    showToast(`已提交划转：${amount} ${coinOptions.find((c) => c.value === form.value.coinKey)?.label || form.value.coinKey}`)
+  })
   close()
 }
 </script>
@@ -185,6 +191,7 @@ const confirm = () => {
               <button
                 type="button"
                 class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-50 transition-colors"
+                :disabled="submitting"
                 @click="close"
                 aria-label="关闭"
               >
@@ -256,9 +263,11 @@ const confirm = () => {
             <button
               type="button"
               class="w-full rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-base font-medium py-4 transition-colors"
+              :disabled="submitting"
+              :aria-busy="submitting"
               @click="confirm"
             >
-              划转
+              {{ submitting ? '提交中…' : '划转' }}
             </button>
           </div>
         </section>

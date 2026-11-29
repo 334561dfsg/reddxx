@@ -2,6 +2,7 @@
 import { ref, computed, onMounted, watch, reactive } from 'vue'
 import { getCreditScoreAudits, creditScoreAuditList } from '../../../admin/mock/creditScore'
 import CreditScoreAuditDrawer from '../../../admin/components/credit-score-audit/CreditScoreAuditDrawer.vue'
+import { withMockSubmit } from '../../../shared/mockLatency.js'
 import {
   CREDIT_SCORE_CHANGE_TYPE,
   CREDIT_SCORE_CHANGE_TYPE_OPTIONS,
@@ -11,6 +12,7 @@ import {
 // 审核列表数据
 const auditList = ref([])
 const loading = ref(false)
+const submittingAudit = ref(false)
 
 // 搜索和筛选
 const searchKeyword = ref('')
@@ -156,6 +158,12 @@ const closeDetail = () => {
 // 提交审核（由 CreditScoreAuditDrawer 触发）
 const submitAudit = ({ action, note }) => {
   if (!selectedAudit.value || !action) return
+  const auditId = selectedAudit.value.id
+  return withMockSubmit(submittingAudit, () => applyAudit(auditId, { action, note }))
+}
+
+const applyAudit = (auditId, { action, note }) => {
+  if (!showDetailModal.value || selectedAudit.value?.id !== auditId) return
 
   const auditIndex = creditScoreAuditList.findIndex(a => a.id === selectedAudit.value.id)
   if (auditIndex === -1) return
@@ -440,6 +448,7 @@ const exportData = () => {
     <CreditScoreAuditDrawer
       :visible="showDetailModal"
       :audit="selectedAudit"
+      :submitting="submittingAudit"
       @close="closeDetail"
       @submit="submitAudit"
     />

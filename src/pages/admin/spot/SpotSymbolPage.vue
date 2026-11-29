@@ -199,10 +199,14 @@ const toggleOpen = async (row) => {
   }
 }
 
+const removingId = ref(null)
+
 const removeSymbol = async (row) => {
+  if (removingId.value !== null) return
   const ok = window.confirm(`确认删除交易对：${row.symbol_name}？`)
   if (!ok) return
   loading.value = true
+  removingId.value = row.id
   try {
     const result = await symbolApi.deleteSymbol({ id: row.id })
     if (result.success) {
@@ -215,6 +219,7 @@ const removeSymbol = async (row) => {
     alert(e?.message || '删除失败')
   } finally {
     loading.value = false
+    removingId.value = null
   }
 }
 
@@ -319,7 +324,7 @@ const goNext = () => {
                   <button type="button" class="ant-btn ant-btn-sm" :disabled="Boolean(Number(row.deleted_at))" @click="openEdit(row)">编辑</button>
                   <!-- <button type="button" class="ant-btn ant-btn-sm" :disabled="Boolean(Number(row.deleted_at))" @click="toggleOpen(row)">{{ Number(row.is_open) ? '关闭' : '开启' }}</button>
                   <button type="button" class="ant-btn ant-btn-sm" :disabled="Boolean(Number(row.deleted_at))" @click="toggleShowMarket(row)">{{ Number(row.is_show_market) ? '隐藏行情' : '显示行情' }}</button> -->
-                  <button type="button" class="ant-btn ant-btn-sm !text-rose-600" :disabled="Boolean(Number(row.deleted_at))" @click="removeSymbol(row)">删除</button>
+                  <button type="button" class="ant-btn ant-btn-sm !text-rose-600" :disabled="Boolean(Number(row.deleted_at)) || removingId !== null" :aria-busy="removingId === row.id" @click="removeSymbol(row)">{{ removingId === row.id ? '删除中…' : '删除' }}</button>
                 </div>
               </td>
             </tr>
@@ -433,7 +438,7 @@ const goNext = () => {
 
         <footer class="flex items-center justify-end gap-3 border-t border-black/[0.06] bg-white px-6 py-4">
           <button type="button" class="ant-btn" :disabled="loading" @click="closeModal">取消</button>
-          <button type="button" class="ant-btn ant-btn-primary" :disabled="loading" @click="saveSymbol">{{ loading ? '处理中...' : '保存' }}</button>
+          <button type="button" class="ant-btn ant-btn-primary" :disabled="loading" :aria-busy="loading" @click="saveSymbol">{{ loading ? '保存中…' : '保存' }}</button>
         </footer>
       </section>
     </div>

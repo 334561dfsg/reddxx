@@ -2,7 +2,9 @@
 import {message} from 'ant-design-vue'
 import {t} from '../i18n'
 import LineIcon from './ui/LineIcon.vue'
-import {ref,nextTick,watch,onMounted} from 'vue'
+import Spinner from './ui/Spinner.vue'
+import {mockCall} from '../api/transport.js'
+import {ref,shallowRef,nextTick,watch,onMounted} from 'vue'
 import {seedSupportMessages} from '../mock/supportChat.js'
 import {clock} from '../mock/clock.js'
 const emit=defineEmits(['draft-change'])
@@ -13,10 +15,18 @@ watch([draft,()=>attachments.value.length],()=>emit('draft-change',draft.value||
 function fit(){const el=input.value;if(!el)return;el.style.height='auto';el.style.height=el.scrollHeight+2+'px'}
 watch(draft,()=>nextTick(fit))
 function attach(event){attachments.value=[...attachments.value,...Array.from(event.target.files||[]).map(file=>({name:file.name}))];event.target.value=''}
+// sending: the message is on its way to the (simulated) support server; 發送 spins and repeats are ignored meanwhile.
+const sending=shallowRef(false)
 async function send(){
+ if(sending.value)return
  // Send stays clickable (user decision 2026-11-29: no input-based disabling); an empty message is explained by toast.
  if(!draft.value.trim()&&!attachments.value.length)return message.error(t('overlay.ui.emptyMessage'))
- messages.value.push({id:crypto.randomUUID(),from:'user',text:draft.value.trim(),files:attachments.value.map(file=>file.name),createdAt:clock.now()})
+ const text=draft.value.trim(),files=attachments.value.map(file=>file.name)
+ sending.value=true
+ try{await mockCall('support',()=>{})}
+ catch{return message.error(t('common.requestFailed'))}
+ finally{sending.value=false}
+ messages.value.push({id:crypto.randomUUID(),from:'user',text,files,createdAt:clock.now()})
  draft.value='';attachments.value=[]
  await nextTick();log.value?.scrollTo({top:log.value.scrollHeight});input.value?.focus()
 }
@@ -33,8 +43,8 @@ onMounted(()=>log.value?.scrollTo({top:log.value.scrollHeight}))
  <form class="chat-footer" @submit.prevent="send">
   <div v-if="attachments.length" class="chat-attachments"><div v-for="(file,i) in attachments" :key="i"><span>{{ file.name }}</span><button type="button" :aria-label="$t('customerService.attachment.remove')+' '+file.name" @click="attachments.splice(i,1)">×</button></div></div>
   <div class="chat-composer">
-   <textarea ref="input" v-model="draft" rows="1" :aria-label="$t('overlay.ui.message')" :placeholder="$t('customerService.placeholder')" @keydown.enter.exact="if(!$event.isComposing){$event.preventDefault();send()}"/>
-   <button class="chat-send" type="submit" >{{ $t('customerService.send') }}</button>
+   <textarea ref="input" v-model="draft" rows="1" :readonly="sending" :aria-label="$t('overlay.ui.message')" :placeholder="$t('customerService.placeholder')" @keydown.enter.exact="if(!$event.isComposing){$event.preventDefault();send()}"/>
+   <button class="chat-send" type="submit" :aria-disabled="sending||undefined" :aria-busy="sending||undefined"><Spinner v-if="sending"/>{{ $t('customerService.send') }}</button>
    <button type="button" class="chat-image" :aria-label="$t('customerService.attachment.image')" @click="fileInput.click()"><LineIcon name="image" aria-hidden="true"/></button>
    <input ref="fileInput" class="chat-file" type="file" multiple accept=".jpg,.jpeg,.png" tabindex="-1" @change="attach"/>
   </div>

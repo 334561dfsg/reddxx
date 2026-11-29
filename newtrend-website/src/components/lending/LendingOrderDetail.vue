@@ -12,6 +12,7 @@ import {fmt} from '../../data'
 import {t} from '../../i18n'
 import Coin from '../Coin.vue'
 import BottomSheet from '../ui/BottomSheet.vue'
+import Spinner from '../ui/Spinner.vue'
 import FinancePagination from '../FinancePagination.vue'
 import {useFinancePagination} from '../../composables/useFinancePagination'
 const props=defineProps({orderId:String,closing:Boolean})
@@ -54,12 +55,6 @@ async function run(kind){
     <section class="loan-detail-section loan-detail-card"><h3>{{$t('lending.schedule')}}</h3><dl><dt>{{$t('lending.appliedAt')}}</dt><dd>{{date(order.createTime)}}</dd><dt>{{$t('lending.start')}}</dt><dd>{{order.status==='pending'?$t('lending.afterApproval'):date(order.interestStartAt)}}</dd><dt>{{$t('lending.due')}}</dt><dd>{{date(order.maturityAt)}}</dd></dl></section>
     <section class="loan-detail-section loan-detail-card"><h3>{{$t('lending.collateral')}}</h3><div class="loan-detail-collateral"><Coin v-if="order.collateralType" :symbol="order.collateralType"/><strong class="earn-mono">{{order.collateralType?fmt(order.collateralAmount)+' '+order.collateralType:'—'}}</strong><span class="portfolio-status">{{$t('lending.collateralStates.'+order.collateralStatus)}}</span></div></section>
    </div>
-   <section v-if="order.status==='pending'" class="loan-detail-section loan-order-pending"><p class="earn-caption">{{$t('lending.pendingNote')}}</p><button ref="cancelTrigger" v-if="action!=='cancel'" class="outline-button nt-float-action" :disabled="busy||closing" @click="action='cancel'">{{$t('lending.cancel')}}</button><div v-else class="loan-detail-confirm nt-float-bar"><p>{{$t('lending.confirm')}} · {{$t('lending.cancel')}}</p><button ref="cancelBack" :disabled="busy||closing" class="outline-button" @click="action=''">{{$t('lending.back')}}</button><button :disabled="busy||closing" class="earn-buy" @click="run('cancel')">{{$t('lending.confirm')}}</button></div></section>
-   <section v-if="canRepay" class="loan-detail-section loan-detail-card loan-repay">
-    <h3>{{$t('lending.repay')}}</h3>
-    <dl class="loan-repay-facts"><div><dt>{{$t('lending.debt')}}</dt><dd>{{fmt(order.totalDebt)}} {{order.loanCurrency}}</dd></div><div><dt>{{$t('lending.available')}}</dt><dd>{{fmt(state.balances['USR-DEMO']?.[order.loanCurrency]||0)}} {{order.loanCurrency}}</dd></div></dl>
-    <button type="button" class="earn-buy nt-float-action" aria-haspopup="dialog" :disabled="busy||closing" @click="openRepay">{{$t('lending.repay')}}</button>
-   </section>
    <!-- Kept mounted while the order is shown: a full repayment settles the order mid-close and the sheet must finish. -->
    <BottomSheet v-model:open="repayOpen" :title="$t('lending.repay')" :busy="busy" class="loan-repay-sheet" @closed="e=>{if(e.triggerGone)detailHeader?.focus()}">
     <form class="loan-repay" @submit.prevent="run('repay')" novalidate>
@@ -68,11 +63,24 @@ async function run(kind){
      <div class="loan-repay-field"><input id="loan-repayment" v-model="amount" type="number" inputmode="decimal" min="0.00000001" :max="order.totalDebt" step="0.00000001" :placeholder="$t('lending.repayPlaceholder')" :disabled="busy" :aria-invalid="!!repayError||undefined" data-initial-focus required @input="repayError=''"/><button type="button" class="loan-repay-max" :disabled="busy" @click="amount=String(order.totalDebt);repayError=''">{{$t('lending.full')}}</button><span class="loan-repay-unit">{{order.loanCurrency}}</span></div>
      <dl class="loan-repay-facts"><div><dt>{{$t('lending.available')}}</dt><dd>{{fmt(state.balances['USR-DEMO']?.[order.loanCurrency]||0)}} {{order.loanCurrency}}</dd></div><div><dt>{{$t('lending.debt')}}</dt><dd>{{fmt(order.totalDebt)}} {{order.loanCurrency}}</dd></div></dl>
      <p class="earn-caption loan-repay-note">{{$t('lending.repayNote')}}</p>
-     <button class="earn-buy loan-repay-submit" :disabled="busy" :aria-busy="busy">{{$t('lending.repay')}}</button>
+     <button class="earn-buy loan-repay-submit" :disabled="busy" :aria-busy="busy||undefined"><Spinner v-if="busy"/>{{$t(busy?'margin.loans.repay.submitting':'lending.repay')}}</button>
      <FeedbackToast v-if="repayError" type="error" :source="() => (repayError ? $t(repayError) : '')"/>
     </form>
    </BottomSheet>
    <section class="loan-detail-section loan-detail-card"><h3>{{$t('lending.records')}} <span class="earn-caption">{{records.length}}</span></h3><EmptyState v-if="!records.length" class="loan-records-empty" :text="$t('lending.empty')"/><article v-for="record in shownRecords" :key="record.repaymentId" class="loan-detail-record"><div><time>{{date(record.repaymentTime)}}</time><strong class="earn-mono">{{fmt(record.amount)}} {{record.loanCurrency}}</strong></div><p class="earn-caption">{{$t('lending.principal')}} {{fmt(record.principalPaid)}} · {{$t('lending.interest')}} {{fmt(record.interestPaid)}} · {{$t('lending.penalty')}} {{fmt(record.overduePenaltyPaid)}}</p></article><FinancePagination scroll v-if="records.length" v-model:page="recordPage" :total="recordTotal"/></section>
+   <!-- Actions float like the Earn detail bar (user feedback 2026-11-29: they were buried under the cards): a sticky bar
+        on desktop, the fixed .nt-float-bar on phones. Pending: note + 取消申請 (with its confirm step). Active: debt,
+        available balance and 還款. -->
+   <div v-if="order.status==='pending'||canRepay" class="loan-detail-action nt-float-bar">
+    <template v-if="order.status==='pending'">
+     <template v-if="action!=='cancel'"><p class="earn-caption loan-action-note">{{$t('lending.pendingNote')}}</p><button ref="cancelTrigger" type="button" class="outline-button" :disabled="busy||closing" @click="action='cancel'">{{$t('lending.cancel')}}</button></template>
+     <template v-else><p class="loan-action-note">{{$t('lending.confirm')}} · {{$t('lending.cancel')}}</p><div class="loan-action-buttons"><button ref="cancelBack" type="button" :disabled="busy||closing" class="outline-button" @click="action=''">{{$t('lending.back')}}</button><button type="button" :disabled="busy||closing" class="earn-buy" :aria-busy="busy||undefined" @click="run('cancel')"><Spinner v-if="busy"/>{{$t('lending.confirm')}}</button></div></template>
+    </template>
+    <template v-else>
+     <div class="loan-action-summary"><span class="earn-caption">{{$t('lending.debt')}}</span><strong class="earn-mono earn-accent">{{fmt(order.totalDebt)}} <small>{{order.loanCurrency}}</small></strong><small class="earn-caption">{{$t('lending.available')}} {{fmt(state.balances['USR-DEMO']?.[order.loanCurrency]||0)}} {{order.loanCurrency}}</small></div>
+     <button type="button" class="earn-buy" aria-haspopup="dialog" :disabled="busy||closing" @click="openRepay">{{$t('lending.repay')}}</button>
+    </template>
+   </div>
   </template><p v-else-if="!error">{{$t('lending.empty')}}</p>
  </div>
 </template>

@@ -115,7 +115,9 @@ const props = defineProps({
   initialConfig: { type: Object, default: () => ({}) },
   initialDurationSec: { type: Number, default: 0 },
   allowRemove: { type: Boolean, default: false },
-  isManualActive: { type: Boolean, default: false }
+  isManualActive: { type: Boolean, default: false },
+  // 父组件直接提交时传入 'save' | 'remove'：等待模拟服务端返回期间显示加载并阻止关闭
+  busyAction: { type: String, default: '' }
 })
 
 const emit = defineEmits(['close', 'save', 'remove'])
@@ -516,10 +518,17 @@ const targetUser = computed(() => {
   return riskUsers.value.find((x) => String(x.uid) === uid) || null
 })
 
-const close = () => emit('close')
-const remove = () => emit('remove', { contractId: props.contractId })
+const close = () => {
+  if (props.busyAction) return
+  emit('close')
+}
+const remove = () => {
+  if (props.busyAction) return
+  emit('remove', { contractId: props.contractId })
+}
 
-const emitSave = () =>
+const emitSave = () => {
+  if (props.busyAction) return
   emit('save', {
     contractId: props.contractId,
     payload: {
@@ -529,6 +538,7 @@ const emitSave = () =>
       durationSec: Number(form.durationSec || 0)
     }
   })
+}
 </script>
 
 <template>
@@ -546,7 +556,7 @@ const emitSave = () =>
                 <span v-if="contractLabel" class="truncate">· {{ contractLabel }}</span>
               </div>
             </div>
-            <button type="button" class="rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-700 hover:bg-slate-50" @click="close">
+            <button type="button" class="rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50" :disabled="Boolean(busyAction)" @click="close">
               关闭
             </button>
           </div>
@@ -742,11 +752,11 @@ const emitSave = () =>
 
               <div class="border-t border-slate-200 bg-white p-5">
                 <div class="grid gap-2" :class="allowRemove && isManualActive ? 'grid-cols-2' : 'grid-cols-1'">
-                  <button v-if="allowRemove && isManualActive" type="button" class="h-11 rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50" @click="remove">
-                    解除手动
+                  <button v-if="allowRemove && isManualActive" type="button" class="h-11 rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50" :disabled="Boolean(busyAction)" :aria-busy="busyAction === 'remove' ? 'true' : 'false'" @click="remove">
+                    {{ busyAction === 'remove' ? '解除中…' : '解除手动' }}
                   </button>
-                  <button type="button" class="h-11 w-full rounded-xl bg-rose-600 px-4 text-sm font-semibold text-white hover:bg-rose-500 disabled:opacity-40" :disabled="outlierCheck.locked || !contractId" @click="emitSave">
-                    保存并生效
+                  <button type="button" class="h-11 w-full rounded-xl bg-rose-600 px-4 text-sm font-semibold text-white hover:bg-rose-500 disabled:opacity-40" :disabled="outlierCheck.locked || !contractId || Boolean(busyAction)" :aria-busy="busyAction === 'save' ? 'true' : 'false'" @click="emitSave">
+                    {{ busyAction === 'save' ? '保存中…' : '保存并生效' }}
                   </button>
                 </div>
               </div>

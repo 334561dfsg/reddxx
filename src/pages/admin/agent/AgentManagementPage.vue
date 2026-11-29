@@ -40,6 +40,7 @@ const commissionDraft = ref(null)
 const commissionTargetUid = ref(null)
 const commissionSaving = ref(false)
 const commissionLoading = ref(false)
+const statusUpdatingUid = ref(null)
 
 const agentList = ref([])
 
@@ -236,10 +237,12 @@ const saveAccountSettings = async () => {
 }
 
 const updateStatus = async (agent, newStatus) => {
+  if (statusUpdatingUid.value) return
   if (!confirm(`确认${newStatus === AGENT_STATUS.SUSPENDED ? '暂停' : '激活'}该代理？`)) {
     return
   }
 
+  statusUpdatingUid.value = agent.uid
   try {
     const result = await agentApi.updateAgentStatus(agent.uid, newStatus)
     if (result.success) {
@@ -248,6 +251,8 @@ const updateStatus = async (agent, newStatus) => {
     }
   } catch (error) {
     alert('操作失败：' + error.message)
+  } finally {
+    statusUpdatingUid.value = null
   }
 }
 
@@ -285,6 +290,7 @@ const openCommissionConfig = async (agent) => {
 }
 
 const closeCommissionModal = () => {
+  if (commissionSaving.value) return
   showCommissionModal.value = false
   commissionDraft.value = null
   commissionTargetUid.value = null
@@ -326,6 +332,7 @@ const saveCommissionConfig = async () => {
       if (selectedAgent.value?.uid === uid && res.data?.productCommission) {
         selectedAgent.value.productCommission = res.data.productCommission
       }
+      commissionSaving.value = false
       closeCommissionModal()
       loadAgentList()
     }
@@ -452,12 +459,14 @@ const formatDate = (dateString) => {
                   v-if="agent.status === AGENT_STATUS.ACTIVE"
                   type="button"
                   class="text-yellow-600 hover:text-yellow-900"
+                  :disabled="!!statusUpdatingUid"
+                  :aria-busy="statusUpdatingUid === agent.uid"
                   @click="updateStatus(agent, AGENT_STATUS.SUSPENDED)"
                 >
-                  暂停
+                  {{ statusUpdatingUid === agent.uid ? '处理中…' : '暂停' }}
                 </button>
-                <button v-else type="button" class="text-green-600 hover:text-green-900" @click="updateStatus(agent, AGENT_STATUS.ACTIVE)">
-                  激活
+                <button v-else type="button" class="text-green-600 hover:text-green-900" :disabled="!!statusUpdatingUid" :aria-busy="statusUpdatingUid === agent.uid" @click="updateStatus(agent, AGENT_STATUS.ACTIVE)">
+                  {{ statusUpdatingUid === agent.uid ? '处理中…' : '激活' }}
                 </button>
               </td>
             </tr>
@@ -552,7 +561,7 @@ const formatDate = (dateString) => {
               <h3 id="agent-account-title" class="text-lg font-semibold text-slate-900">代理登录账号设置</h3>
               <p class="mt-1 break-words text-sm text-slate-500">{{ accountTarget.username }} · UID {{ accountTarget.uid }}</p>
             </div>
-            <button type="button" class="flex min-h-10 min-w-10 items-center justify-center rounded-lg text-2xl text-slate-400 hover:bg-slate-100" aria-label="关闭" @click="closeAccountModal">×</button>
+            <button type="button" class="flex min-h-10 min-w-10 items-center justify-center rounded-lg text-2xl text-slate-400 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40" aria-label="关闭" :disabled="accountSaving" @click="closeAccountModal">×</button>
           </header>
 
           <div class="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-4">
@@ -597,8 +606,8 @@ const formatDate = (dateString) => {
           </div>
 
           <footer class="flex shrink-0 justify-end gap-3 border-t border-slate-200 bg-slate-50 px-5 py-3">
-            <button type="button" class="ant-btn" @click="closeAccountModal">{{ accountDelivery ? '关闭' : '取消' }}</button>
-            <button v-if="!accountDelivery" type="button" class="ant-btn ant-btn-primary" :disabled="accountSaving" @click="saveAccountSettings">
+            <button type="button" class="ant-btn" :disabled="accountSaving" @click="closeAccountModal">{{ accountDelivery ? '关闭' : '取消' }}</button>
+            <button v-if="!accountDelivery" type="button" class="ant-btn ant-btn-primary" :disabled="accountSaving" :aria-busy="accountSaving" @click="saveAccountSettings">
               {{ accountSaving ? '保存中…' : '保存设置' }}
             </button>
           </footer>
@@ -628,6 +637,7 @@ const formatDate = (dateString) => {
             type="button"
             class="shrink-0 rounded-lg p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
             aria-label="关闭"
+            :disabled="commissionSaving"
             @click="closeCommissionModal"
           >
             <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -720,12 +730,13 @@ const formatDate = (dateString) => {
         </div>
 
         <div class="flex shrink-0 justify-end gap-2 border-t border-slate-100 bg-slate-50/50 px-4 py-3 sm:px-5">
-          <button type="button" class="ant-btn !h-9" @click="closeCommissionModal">取消</button>
+          <button type="button" class="ant-btn !h-9" :disabled="commissionSaving" @click="closeCommissionModal">取消</button>
           <button
             v-if="commissionDraft"
             type="button"
             class="ant-btn ant-btn-primary !h-9 min-w-[5.5rem]"
             :disabled="commissionSaving || commissionLoading"
+            :aria-busy="commissionSaving"
             @click="saveCommissionConfig"
           >
             {{ commissionSaving ? '保存中…' : '保存' }}

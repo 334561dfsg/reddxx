@@ -21,6 +21,7 @@ import {
 } from '../../../admin/constants/liquidityLockedOperationLog'
 import { appendLiquidityLockedOperationLog } from '../../../admin/state/liquidityLockedOperationLogs'
 import { lockedProductsCatalog } from '../../../admin/state/financeCatalogs'
+import { mockLatency, withMockSubmit } from '../../../shared/mockLatency.js'
 
 const products = lockedProductsCatalog
 const search = ref('')
@@ -101,7 +102,16 @@ const removePeriod = (index) => {
 	productForm.periods.splice(index, 1)
 }
 
+const saving = ref(false)
+const togglingId = ref(null)
+
+const closeProductModal = () => {
+	if (saving.value) return
+	showProductModal.value = false
+}
+
 const saveProduct = () => {
+	if (saving.value) return
 	const payload = {
 		name: productForm.name.trim(),
 		currency: productForm.currency,
@@ -125,6 +135,7 @@ const saveProduct = () => {
 		sortOrder: Number(productForm.sortOrder)
 	}
 
+	return withMockSubmit(saving, () => {
 	if (editingProductId.value) {
 		products.value = products.value.map(p => p.id === editingProductId.value ? { ...p, ...payload } : p)
 		appendLiquidityLockedOperationLog({
@@ -154,6 +165,7 @@ const saveProduct = () => {
 	}
 
 	showProductModal.value = false
+	})
 }
 
 const filteredProducts = computed(() => {
@@ -166,7 +178,16 @@ const filteredProducts = computed(() => {
 	}))
 })
 
-const toggleProductStatus = (product) => {
+const toggleProductStatus = async (product) => {
+	if (togglingId.value !== null) return
+	togglingId.value = product.id
+	try {
+		await mockLatency()
+	} finally {
+		togglingId.value = null
+	}
+	product = products.value.find((p) => p.id === product.id)
+	if (!product) return
 	const prevStatus = product.status
 	const newStatus =
 		product.status === PRODUCT_STATUS.ENABLED ? PRODUCT_STATUS.DISABLED : PRODUCT_STATUS.ENABLED
@@ -354,10 +375,12 @@ const applyPresetDays = (days) => {
 							</button>
 							<button
 								type="button"
-								class="text-sm font-medium text-slate-600 transition hover:text-slate-800"
+								class="text-sm font-medium text-slate-600 transition hover:text-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
+								:disabled="togglingId !== null"
+								:aria-busy="togglingId === product.id"
 								@click="toggleProductStatus(product)"
 							>
-								{{ product.status === PRODUCT_STATUS.ENABLED ? '下架' : '上架' }}
+								{{ togglingId === product.id ? '处理中…' : product.status === PRODUCT_STATUS.ENABLED ? '下架' : '上架' }}
 							</button>
 						</td>
 					</tr>
@@ -379,7 +402,7 @@ const applyPresetDays = (days) => {
 							<h2 class="text-xl font-semibold text-slate-900">{{ editingProductId ? '编辑产品' : '创建产品' }}</h2>
 							<p class="mt-1 text-sm text-slate-500">配置产品信息，右侧实时预览效果</p>
 						</div>
-						<button aria-label="关闭" type="button" class="text-slate-400 transition hover:text-slate-600" @click="showProductModal = false">
+						<button aria-label="关闭" type="button" class="text-slate-400 transition hover:text-slate-600" :disabled="saving" @click="closeProductModal">
 							<svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 								<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
 							</svg>
@@ -881,17 +904,20 @@ const applyPresetDays = (days) => {
 					<div class="flex shrink-0 justify-end gap-3 border-t border-slate-200 px-6 py-4">
 						<button
 							type="button"
-							class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100"
-							@click="showProductModal = false"
+							class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100 disabled:opacity-50"
+							:disabled="saving"
+							@click="closeProductModal"
 						>
 							取消
 						</button>
 						<button
 							type="button"
-							class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-700"
+							class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+							:disabled="saving"
+							:aria-busy="saving"
 							@click="saveProduct"
 						>
-							保存产品
+							{{ saving ? '保存中…' : '保存产品' }}
 						</button>
 					</div>
 				</div>

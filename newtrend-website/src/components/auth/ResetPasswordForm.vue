@@ -9,6 +9,7 @@ import {errorKey} from '../../api/transport.js'
 import {requestResetCode, resetPassword} from '../../api/auth.js'
 import {DEFAULT_DIAL_ISO, DIAL_CODES} from '../../utils/dialCodes.js'
 import DialCodePicker from '../ui/DialCodePicker.vue'
+import Spinner from '../ui/Spinner.vue'
 // 重設密碼 (user decision, 2026-11-28): find the account by email, phone or username; the code always goes to the
 // account's bound email (shown masked), then the code and the new password reset it. Every result is a toast;
 // 聯繫客服 stays visible for accounts without a bound email. The parent keys this component by method, so
@@ -83,11 +84,11 @@ onBeforeUnmount(() => clearInterval(timer))
  <p v-if="!ticket" class="muted reset-hint">{{ $t('auth.reset.codeGoesToEmail') }}</p>
  <template v-else>
   <p v-if="method !== 'email'" class="reset-sent">{{ $t('auth.reset.sentTo', {email: maskedEmail}) }}</p>
-  <label>{{ $t('auth.reset.code') }}<div class="code-field"><input ref="codeInput" v-model="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" :placeholder="$t('auth.reset.codePlaceholder')"/><button type="button" :disabled="countdown > 0 || sending" @click="send">{{ countdown > 0 ? $t('auth.reset.resendIn', {count: countdown}) : $t('auth.reset.resend') }}</button></div></label>
+  <label>{{ $t('auth.reset.code') }}<div class="code-field"><input ref="codeInput" v-model="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" :placeholder="$t('auth.reset.codePlaceholder')"/><button type="button" :disabled="countdown > 0 || sending" :aria-busy="sending || undefined" @click="send"><Spinner v-if="sending"/>{{ sending ? $t('auth.reset.sending') : countdown > 0 ? $t('auth.reset.resendIn', {count: countdown}) : $t('auth.reset.resend') }}</button></div></label>
   <label>{{ $t('auth.reset.newPassword') }}<div class="password-field"><input v-model="password" :type="show ? 'text' : 'password'" :placeholder="$t('auth.reset.newPasswordPlaceholder')" autocomplete="new-password"/><button type="button" :aria-label="$t(show ? 'auth.ui.hidePassword' : 'auth.ui.showPassword')" @click="show = !show">{{ $t(show ? 'assets.hide' : 'assets.show') }}</button></div></label>
   <label>{{ $t('auth.reset.confirmPassword') }}<input v-model="confirm" :type="show ? 'text' : 'password'" :placeholder="$t('auth.reset.confirmPlaceholder')" autocomplete="new-password"/></label>
  </template>
- <button class="primary-button wide-button" :disabled="sending || submitting" :aria-busy="sending || submitting">{{ ticket ? $t(submitting ? 'auth.reset.resetting' : 'auth.ui.resetPassword') : $t(sending ? 'auth.reset.sending' : 'auth.reset.sendCode') }}</button>
+ <button class="primary-button wide-button" :disabled="sending || submitting" :aria-busy="(ticket ? submitting : sending) || undefined"><Spinner v-if="ticket ? submitting : sending"/>{{ ticket ? $t(submitting ? 'auth.reset.resetting' : 'auth.ui.resetPassword') : $t(sending ? 'auth.reset.sending' : 'auth.reset.sendCode') }}</button>
  <p class="reset-support muted">{{ $t('auth.reset.noEmailQuestion') }}<button type="button" class="green-link" aria-haspopup="dialog" @click="openModal('support', 'common.onlineSupport')">{{ $t('auth.reset.contactSupport') }}</button></p>
 </form></template>
 <style>

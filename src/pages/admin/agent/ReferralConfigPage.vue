@@ -288,7 +288,7 @@ onMounted(() => {
       </div>
       <div class="flex shrink-0 gap-2">
         <button type="button" class="ant-btn" @click="resetConfig">重置为默认</button>
-        <button type="button" class="ant-btn ant-btn-primary" :disabled="isSaving" @click="saveConfig">
+        <button type="button" class="ant-btn ant-btn-primary" :disabled="isSaving" :aria-busy="isSaving" @click="saveConfig">
           {{ isSaving ? '保存中…' : '保存配置' }}
         </button>
       </div>

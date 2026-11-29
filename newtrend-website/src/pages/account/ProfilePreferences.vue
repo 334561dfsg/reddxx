@@ -6,6 +6,7 @@ import {useRouter} from 'vue-router'
 import {message} from 'ant-design-vue'
 import LineIcon from '../../components/ui/LineIcon.vue'
 import Skeleton from '../../components/ui/Skeleton.vue'
+import Spinner from '../../components/ui/Spinner.vue'
 import {openModal,logout} from '../../session'
 import {path} from '../../data'
 import {locale,languages,t} from '../../i18n'
@@ -30,7 +31,7 @@ function signOut() {
 <template>
 <h1 class="pf-title">{{ $t('profile.center.preferences.title') }}</h1>
 <section class="pf-card pf-list">
- <div class="pf-row static"><LineIcon name="message-circle"/><span id="pf-alert" class="pf-row-label">{{ $t('profile.center.preferences.messageAlert') }}</span><button v-if="prefs.data.value" type="button" role="switch" class="pf-switch" :aria-checked="prefs.data.value.messageAlert" aria-labelledby="pf-alert" :aria-busy="saving.pending.value||undefined" :disabled="saving.pending.value" @click="toggleAlert"><span></span></button><Skeleton v-else width="40px" height="22px" class="pf-switch-skeleton"/></div>
+ <div class="pf-row static"><LineIcon name="message-circle"/><span id="pf-alert" class="pf-row-label">{{ $t('profile.center.preferences.messageAlert') }}</span><button v-if="prefs.data.value" type="button" role="switch" class="pf-switch" :aria-checked="prefs.data.value.messageAlert" aria-labelledby="pf-alert" :aria-busy="saving.pending.value||undefined" :disabled="saving.pending.value" @click="toggleAlert"><span><Spinner v-if="saving.pending.value"/></span></button><Skeleton v-else width="40px" height="22px" class="pf-switch-skeleton"/></div>
  <button type="button" class="pf-row" aria-haspopup="dialog" @click="openLanguage"><LineIcon name="globe"/><span class="pf-row-label">{{ $t('profile.center.preferences.language') }}</span><span class="pf-row-value">{{ currentLanguage }}</span><LineIcon name="chevron-right" class="pf-chev"/></button>
  <div class="pf-row static"><LineIcon name="info"/><span class="pf-row-label">{{ $t('profile.center.preferences.version') }}</span><span class="pf-row-value">{{ VERSION }}</span></div>
 </section>

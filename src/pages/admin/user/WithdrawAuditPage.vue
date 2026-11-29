@@ -9,6 +9,7 @@ import {
   fundOrderApi,
   withdrawStatusOptions
 } from '../../../admin/mock/fundOrders'
+import { mockLatency } from '../../../shared/mockLatency.js'
 
 const keyword = ref('')
 const statusFilter = ref(FUND_ORDER_FILTER_ALL)
@@ -21,6 +22,7 @@ const selectedUser = ref(null)
 const showUserDrawer = ref(false)
 const auditAction = ref('')
 const auditNote = ref('')
+const submittingAction = ref(false)
 const toast = ref({ show: false, text: '', kind: 'info' })
 
 const pagination = reactive({
@@ -111,6 +113,7 @@ function openDetail(order) {
 }
 
 function closeDetail() {
+  if (submittingAction.value) return
   selectedOrder.value = null
   auditAction.value = ''
   auditNote.value = ''
@@ -133,12 +136,19 @@ function closeUserPanel() {
 }
 
 async function submitAction(action) {
-  if (!selectedOrder.value) return
+  if (!selectedOrder.value || submittingAction.value) return
   if (action === 'reject' && !auditNote.value.trim()) {
     showToast('拒绝出金时必须填写原因', 'error')
     return
   }
-  const res = await fundOrderApi.updateWithdrawOrder(selectedOrder.value.id, action, auditNote.value.trim())
+  submittingAction.value = true
+  let res
+  try {
+    await mockLatency()
+    res = await fundOrderApi.updateWithdrawOrder(selectedOrder.value.id, action, auditNote.value.trim())
+  } finally {
+    submittingAction.value = false
+  }
   showToast(res.message, res.success ? 'success' : 'error')
   if (res.success) {
     auditAction.value = ''
@@ -282,7 +292,7 @@ onMounted(loadList)
                 <p class="text-xs font-medium text-slate-500">出金审核详情</p>
                 <h2 id="withdraw-audit-detail-title" class="mt-1 text-xl font-semibold text-slate-900">{{ selectedOrder.id }}</h2>
               </div>
-              <button type="button" aria-label="关闭" class="rounded-lg p-2 text-slate-500 hover:bg-slate-100" @click="closeDetail">关闭</button>
+              <button type="button" aria-label="关闭" :disabled="submittingAction" class="rounded-lg p-2 text-slate-500 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40" @click="closeDetail">关闭</button>
             </div>
           </header>
           <div class="min-h-0 flex-1 space-y-5 overflow-y-auto p-6">
@@ -327,14 +337,14 @@ onMounted(loadList)
             <div v-if="selectedOrder.status === WITHDRAW_AUDIT_STATUS.PENDING" class="rounded-xl border border-slate-200 p-4">
               <p class="text-sm font-semibold text-slate-900">审核操作</p>
               <div class="mt-3 flex gap-2">
-                <button type="button" class="ant-btn ant-btn-primary" @click="auditAction = 'approve'">通过</button>
-                <button type="button" class="ant-btn danger" @click="auditAction = 'reject'">拒绝</button>
+                <button type="button" class="ant-btn ant-btn-primary" :disabled="submittingAction" @click="auditAction = 'approve'">通过</button>
+                <button type="button" class="ant-btn danger" :disabled="submittingAction" @click="auditAction = 'reject'">拒绝</button>
               </div>
               <div v-if="auditAction" class="mt-3">
                 <textarea v-model="auditNote" rows="3" class="ant-input w-full" :placeholder="auditAction === 'reject' ? '请输入拒绝原因' : '请输入审核备注（可选）'"></textarea>
                 <div class="mt-3 flex justify-end gap-2">
-                  <button type="button" class="ant-btn" @click="auditAction = ''">取消</button>
-                  <button type="button" class="ant-btn ant-btn-primary" @click="submitAction(auditAction)">确认提交</button>
+                  <button type="button" class="ant-btn" :disabled="submittingAction" @click="auditAction = ''">取消</button>
+                  <button type="button" class="ant-btn ant-btn-primary" :disabled="submittingAction" :aria-busy="submittingAction" @click="submitAction(auditAction)">{{ submittingAction ? '提交中…' : '确认提交' }}</button>
                 </div>
               </div>
             </div>

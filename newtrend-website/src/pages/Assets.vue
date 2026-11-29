@@ -17,6 +17,7 @@ import LineIcon from '../components/ui/LineIcon.vue'
 import {WALLETS,walletShare} from '../utils/assetWallets.js'
 import '../styles/asset-wallets.css'
 import Icon from '../components/Icon.vue'
+import Spinner from '../components/ui/Spinner.vue'
 const route=useRoute(),router=useRouter()
 const section=computed(()=>route.params.section==='overview'?'':route.params.section||'')
 // Transfer is a dialog over the overview. /assets/transfer (header menu, old links) lands on the overview and opens it;
@@ -57,7 +58,7 @@ async function claimFunds(){
      <RouterLink :to="path('/deposit')"><Icon name="wallet" green/>{{ $t("assets.deposit") }}</RouterLink>
      <RouterLink :to="path('/withdraw')"><Icon name="arrow-right"/>{{ $t("assets.typeWithdraw") }}</RouterLink>
     </template>
-    <button v-else type="button" :disabled="claim.pending.value" :aria-busy="claim.pending.value" @click="claimFunds"><Icon name="wallet" green/>{{ $t("assets.demoClaim.action") }}</button>
+    <button v-else type="button" :disabled="claim.pending.value" :aria-busy="claim.pending.value||undefined" @click="claimFunds"><Spinner v-if="claim.pending.value"/><Icon v-else name="wallet" green/>{{ $t("assets.demoClaim.action") }}</button>
     <button type="button" aria-haspopup="dialog" @click="openModal('flash-exchange','assets.convert.title')"><Icon name="coins"/>{{ $t("assets.convert.title") }}</button>
     <button type="button" aria-haspopup="dialog" @click="openTransfer"><Icon name="trending-up-down"/>{{ $t("assets.transfer") }}</button>
     <RouterLink :to="path('/assets/records')"><Icon name="layers"/>{{ $t("assets.history") }}</RouterLink>

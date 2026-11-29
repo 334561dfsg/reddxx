@@ -4,9 +4,11 @@
 // user's request, 2026-11-26). Basic = personal
 // details + ID images in one form; advanced = handheld photo + proof of assets. Review is local mock state: a
 // clearly-labelled demo button approves the pending level so the whole flow can be walked through.
-import {computed,reactive} from 'vue'
+import {computed,reactive,shallowRef} from 'vue'
 import LineIcon from '../../components/ui/LineIcon.vue'
 import NtSelect from '../../components/ui/NtSelect.vue'
+import Spinner from '../../components/ui/Spinner.vue'
+import {errorKey,mockCall} from '../../api/transport.js'
 import {account} from '../../account'
 import {t} from '../../i18n'
 import {notifyError,notifySuccess,useUploads} from './accountForm.js'
@@ -22,15 +24,24 @@ const {files, selectFile} = useUploads()
 const countryOptions = COUNTRIES.map(value => ({value, label: value}))
 const idTypeOptions = computed(() => ID_TYPES.map(value => ({value, label: t(value)})))
 const uploads = computed(() => current.value === 0 ? [['front', 'kyc.idFront'], ['back', 'kyc.idBack'], ['selfie', 'kyc.selfie']] : [['handheld', 'kyc.advanced.handheldLabel'], ['proof', 'kyc.advanced.assetProofTitle']])
-function submit() {
+// busy: 'submit' | 'approve' while that request is in flight. There is no KYC API yet, so both still wait for the
+// simulated round trip (mockCall): the button spins and repeat clicks are ignored until it answers.
+const busy = shallowRef('')
+async function request(kind, apply) {
+  if (busy.value) return false
+  busy.value = kind
+  try { await mockCall('kyc', apply); return true } catch (cause) { notifyError(errorKey(cause)); return false } finally { busy.value = '' }
+}
+async function submit() {
+  if (busy.value) return
   if (current.value === 0 && (!form.fullName.trim() || !form.idType || !form.idNumber.trim() || !form.country)) return notifyError('kyc.fillAllFields')
   if (uploads.value.some(([key]) => !files[key])) return notifyError('kyc.allUploadsRequired')
-  if (current.value === 0) account.kyc = 'pending'; else account.advanced = 'pending'
+  if (!await request('submit', () => { if (current.value === 0) account.kyc = 'pending'; else account.advanced = 'pending' })) return
   for (const key of Object.keys(files)) delete files[key]
   notifySuccess('kyc.advanced.submitSuccess')
 }
-function approve() {
-  if (current.value === 1) account.kyc = 'approved'; else if (current.value === 3) account.advanced = 'approved'
+async function approve() {
+  if (!await request('approve', () => { if (current.value === 1) account.kyc = 'approved'; else if (current.value === 3) account.advanced = 'approved' })) return
   notifySuccess('profile.center.identity.approved')
 }
 </script>
@@ -64,13 +75,13 @@ function approve() {
      <label v-for="[key, label] in uploads" :key="key" class="pc-upload" :class="{filled: files[key]}"><span>{{ $t(label) }}</span><span class="pc-upload-box"><LineIcon :name="files[key]?'check':'upload'"/><small>{{ files[key] || $t('kyc.clickToUpload') }}</small><input type="file" accept="image/png,image/jpeg,application/pdf" :aria-label="$t(label)" @change="selectFile(key,$event)"/></span></label>
     </div>
     <p class="pc-muted small">{{ $t('account.ui.useFictionalDetailsAndDemoImagesFilesStayOn') }}</p>
-    <div class="pc-form-foot"><span class="pc-muted">{{ $t('profile.center.identity.reviewHint') }}</span><button type="submit" class="pc-button primary nt-float-action">{{ $t('kyc.submit') }}</button></div>
+    <div class="pc-form-foot"><span class="pc-muted">{{ $t('profile.center.identity.reviewHint') }}</span><button type="submit" class="pc-button primary nt-float-action" :aria-disabled="Boolean(busy)||undefined" :aria-busy="busy==='submit'||undefined"><Spinner v-if="busy==='submit'"/>{{ $t('kyc.submit') }}</button></div>
    </form>
   </template>
   <template v-else-if="current===1||current===3">
    <div class="pc-step-head"><div><small class="pc-muted">{{ $t('profile.center.identity.stepOf', {step: current===1?1:2, total: 2}) }}</small><h2>{{ $t('profile.center.identity.'+(current===1?'basicTitle':'advancedTitle')) }}</h2></div><span class="pc-chip warn">{{ $t('profile.center.identity.inReview') }}</span></div>
    <p class="pc-muted">{{ $t('profile.center.identity.reviewHint') }}</p>
-   <div class="pc-form-foot"><span></span><button type="button" class="pc-button" @click="approve">{{ $t('profile.center.identity.simulateApprove') }}</button></div>
+   <div class="pc-form-foot"><span></span><button type="button" class="pc-button" :aria-disabled="Boolean(busy)||undefined" :aria-busy="busy==='approve'||undefined" @click="approve"><Spinner v-if="busy==='approve'"/>{{ $t('profile.center.identity.simulateApprove') }}</button></div>
   </template>
   <div v-else class="pc-done"><span class="pc-icon-tile ok" aria-hidden="true"><LineIcon name="check"/></span><h2>{{ $t('profile.center.identity.status.done') }}</h2></div>
  </section>

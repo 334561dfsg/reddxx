@@ -20,7 +20,7 @@ test('admin buttons report invalid or unchanged input by toast instead of being 
     .map(file => path.relative(root, file))
     .filter(file => !/^(pages|components)\/front\//.test(file) && !LEGACY.includes(file))
     .flatMap(file => [...fs.readFileSync(path.join(root, file), 'utf8').matchAll(/:disabled="([^"]*)"/g)]
-      .filter(match => /isFormValid|isContractValid|canConfirm|canReply|canSubmit|\.trim\(\)|!dirty|selectedMissingDocs/.test(match[1]))
+      .filter(match => /isFormValid|isContractValid|isComplete|canConfirm|canReply|canSubmit|\.trim\(\)|!dirty|selectedMissingDocs/.test(match[1]))
       .map(match => `${file}: ${match[1]}`))
   assert.deepEqual(offenders, [])
 })

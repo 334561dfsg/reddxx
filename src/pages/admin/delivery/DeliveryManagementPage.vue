@@ -14,6 +14,7 @@ import { createDeliveryProductsMock, createDeliveryTemplatesMock } from '../../.
 import { createAssetsCoinsMock } from '../../../admin/mock/assets'
 import { symbolApi } from '../../../admin/mock/spot'
 import { createDialogCloseAction, useDialogLifecycle } from '../../../admin/composables/useDialogLifecycle.js'
+import { mockLatency } from '../../../shared/mockLatency.js'
 
 const router = useRouter()
 const statusTab = ref(COMMON_FILTER_ALL)
@@ -1011,7 +1012,11 @@ const showContractDiscardConfirm = async () => {
   contractDiscardConfirmRef.value?.focus()
 }
 
+// 保存等待模拟服务端返回期间弹窗保持打开，关闭路径被阻止
+const contractSaving = ref(false)
+
 const requestContractModalClose = () => {
+  if (contractSaving.value) return false
   if (contractFormDirty.value && !contractDiscardCloseBypass.value) {
     showContractDiscardConfirm()
     return false
@@ -1128,6 +1133,7 @@ const openEditContract = (item, event) => {
 }
 
 const saveContract = async () => {
+  if (contractSaving.value) return
   contractHasSubmitted.value = true
   if (!validateContractForm()) {
     await focusFirstContractError()
@@ -1154,8 +1160,17 @@ const saveContract = async () => {
     maxHold: contractForm.maxHold
   })
 
-  if (editingContractId.value) {
-    products.value = products.value.map((item) => (item.id === editingContractId.value ? { ...item, ...payload } : item))
+  const targetId = editingContractId.value
+  contractSaving.value = true
+  try {
+    await mockLatency()
+  } finally {
+    contractSaving.value = false
+  }
+  if (!showContractModal.value || targetId !== editingContractId.value) return
+
+  if (targetId) {
+    products.value = products.value.map((item) => (item.id === targetId ? { ...item, ...payload } : item))
   } else {
     products.value.unshift({ id: `prod-${Date.now()}`, ...payload })
   }
@@ -1559,6 +1574,7 @@ onBeforeUnmount(() => {
               type="button"
               class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-2xl leading-none text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600 focus:outline-none"
               aria-label="关闭"
+              :disabled="contractSaving"
               @click="closeContractModal"
             >
               ×
@@ -1925,6 +1941,7 @@ onBeforeUnmount(() => {
               <button
                 type="button"
                 class="ant-btn w-full sm:w-auto"
+                :disabled="contractSaving"
                 @click="closeContractModal"
               >
                 取消
@@ -1933,8 +1950,10 @@ onBeforeUnmount(() => {
                 type="submit"
                 class="ant-btn ant-btn-primary w-full sm:w-auto"
                 aria-label="保存交割合约"
+                :disabled="contractSaving"
+                :aria-busy="contractSaving ? 'true' : 'false'"
               >
-                保存合约
+                {{ contractSaving ? '保存中…' : '保存合约' }}
               </button>
             </div>
           </footer>

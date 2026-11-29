@@ -3,6 +3,7 @@ import { message } from 'ant-design-vue'
 import { computed, reactive, ref, watch } from 'vue'
 import MfaVerificationModal from '../../../admin/components/MfaVerificationModal.vue'
 import ControlConfigModal from '../../../admin/components/ControlConfigModal.vue'
+import { withMockSubmit } from '../../../shared/mockLatency.js'
 import {
   PERP_CONTROL_CONTRACT_STATUS,
   PERP_CONTROL_OFFSET_DIRECTION,
@@ -508,13 +509,26 @@ const saveRule = () => {
   showMfaModal.value = true
 }
 
-const deleteRule = (contractId, ruleId) => {
+// 列表内的启停 / 删除等待模拟服务端返回，期间显示加载并忽略重复点击
+const listActionLoading = ref(false)
+const listActionKey = ref('')
+const runListAction = async (key, fn) => {
+  if (listActionLoading.value) return
+  listActionKey.value = key
+  try {
+    await withMockSubmit(listActionLoading, fn)
+  } finally {
+    listActionKey.value = ''
+  }
+}
+
+const deleteRule = (contractId, ruleId) => runListAction(`delete:${ruleId}`, () => {
   contracts.value = contracts.value.map((contract) =>
     contract.id === contractId ? { ...contract, rules: contract.rules.filter((rule) => rule.id !== ruleId) } : contract
   )
-}
+})
 
-const toggleRule = (contractId, ruleId) => {
+const toggleRule = (contractId, ruleId) => runListAction(`rule:${ruleId}`, () => {
   contracts.value = contracts.value.map((contract) => {
     if (contract.id !== contractId) return contract
     return {
@@ -522,9 +536,9 @@ const toggleRule = (contractId, ruleId) => {
       rules: contract.rules.map((rule) => (rule.id === ruleId ? { ...rule, enabled: !rule.enabled } : rule))
     }
   })
-}
+})
 
-const toggleContractStatus = (contractId) => {
+const toggleContractStatus = (contractId) => runListAction(`contract:${contractId}`, () => {
   contracts.value = contracts.value.map((contract) => {
     if (contract.id !== contractId) return contract
     return {
@@ -532,7 +546,7 @@ const toggleContractStatus = (contractId) => {
       status: contract.status === PERP_CONTROL_CONTRACT_STATUS.RUNNING ? PERP_CONTROL_CONTRACT_STATUS.PAUSED : PERP_CONTROL_CONTRACT_STATUS.RUNNING
     }
   })
-}
+})
 
 const handleMfaVerify = async (code) => {
   mfaLoading.value = true
@@ -628,8 +642,8 @@ const handleMfaVerify = async (code) => {
           </div>
 
           <div class="flex items-center gap-2">
-            <button type="button" class="ant-btn !h-9 !px-4" @click="toggleContractStatus(contract.id)">
-              {{ contract.status === PERP_CONTROL_CONTRACT_STATUS.RUNNING ? '暂停线控' : '启动线控' }}
+            <button type="button" class="ant-btn !h-9 !px-4" :disabled="listActionLoading" :aria-busy="listActionKey === `contract:${contract.id}` ? 'true' : 'false'" @click="toggleContractStatus(contract.id)">
+              {{ listActionKey === `contract:${contract.id}` ? '提交中…' : contract.status === PERP_CONTROL_CONTRACT_STATUS.RUNNING ? '暂停线控' : '启动线控' }}
             </button>
             <button type="button" class="ant-btn ant-btn-primary !h-9 !px-4" @click="openConfig(contract.id)">线控配置</button>
           </div>
@@ -672,7 +686,9 @@ const handleMfaVerify = async (code) => {
                     <div class="mt-1 flex flex-col items-center">
                       <button
                         type="button"
-                        class="relative inline-flex cursor-pointer items-center"
+                        class="relative inline-flex cursor-pointer items-center disabled:cursor-not-allowed disabled:opacity-60"
+                        :disabled="listActionLoading"
+                        :aria-busy="listActionKey === `rule:${rule.id}` ? 'true' : 'false'"
                         @click="toggleRule(contract.id, rule.id)"
                       >
                         <span
@@ -685,7 +701,7 @@ const handleMfaVerify = async (code) => {
                         ></span>
                       </button>
                       <span class="mt-1 text-[10px] font-bold" :class="rule.enabled ? 'text-violet-600' : 'text-slate-400'">
-                        {{ rule.enabled ? '启用' : '停用' }}
+                        {{ listActionKey === `rule:${rule.id}` ? '提交中…' : rule.enabled ? '启用' : '停用' }}
                       </span>
                     </div>
 
@@ -718,7 +734,7 @@ const handleMfaVerify = async (code) => {
 
                   <div class="flex items-center gap-3">
                     <button type="button" class="text-xs font-bold text-slate-400 hover:text-slate-600 transition-colors" @click="openEditRule(contract.id, rule)">编辑</button>
-                    <button type="button" class="text-xs font-bold text-rose-400 hover:text-rose-600 transition-colors" @click="deleteRule(contract.id, rule.id)">删除</button>
+                    <button type="button" class="text-xs font-bold text-rose-400 hover:text-rose-600 transition-colors disabled:cursor-not-allowed disabled:opacity-60" :disabled="listActionLoading" :aria-busy="listActionKey === `delete:${rule.id}` ? 'true' : 'false'" @click="deleteRule(contract.id, rule.id)">{{ listActionKey === `delete:${rule.id}` ? '删除中…' : '删除' }}</button>
                   </div>
                 </div>
               </article>

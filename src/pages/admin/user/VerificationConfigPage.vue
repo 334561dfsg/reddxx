@@ -1,6 +1,7 @@
 <script setup>
 import { ref } from 'vue'
 import { verificationConfig } from '../../../admin/mock/verification'
+import { withMockSubmit } from '../../../shared/mockLatency.js'
 import { VERIFICATION_LEVEL, VERIFICATION_DOC_TYPE_OPTIONS } from '../../../constants/verification'
 
 /** 认证等级上的资金与交易品种权限（出金限额在「出金策略」配置） */
@@ -22,6 +23,7 @@ const configs = ref({
 // 编辑状态
 const editingLevel = ref(null)
 const tempConfig = ref(null)
+const saving = ref(false)
 
 // Toast提示
 const toast = ref({
@@ -31,6 +33,7 @@ const toast = ref({
 
 // 开始编辑
 const startEdit = (level) => {
+  if (saving.value) return
   editingLevel.value = level
   const raw = JSON.parse(JSON.stringify(configs.value[level]))
   const base = verificationConfig[level]
@@ -45,12 +48,13 @@ const startEdit = (level) => {
 
 // 取消编辑
 const cancelEdit = () => {
+  if (saving.value) return
   editingLevel.value = null
   tempConfig.value = null
 }
 
 // 保存配置
-const saveConfig = () => {
+const saveConfig = () => withMockSubmit(saving, () => {
   if (editingLevel.value && tempConfig.value) {
     const next = { ...tempConfig.value }
     if ('canTrade' in next) delete next.canTrade
@@ -60,7 +64,7 @@ const saveConfig = () => {
     // 这里可以添加API调用保存到后端
     showToast('配置保存成功！')
   }
-}
+})
 
 // 获取证件类型标签
 const getDocTypeLabel = (docType) => {
@@ -132,12 +136,15 @@ const showToast = (message) => {
 
             <div class="flex space-x-2 pt-4 border-t">
               <button 
+                :disabled="saving"
+                :aria-busy="saving"
                 @click="saveConfig"
-                class="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                class="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:cursor-not-allowed disabled:opacity-60"
               >
-                保存
+                {{ saving ? '保存中…' : '保存' }}
               </button>
               <button 
+                :disabled="saving"
                 @click="cancelEdit"
                 class="flex-1 px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors"
               >
@@ -209,12 +216,15 @@ const showToast = (message) => {
 
             <div class="flex space-x-2 pt-4 border-t">
               <button 
+                :disabled="saving"
+                :aria-busy="saving"
                 @click="saveConfig"
-                class="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                class="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:cursor-not-allowed disabled:opacity-60"
               >
-                保存
+                {{ saving ? '保存中…' : '保存' }}
               </button>
               <button 
+                :disabled="saving"
                 @click="cancelEdit"
                 class="flex-1 px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors"
               >
@@ -304,12 +314,15 @@ const showToast = (message) => {
 
             <div class="flex space-x-2 pt-4 border-t">
               <button 
+                :disabled="saving"
+                :aria-busy="saving"
                 @click="saveConfig"
-                class="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                class="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:cursor-not-allowed disabled:opacity-60"
               >
-                保存
+                {{ saving ? '保存中…' : '保存' }}
               </button>
               <button 
+                :disabled="saving"
                 @click="cancelEdit"
                 class="flex-1 px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors"
               >

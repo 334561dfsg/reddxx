@@ -108,11 +108,12 @@
               <button
                 type="button"
                 class="ant-btn text-xs"
-                :disabled="product.status === 'delisted'"
+                :disabled="product.status === 'delisted' || pausingId !== null"
+                :aria-busy="pausingId === product.productId"
                 :class="product.status === 'trading' ? '!text-orange-500 hover:!text-orange-600 disabled:!text-slate-300' : '!text-emerald-600 hover:!text-emerald-700 disabled:!text-slate-300'"
                 @click="togglePause(product)"
               >
-                {{ product.status === 'trading' ? '暂停' : '恢复' }}
+                {{ pausingId === product.productId ? '处理中…' : product.status === 'trading' ? '暂停' : '恢复' }}
               </button>
       
             </div>
@@ -224,7 +225,7 @@
               <p class="mt-1 text-sm text-black/65">配置现货交易产品的基础信息、精度限制与费率</p>
               <p v-if="isEditing" class="mt-1 text-xs text-black/45 font-mono">{{ editingProductId }}</p>
             </div>
-            <button aria-label="关闭" type="button" class="text-black/45 hover:text-black/85 transition-colors text-2xl leading-none" @click="closeModal">×</button>
+            <button aria-label="关闭" type="button" class="text-black/45 hover:text-black/85 transition-colors text-2xl leading-none" :disabled="saving" @click="closeModal">×</button>
           </header>
 
           <div class="flex-1 space-y-6 overflow-y-auto px-6 py-6 bg-[#f0f2f5]">
@@ -336,8 +337,8 @@
           </div>
 
           <footer class="flex justify-end gap-3 border-t border-black/[0.06] bg-white px-6 py-4">
-            <button type="button" class="ant-btn" @click="closeModal">取消</button>
-            <button type="button" class="ant-btn ant-btn-primary" @click="saveProduct">保存</button>
+            <button type="button" class="ant-btn" :disabled="saving" @click="closeModal">取消</button>
+            <button type="button" class="ant-btn ant-btn-primary" :disabled="saving" :aria-busy="saving" @click="saveProduct">{{ saving ? '保存中…' : '保存' }}</button>
           </footer>
         </div>
 
@@ -423,6 +424,7 @@
 import { ref, computed, onMounted, watch } from 'vue'
 import { mockSpotProducts, symbolApi } from '../../../admin/mock/spot'
 import { sortSpotProducts } from '../../../admin/constants/spotProduct'
+import { mockLatency, withMockSubmit } from '../../../shared/mockLatency.js'
 
 const products = ref([])
 const showModal = ref(false)
@@ -755,12 +757,17 @@ const editProduct = (product) => {
   showModal.value = true
 }
 
+const saving = ref(false)
+const pausingId = ref(null)
+
 const closeModal = () => {
+  if (saving.value) return
   showModal.value = false
   resetFormData()
 }
 
 const saveProduct = () => {
+  if (saving.value) return
   if (!formData.value.productName) {
     alert('请输入产品名称')
     return
@@ -814,6 +821,7 @@ const saveProduct = () => {
     sortOrder: Number(formData.value.sortOrder)
   }
 
+  return withMockSubmit(saving, () => {
   if (isEditing.value) {
     // 编辑产品
     const index = products.value.findIndex(p => p.productId === editingProductId.value)
@@ -837,8 +845,7 @@ const saveProduct = () => {
     products.value.unshift(newProduct)
     alert('产品创建成功')
   }
-
-  closeModal()
+  }).then(() => closeModal())
 }
 
 const toggleProductStatus = (product) => {
@@ -849,11 +856,18 @@ const toggleProductStatus = (product) => {
   }
 }
 
-const togglePause = (product) => {
-  const index = products.value.findIndex(p => p.productId === product.productId)
-  if (index === -1) return
-  if (products.value[index].status === 'delisted') return
-  products.value[index].status = products.value[index].status === 'trading' ? 'suspended' : 'trading'
+const togglePause = async (product) => {
+  if (pausingId.value !== null) return
+  pausingId.value = product.productId
+  try {
+    await mockLatency()
+    const index = products.value.findIndex(p => p.productId === product.productId)
+    if (index === -1) return
+    if (products.value[index].status === 'delisted') return
+    products.value[index].status = products.value[index].status === 'trading' ? 'suspended' : 'trading'
+  } finally {
+    pausingId.value = null
+  }
 }
 
 const toggleListing = (product) => {

@@ -8,7 +8,9 @@ const props = defineProps({
   /** 是否展示「历史审核信息」区块（信用分变动日志里查看详情时为 true；待审核处理时为 false） */
   showAuditHistorySection: { type: Boolean, default: false },
   /** 仅查看：隐藏通过/拒绝操作区 */
-  readOnly: { type: Boolean, default: false }
+  readOnly: { type: Boolean, default: false },
+  /** 父组件提交审核期间为 true：显示加载并阻止关闭/重复提交 */
+  submitting: { type: Boolean, default: false }
 })
 
 const emit = defineEmits(['close', 'submit'])
@@ -94,12 +96,13 @@ const useNoteTemplate = (text) => {
 }
 
 const handleClose = () => {
+  if (props.submitting) return
   resetActionState()
   emit('close')
 }
 
 const submitAudit = () => {
-  if (!props.audit || !auditAction.value) return
+  if (props.submitting || !props.audit || !auditAction.value) return
   emit('submit', { action: auditAction.value, note: auditNote.value })
 }
 </script>
@@ -135,7 +138,7 @@ const submitAudit = () => {
                 </span>
               </div>
             </div>
-            <button type="button" class="text-slate-400 hover:text-slate-600 transition-colors" @click="handleClose">
+            <button type="button" :disabled="submitting" aria-label="关闭" class="text-slate-400 hover:text-slate-600 transition-colors disabled:cursor-not-allowed disabled:opacity-40" @click="handleClose">
               <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
               </svg>
@@ -229,17 +232,19 @@ const submitAudit = () => {
           <template v-else>
           <div class="text-xs text-slate-500">审核操作</div>
           <div class="mt-3 flex flex-wrap justify-end gap-2">
-            <button type="button" class="ant-btn" @click="handleClose">关闭</button>
+            <button type="button" class="ant-btn" :disabled="submitting" @click="handleClose">关闭</button>
             <button
               v-if="audit.auditStatus === CREDIT_SCORE_AUDIT_STATUS.PENDING"
               type="button"
               class="ant-btn ant-btn-primary"
+              :disabled="submitting"
               @click="startAuditAction('approve')"
             >通过</button>
             <button
               v-if="audit.auditStatus === CREDIT_SCORE_AUDIT_STATUS.PENDING"
               type="button"
               class="ant-btn ant-btn-danger"
+              :disabled="submitting"
               @click="startAuditAction('reject')"
             >拒绝</button>
           </div>
@@ -269,8 +274,8 @@ const submitAudit = () => {
             />
 
             <div class="mt-3 flex justify-end gap-2">
-              <button type="button" class="ant-btn ant-btn-primary" @click="submitAudit">确认提交</button>
-              <button type="button" class="ant-btn" @click="auditAction = null">取消</button>
+              <button type="button" class="ant-btn ant-btn-primary" :disabled="submitting" :aria-busy="submitting" @click="submitAudit">{{ submitting ? '提交中…' : '确认提交' }}</button>
+              <button type="button" class="ant-btn" :disabled="submitting" @click="auditAction = null">取消</button>
             </div>
           </div>
           </template>

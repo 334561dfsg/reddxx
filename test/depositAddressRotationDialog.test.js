@@ -29,7 +29,7 @@ test('confirm opens Google verification without writing; invalid verification ke
   code.value = '000000'; code.dispatchEvent({ type: 'input', target: code })
   await harness.flush()
   harness.findByText('验证并继续', 'button').click()
-  await harness.flush()
+  await harness.flush(); await harness.flush()
   assert.equal(publicDepositAddressRepository.resolve('USDT', 'ERC20').address, original)
   assert.equal(userDepositAddressRepository.list('user_1001').length, 0)
   assert.ok(harness.findByText('谷歌验证码不正确，请重试'))

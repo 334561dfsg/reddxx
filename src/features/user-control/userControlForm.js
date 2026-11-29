@@ -39,6 +39,16 @@ export function isUserControlFormComplete(input = {}) {
     && getModuleControlOptions(input.family).some((option) => option.value === moduleValueForStrategy(input.strategy, input.family))
 }
 
+/** First missing or invalid item of the form as a toast message, '' when complete (user decision 2026-11-29: the
+ * confirm button is not disabled for incomplete input; it reports this on click). */
+export function userControlFormError(input = {}) {
+  if (!text(input.userId)) return '请选择要点控的用户'
+  if (!VALID_DURATIONS.has(normalizeDuration(input.duration))) return '请选择有效期'
+  if (input.noteRequired !== false && !text(input.note)) return '请填写点控原因'
+  if (!isUserControlFormComplete(input)) return '请选择点控范围和策略'
+  return ''
+}
+
 export function buildUserControlPayload(input = {}) {
   if (!isUserControlFormComplete(input)) throw new TypeError('user control form is incomplete')
   const method = defaultControlMethod(input.strategy)

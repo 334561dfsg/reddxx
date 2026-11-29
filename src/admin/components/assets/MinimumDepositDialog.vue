@@ -7,6 +7,7 @@ import { nativeControl } from '../antd/controls.js'
 import { useDialogLifecycle } from '../../composables/useDialogLifecycle.js'
 import { minimumDepositRepository as repository } from '../../repositories/minimumDepositRepository.js'
 import { normalizeMinimumUsdt } from '../../../features/minimum-deposit/model.js'
+import { mockLatency } from '../../../shared/mockLatency.js'
 
 const props = defineProps({ open: Boolean, returnFocus: { type: Object, default: null } })
 const emit = defineEmits(['close', 'saved'])
@@ -89,6 +90,8 @@ async function verifyAndSave(code) {
   if (saving.value || !mfaOpen.value || succeeded.value) return
   saving.value = true
   try {
+    await mockLatency()
+    if (disposed) return
     const result = await session.confirm(code)
     if (disposed || !result) return
     saved.value = result

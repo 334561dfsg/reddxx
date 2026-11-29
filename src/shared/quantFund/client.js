@@ -1,4 +1,5 @@
 import {ref, onMounted, onUnmounted} from 'vue'
+import {mockLatency} from '../mockLatency.js'
 import {createQuantFundState} from './domain.js'
 import {createQuantFundService} from './service.js'
 
@@ -28,6 +29,7 @@ export async function quantFundCommand(action, args = {}) {
   quantFundBusy.value = true
   ++revision
   try {
+    await mockLatency() // simulated server round trip: the submit shows its loading state until here
     quantFundState.value = await request({method: 'POST', body: JSON.stringify({action, args: {...args, requestId: args.requestId || crypto.randomUUID()}})})
     quantFundError.value = ''
     quantFundLoaded.value = true

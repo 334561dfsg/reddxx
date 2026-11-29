@@ -2,6 +2,7 @@
 import { message } from 'ant-design-vue'
 import FeedbackToast from '../../../shared/feedback/FeedbackToast.vue'
 import { computed, reactive, ref, watch } from 'vue'
+import { mockLatency } from '../../../shared/mockLatency.js'
 import {
   PERPETUAL_COMMON_FILTER_ALL,
   PERPETUAL_STATUS
@@ -159,7 +160,11 @@ const openEditTemplate = (template) => {
   showTemplateModal.value = true
 }
 
-const submitTemplate = () => {
+// 保存等待模拟服务端返回期间弹窗保持打开，关闭路径被阻止
+const templateSaving = ref(false)
+
+const submitTemplate = async () => {
+  if (templateSaving.value) return
   // Checked on click (user decision 2026-11-29): no input-based disabling; the first problem is reported by toast.
   if (!newTemplateName.value.trim()) return message.error('请输入模板名称')
   if (selectedLeverages.value.length === 0) return message.error('请至少选择一个杠杆倍数')
@@ -174,8 +179,16 @@ const submitTemplate = () => {
     maintenanceMarginRate: Number(templateMaintenanceMarginRate.value) || 0.5,
     liquidationFeeRate: Number(templateLiquidationFeeRate.value) || 0
   }
-  if (editingTemplateId.value) {
-    templates.value = templates.value.map((item) => (item.id === editingTemplateId.value ? { ...item, ...payload } : item))
+  const targetId = editingTemplateId.value
+  templateSaving.value = true
+  try {
+    await mockLatency()
+  } finally {
+    templateSaving.value = false
+  }
+  if (!showTemplateModal.value || targetId !== editingTemplateId.value) return
+  if (targetId) {
+    templates.value = templates.value.map((item) => (item.id === targetId ? { ...item, ...payload } : item))
   } else {
     templates.value.unshift({
       id: `tpl-${Date.now()}`,
@@ -327,7 +340,7 @@ const submitTemplate = () => {
     <section class="w-full max-w-3xl rounded-xl bg-white">
       <header class="flex items-center justify-between border-b border-slate-200 px-6 py-4">
         <h2 class="text-2xl font-semibold text-slate-900">{{ editingTemplateId ? '编辑杠杆模板' : '新增杠杆模板' }}</h2>
-        <button aria-label="关闭" type="button" class="text-2xl text-slate-400 hover:text-slate-700" @click="showTemplateModal = false">×</button>
+        <button aria-label="关闭" type="button" class="text-2xl text-slate-400 hover:text-slate-700 disabled:cursor-not-allowed disabled:opacity-40" :disabled="templateSaving" @click="showTemplateModal = false">×</button>
       </header>
 
       <div class="space-y-5 px-6 py-5">
@@ -515,13 +528,15 @@ const submitTemplate = () => {
       </div>
 
       <footer class="flex justify-end gap-3 border-t border-slate-200 px-6 py-4">
-        <button type="button" class="ant-btn" @click="showTemplateModal = false">取消</button>
+        <button type="button" class="ant-btn" :disabled="templateSaving" @click="showTemplateModal = false">取消</button>
         <button
           type="button"
           class="ant-btn ant-btn-primary"
+          :disabled="templateSaving"
+          :aria-busy="templateSaving ? 'true' : 'false'"
           @click="submitTemplate"
         >
-          {{ editingTemplateId ? '保存模板' : '创建模板' }}
+          {{ templateSaving ? (editingTemplateId ? '保存中…' : '创建中…') : (editingTemplateId ? '保存模板' : '创建模板') }}
         </button>
       </footer>
     </section>

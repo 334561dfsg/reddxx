@@ -197,6 +197,7 @@
 .pc-overview .pf-switch:focus-visible{outline:none;background:#3a3f45}
 .pc-overview .pf-switch[aria-checked=true]:focus-visible{background:#c4ff8a}
 .pc-overview .pf-switch:disabled{opacity:.6;cursor:progress}
+.pc-overview .pf-switch .nt-spinner{display:block;width:12px;height:12px;margin:2px;color:#2a2e32}
 .pc-overview .pf-switch-skeleton{flex-shrink:0;border-radius:999px}
 .pc-overview .pf-logout{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;border:1px solid var(--nt-border);border-radius:var(--nt-radius-card);background:var(--nt-surface-raised);color:#ff6b84;font-size:14px;font-weight:500}
 .pc-overview .pf-logout svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}

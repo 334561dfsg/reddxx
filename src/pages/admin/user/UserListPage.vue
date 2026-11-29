@@ -31,6 +31,7 @@ import UserMembershipMutationDialog from '../../../admin/components/user/UserMem
 import UserRechargeSummaryDrawer from '../../../admin/components/user/UserRechargeSummaryDrawer.vue'
 import UserListSearchField from '../../../admin/components/user/UserListSearchField.vue'
 import MfaVerificationModal from '../../../admin/components/MfaVerificationModal.vue'
+import { mockLatency, withMockSubmit } from '../../../shared/mockLatency.js'
 import {
   cancelUnifiedUserControl,
   setUnifiedUserControl,
@@ -252,6 +253,7 @@ const detailReturnFocus = ref(null)
 const controlUser = ref(null)
 const controlModalOpen = ref(false)
 const cancelControlOpen = ref(false)
+const cancelControlSubmitting = ref(false)
 const operationUser = ref(null)
 const userOperations = ref(null)
 const operationDrawerOpen = ref(false)
@@ -343,6 +345,7 @@ const {
   cancel: cancelMembershipMfa
 } = useMfaActionFlow({
   execute: async (action) => {
+    await mockLatency()
     const input = { ...action.payload, operatorId: 'admin_current' }
     lastMembershipUserId.value = String(action.payload?.userId || '')
     lastMembershipActionType.value = action.type
@@ -371,6 +374,7 @@ const {
   cancel: cancelFundsMfa
 } = useMfaActionFlow({
   execute: async (action) => {
+    await mockLatency()
     const input = { ...action.payload, operatorId: 'admin_current' }
     lastFundsUserId.value = String(action.payload?.userId || '')
     if (action.type === 'freeze-funds') lastFundsResult.value = freezeAllAvailable(input)
@@ -427,6 +431,7 @@ const {
   dialogRef: unifiedCancelDialogRef,
   initialFocusRef: unifiedCancelReturnRef,
   returnFocusRef: resolveControlReturnFocus,
+  closeDisabled: cancelControlSubmitting,
   requestClose: () => { cancelControlOpen.value = false }
 })
 const unifiedCancelDialogData = computed(() => ({
@@ -993,8 +998,8 @@ const openControlCancel = (user) => {
 
 const closeControlCancel = createDialogCloseAction(requestUnifiedCancelClose)
 
-const confirmControlCancel = () => {
-  if (unifiedCancelPhase.value !== 'open' || !controlUser.value || !cancelControlItems.value.length) return
+const confirmControlCancel = async () => {
+  if (cancelControlSubmitting.value || unifiedCancelPhase.value !== 'open' || !controlUser.value || !cancelControlItems.value.length) return
   // Checked on click (user decision 2026-11-29): no input-based disabling; the first problem is reported by toast.
   if (!cancelNote.value.trim()) return message.error('请填写取消点控原因')
   const payload = {
@@ -1004,7 +1009,7 @@ const confirmControlCancel = () => {
     now: formatTime(),
     operationId: `demo-global-cancel-${nextSequence()}`
   }
-  cancelUnifiedUserControl(payload)
+  await withMockSubmit(cancelControlSubmitting, () => cancelUnifiedUserControl(payload))
   closeControlCancel()
 }
 
@@ -1525,7 +1530,7 @@ const clearDetailDrawer = () => {
                   <h2 id="unified-user-control-cancel-title" class="break-words text-lg font-semibold text-slate-900">取消用户点控</h2>
                   <p class="mt-1 break-words text-sm text-slate-500">{{ displayedUnifiedCancelData.user?.username }} · UID {{ userIdOf(displayedUnifiedCancelData.user) }}</p>
                 </div>
-                <button type="button" class="flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg p-2 text-xl text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label="关闭" @click="closeControlCancel">×</button>
+                <button type="button" class="flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg p-2 text-xl text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label="关闭" :disabled="cancelControlSubmitting" @click="closeControlCancel">×</button>
               </header>
               <div data-testid="unified-user-control-cancel-body" class="min-h-0 flex-1 space-y-3 overflow-y-auto px-5 py-4">
                 <div class="rounded-lg border border-amber-200 bg-amber-50 px-3 py-3 text-sm text-amber-900">
@@ -1550,9 +1555,9 @@ const clearDetailDrawer = () => {
                 </label>
               </div>
               <footer class="flex justify-end gap-3 border-t border-slate-200 bg-slate-50 px-5 py-3">
-                <button ref="unifiedCancelReturnRef" type="button" class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700" @click="closeControlCancel">返回</button>
-                <button type="button" :disabled="unifiedCancelPhase !== 'open' || !cancelControlItems.length" class="rounded-lg bg-rose-600 px-4 py-2 text-sm font-medium text-white hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-50" @click="confirmControlCancel">
-                  确认取消点控
+                <button ref="unifiedCancelReturnRef" type="button" :disabled="cancelControlSubmitting" class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 disabled:cursor-not-allowed disabled:opacity-50" @click="closeControlCancel">返回</button>
+                <button type="button" :disabled="unifiedCancelPhase !== 'open' || !cancelControlItems.length || cancelControlSubmitting" :aria-busy="cancelControlSubmitting" class="rounded-lg bg-rose-600 px-4 py-2 text-sm font-medium text-white hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-50" @click="confirmControlCancel">
+                  {{ cancelControlSubmitting ? '提交中…' : '确认取消点控' }}
                 </button>
               </footer>
             </section>

@@ -15,6 +15,7 @@ const config = ref({
 })
 const loading = ref(true)
 const isSaving = ref(false)
+const busyRowId = ref('')
 const testingId = ref('')
 
 const rows = computed(() => config.value.smtpAccounts || [])
@@ -68,6 +69,7 @@ function openEdit(row) {
 }
 
 function closeModal() {
+  if (isSaving.value) return
   showModal.value = false
 }
 
@@ -92,6 +94,7 @@ async function load() {
 }
 
 async function submitModal() {
+  if (isSaving.value) return
   if (formEnabled.value) {
     if (!String(formHost.value ?? '').trim()) {
       alert('已启用时请填写 SMTP 服务器地址')
@@ -157,7 +160,9 @@ async function persist() {
 }
 
 async function removeRow(row) {
+  if (isSaving.value) return
   if (!confirm(`确定删除该 SMTP 账户？${row.name ? `（${row.name}）` : ''}`)) return
+  busyRowId.value = row.id
   config.value.smtpAccounts = (config.value.smtpAccounts || []).filter((x) => x.id !== row.id)
   await persist()
 }
@@ -247,7 +252,7 @@ onMounted(() => {
                 <span class="mx-2 text-slate-300">|</span>
                 <button type="button" class="text-indigo-600 hover:underline" @click="openEdit(row)">编辑</button>
                 <span class="mx-2 text-slate-300">|</span>
-                <button type="button" class="text-red-600 hover:underline" @click="removeRow(row)">删除</button>
+                <button type="button" class="text-red-600 hover:underline" :disabled="isSaving" :aria-busy="isSaving && busyRowId === row.id" @click="removeRow(row)">{{ isSaving && busyRowId === row.id ? '删除中…' : '删除' }}</button>
               </td>
             </tr>
             <tr v-if="rows.length === 0">
@@ -273,7 +278,7 @@ onMounted(() => {
         >
           <div class="flex items-start justify-between gap-3 border-b border-slate-200 px-5 py-4">
             <h2 id="system-modal-title" class="text-lg font-semibold text-slate-900">{{ editingId ? '编辑 SMTP' : '添加 SMTP' }}</h2>
-            <button type="button" class="flex min-h-10 min-w-10 shrink-0 items-center justify-center rounded-lg text-2xl text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label="关闭" @click="closeModal">×</button>
+            <button type="button" class="flex min-h-10 min-w-10 shrink-0 items-center justify-center rounded-lg text-2xl text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label="关闭" :disabled="isSaving" @click="closeModal">×</button>
           </div>
           <div class="space-y-4 px-5 py-4">
             <div>
@@ -342,8 +347,8 @@ onMounted(() => {
             </div>
           </div>
           <div class="flex justify-end gap-2 border-t border-slate-200 px-5 py-4">
-            <button type="button" class="ant-btn" @click="closeModal">取消</button>
-            <button type="button" class="ant-btn ant-btn-primary" :disabled="isSaving" @click="submitModal">
+            <button type="button" class="ant-btn" :disabled="isSaving" @click="closeModal">取消</button>
+            <button type="button" class="ant-btn ant-btn-primary" :disabled="isSaving" :aria-busy="isSaving" @click="submitModal">
               {{ isSaving ? '保存中…' : '保存' }}
             </button>
           </div>

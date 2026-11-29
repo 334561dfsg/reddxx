@@ -2,11 +2,15 @@
 import { ref, computed } from 'vue'
 import { vipLevels } from '../../../admin/mock/vip'
 import { VIP_LEVEL_STATUS } from '../../../admin/constants/vip'
+import { mockLatency, withMockSubmit } from '../../../shared/mockLatency.js'
 
 // 编辑模态框状态
 const showModal = ref(false)
 const editingVip = ref(null)
 const isEditing = ref(false)
+const saving = ref(false)
+// 行内状态切换/删除进行中的操作：`${vipId}:toggle` / `${vipId}:delete`
+const rowAction = ref('')
 
 // 表单数据
 const formData = ref({
@@ -105,16 +109,22 @@ const openEditModal = (vip) => {
 
 // 关闭模态框
 const closeModal = () => {
+  if (saving.value) return
   showModal.value = false
   editingVip.value = null
 }
 
 // 保存VIP配置
 const saveVip = () => {
+  if (saving.value) return
   if (!formData.value.displayName.trim()) {
     alert('请输入显示名称')
     return
   }
+  return withMockSubmit(saving, applySaveVip).then(closeModal)
+}
+
+const applySaveVip = () => {
 
   if (isEditing.value) {
     // 编辑（会员权益不在此页维护，沿用原数据）
@@ -138,8 +148,6 @@ const saveVip = () => {
     }
     localVipLevels.value.push(newVip)
   }
-
-  closeModal()
 }
 
 // 删除VIP配置
@@ -149,11 +157,15 @@ const deleteVip = (vip) => {
     return
   }
 
+  if (rowAction.value) return
   if (confirm(`确定要删除 ${vip.displayName} 吗？`)) {
-    const index = localVipLevels.value.findIndex(v => v.id === vip.id)
-    if (index !== -1) {
-      localVipLevels.value.splice(index, 1)
-    }
+    rowAction.value = `${vip.id}:delete`
+    mockLatency().then(() => {
+      const index = localVipLevels.value.findIndex(v => v.id === vip.id)
+      if (index !== -1) {
+        localVipLevels.value.splice(index, 1)
+      }
+    }).finally(() => { rowAction.value = '' })
   }
 }
 
@@ -164,13 +176,17 @@ const toggleStatus = (vip) => {
     return
   }
 
-  const index = localVipLevels.value.findIndex(v => v.id === vip.id)
-  if (index !== -1) {
-    localVipLevels.value[index].status = 
-      vip.status === VIP_LEVEL_STATUS.ENABLED 
-        ? VIP_LEVEL_STATUS.DISABLED 
-        : VIP_LEVEL_STATUS.ENABLED
-  }
+  if (rowAction.value) return
+  rowAction.value = `${vip.id}:toggle`
+  mockLatency().then(() => {
+    const index = localVipLevels.value.findIndex(v => v.id === vip.id)
+    if (index !== -1) {
+      localVipLevels.value[index].status = 
+        vip.status === VIP_LEVEL_STATUS.ENABLED 
+          ? VIP_LEVEL_STATUS.DISABLED 
+          : VIP_LEVEL_STATUS.ENABLED
+    }
+  }).finally(() => { rowAction.value = '' })
 }
 
 // 按等级排序
@@ -250,11 +266,13 @@ const sortedVipLevels = computed(() => {
               <!-- 状态 -->
               <td class="px-4 py-3">
                 <button
+                  :disabled="!!rowAction"
+                  :aria-busy="rowAction === `${vip.id}:toggle`"
                   @click="toggleStatus(vip)"
                   :class="statusConfig[vip.status].class"
-                  class="inline-flex px-2 py-1 text-xs font-medium rounded-full cursor-pointer hover:opacity-80 transition-opacity"
+                  class="inline-flex px-2 py-1 text-xs font-medium rounded-full cursor-pointer hover:opacity-80 transition-opacity disabled:cursor-not-allowed"
                 >
-                  {{ statusConfig[vip.status].text }}
+                  {{ rowAction === `${vip.id}:toggle` ? '处理中…' : statusConfig[vip.status].text }}
                 </button>
               </td>
 
@@ -269,10 +287,12 @@ const sortedVipLevels = computed(() => {
                   </button>
                   <button
                     v-if="vip.level !== 0"
+                    :disabled="!!rowAction"
+                    :aria-busy="rowAction === `${vip.id}:delete`"
                     @click="deleteVip(vip)"
-                    class="text-sm text-rose-600 hover:text-rose-700 font-medium"
+                    class="text-sm text-rose-600 hover:text-rose-700 font-medium disabled:cursor-not-allowed disabled:opacity-50"
                   >
-                    删除
+                    {{ rowAction === `${vip.id}:delete` ? '删除中…' : '删除' }}
                   </button>
                 </div>
               </td>
@@ -324,8 +344,9 @@ const sortedVipLevels = computed(() => {
                 <button
                   type="button"
                   aria-label="关闭"
+                  :disabled="saving"
                   @click="closeModal"
-                  class="p-2 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-slate-600 transition-colors"
+                  class="p-2 rounded-lg disabled:cursor-not-allowed disabled:opacity-40 hover:bg-slate-100 text-slate-400 hover:text-slate-600 transition-colors"
                 >
                   <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
@@ -470,17 +491,20 @@ const sortedVipLevels = computed(() => {
               <div class="bg-slate-50 border-t border-slate-200 px-6 py-4 flex justify-end gap-3">
                 <button
                   type="button"
+                  :disabled="saving"
                   @click="closeModal"
-                  class="px-6 py-2.5 text-sm font-medium text-slate-700 bg-white border-2 border-slate-300 rounded-lg hover:bg-slate-50 transition-colors"
+                  class="px-6 py-2.5 text-sm font-medium text-slate-700 disabled:cursor-not-allowed disabled:opacity-50 bg-white border-2 border-slate-300 rounded-lg hover:bg-slate-50 transition-colors"
                 >
                   取消
                 </button>
                 <button
                   type="button"
+                  :disabled="saving"
+                  :aria-busy="saving"
                   @click="saveVip"
-                  class="px-6 py-2.5 text-sm font-medium text-white bg-gradient-to-r from-blue-600 to-blue-700 rounded-lg hover:from-blue-700 hover:to-blue-800 shadow-md hover:shadow-lg transition-all"
+                  class="px-6 py-2.5 text-sm font-medium text-white bg-gradient-to-r from-blue-600 to-blue-700 rounded-lg hover:from-blue-700 hover:to-blue-800 shadow-md hover:shadow-lg transition-all disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  {{ isEditing ? '💾 保存修改' : '✨ 创建等级' }}
+                  {{ saving ? (isEditing ? '保存中…' : '创建中…') : isEditing ? '💾 保存修改' : '✨ 创建等级' }}
                 </button>
               </div>
             </div>

@@ -1,5 +1,6 @@
 <script setup>
 import FeedbackToast from '../../../shared/feedback/FeedbackToast.vue'
+import { mockLatency } from '../../../shared/mockLatency.js'
 import { computed, nextTick, reactive, ref, watch, onBeforeUnmount } from 'vue'
 import { updateProfile, validateProfile } from '../../repositories/userRelationshipRepository.js'
 import { createDialogCloseAction, useDialogLifecycle } from '../../composables/useDialogLifecycle.js'
@@ -126,6 +127,7 @@ const submit = async () => {
     const promoted = values.isSalesperson && props.user?.isSalesperson !== true
     const loginPassword = promoted ? password.value : null
     const credential = promoted ? await passwordCredential(loginPassword) : null
+    await mockLatency()
     if (disposed || !props.visible || targetId !== userId.value) return
     const updated = updateProfile(targetId, values, { passwordCredential: credential })
     if (promoted) delivery.value = salespersonDelivery(updated.email, loginPassword)

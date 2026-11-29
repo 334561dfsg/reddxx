@@ -1,5 +1,6 @@
 <script setup>
 import { computed, ref } from 'vue'
+import { withMockSubmit } from '../../../shared/mockLatency.js'
 import { createDialogCloseAction, useDialogLifecycle } from '../../composables/useDialogLifecycle.js'
 
 const props = defineProps({
@@ -20,6 +21,7 @@ const formatMoney = (value, opts = {}) => {
 }
 
 const showModal = ref(false)
+const submitting = ref(false)
 const dialogRef = ref(null)
 const titleRef = ref(null)
 const returnFocusRef = ref(null)
@@ -64,6 +66,7 @@ const {
   dialogRef,
   initialFocusRef: titleRef,
   returnFocusRef,
+  closeDisabled: submitting,
   requestClose: () => { showModal.value = false }
 })
 
@@ -83,7 +86,8 @@ defineExpose({ open })
 
 const close = createDialogCloseAction(requestDialogClose)
 
-const confirm = () => {
+const confirm = async () => {
+  if (submitting.value) return
   const amount = String(form.value.depositAmount || '').trim()
   if (!amount || Number.isNaN(Number(amount))) {
     showToast('请输入有效的入金金额')
@@ -93,13 +97,15 @@ const confirm = () => {
     showToast('请选择入金账户')
     return
   }
-  emit('submit', {
-    type: 'deposit',
-    amount,
-    accountKey: form.value.depositAccountKey,
-    remark: form.value.remark || ''
+  await withMockSubmit(submitting, () => {
+    emit('submit', {
+      type: 'deposit',
+      amount,
+      accountKey: form.value.depositAccountKey,
+      remark: form.value.remark || ''
+    })
+    showToast(`已提交入金：${amount}`)
   })
-  showToast(`已提交入金：${amount}`)
   close()
 }
 </script>
@@ -137,6 +143,7 @@ const confirm = () => {
               <button
                 type="button"
                 class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-white transition-colors"
+                :disabled="submitting"
                 @click="close"
                 aria-label="关闭"
               >
@@ -233,9 +240,11 @@ const confirm = () => {
               <button
                 type="button"
                 class="px-7 py-3 text-sm font-medium text-white bg-blue-600 rounded-xl hover:bg-blue-700 transition-colors"
+                :disabled="submitting"
+                :aria-busy="submitting"
                 @click="confirm"
               >
-                确认入金操作
+                {{ submitting ? '提交中…' : '确认入金操作' }}
               </button>
             </div>
           </div>

@@ -1,4 +1,5 @@
 import {ref, onMounted} from 'vue'
+import {mockLatency} from '../mockLatency.js'
 import {createC2CState} from './domain.js'
 import {createC2CService} from './service.js'
 
@@ -27,6 +28,7 @@ export async function c2cCommand(action, args = {}) {
   c2cBusy.value = true
   ++revision
   try {
+    await mockLatency() // simulated server round trip: the submit shows its loading state until here
     c2cState.value = await request({action, args: {...args, requestId: args.requestId || crypto.randomUUID()}})
     c2cError.value = ''
     c2cLoaded.value = true

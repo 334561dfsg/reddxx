@@ -1,4 +1,5 @@
 <script setup>
+import { message } from 'ant-design-vue'
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import {
   USER_CONTROL_MODULES,
@@ -6,10 +7,11 @@ import {
 } from '../../../features/user-control/userControl.js'
 import {
   buildUserControlPayload,
-  isUserControlFormComplete
+  userControlFormError
 } from '../../../features/user-control/userControlForm.js'
 import SelectOnlyCombobox from '../form/SelectOnlyCombobox.vue'
 import { useDialogContentSnapshot, useDialogLifecycle } from '../../composables/useDialogLifecycle.js'
+import { withMockSubmit } from '../../../shared/mockLatency.js'
 
 const props = defineProps({
   open: { type: Boolean, default: false },
@@ -35,6 +37,7 @@ const leftPanelRef = ref(null)
 const helpPanelMaxHeight = ref('')
 let leftPanelResizeObserver = null
 const initialFocusTarget = computed(() => firstControlSelect.value)
+const submitting = ref(false)
 const {
   rendered,
   phase,
@@ -47,6 +50,7 @@ const {
   dialogRef,
   initialFocusRef: initialFocusTarget,
   returnFocusRef: computed(() => props.returnFocus),
+  closeDisabled: submitting,
   requestClose: () => emit('close')
 })
 
@@ -169,7 +173,6 @@ const formInput = computed(() => ({
   note: form.note
 }))
 
-const isComplete = computed(() => isUserControlFormComplete(formInput.value))
 
 const resetForm = (data) => {
   const existing = data.scope === 'module'
@@ -255,8 +258,11 @@ onBeforeUnmount(() => {
 const close = () => requestDialogClose()
 
 const submit = () => {
-  if (phase.value !== 'open' || !isComplete.value) return
-  emit('submit', buildUserControlPayload(formInput.value))
+  if (phase.value !== 'open' || submitting.value) return
+  const problem = userControlFormError(formInput.value)
+  if (problem) return message.error(problem)
+  const payload = buildUserControlPayload(formInput.value)
+  return withMockSubmit(submitting, () => emit('submit', payload))
 }
 </script>
 
@@ -295,7 +301,7 @@ const submit = () => {
               <span class="break-all">{{ selectedUserEmail }}</span>
             </div>
           </div>
-          <button type="button" class="flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-600" aria-label="关闭" @click="close">
+          <button type="button" class="flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-600" :disabled="submitting" aria-label="关闭" @click="close">
             <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
             </svg>
@@ -391,16 +397,17 @@ const submit = () => {
         </div>
 
         <footer class="flex shrink-0 justify-end gap-3 border-t border-slate-200 bg-slate-50 px-5 py-3">
-          <button type="button" class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100" @click="close">
+          <button type="button" :disabled="submitting" class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100" @click="close">
             取消
           </button>
           <button
             type="button"
-            :disabled="phase !== 'open' || !isComplete"
+            :disabled="phase !== 'open' || submitting"
+            :aria-busy="submitting"
             class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
             @click="submit"
           >
-            确认设置
+            {{ submitting ? '提交中…' : '确认设置' }}
           </button>
         </footer>
           </section>

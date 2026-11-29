@@ -1,5 +1,6 @@
 <script setup>
 import FeedbackToast from '../../../shared/feedback/FeedbackToast.vue'
+import { mockLatency } from '../../../shared/mockLatency.js'
 import { computed, nextTick, reactive, ref, watch } from 'vue'
 import { PlusOutlined } from '@ant-design/icons-vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -45,7 +46,7 @@ const columns=[
 ]
 const open=ref(false),form=reactive({}),error=ref(''),busy=ref(false),errorRef=ref(null)
 function show(row) { Object.assign(form,clone(row));error.value='';open.value=true }
-async function save(){ if(busy.value)return;busy.value=true;error.value='';try{await nextTick();setEarnProductStatus(earnAdmin,form.id,form.version);notice.value='产品状态已更新。';open.value=false}catch(cause){error.value=cause.message;await nextTick();errorRef.value?.focus()}finally{busy.value=false} }
+async function save(){ if(busy.value)return;busy.value=true;error.value='';try{await mockLatency();setEarnProductStatus(earnAdmin,form.id,form.version);notice.value='产品状态已更新。';open.value=false}catch(cause){error.value=cause.message;await nextTick();errorRef.value?.focus()}finally{busy.value=false} }
 </script>
 <template>
  <FeedbackToast v-if="notice" type="success" :source="() => (notice) ? ((notice)) : ''"></FeedbackToast>

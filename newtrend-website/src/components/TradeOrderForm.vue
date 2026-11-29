@@ -10,6 +10,7 @@ import './trading/order/orderForm.css'
 // spot and options; the desktop form keeps both futures actions side by side.
 import {ref} from 'vue'
 import FeedbackToast from '../platform/FeedbackToast.js'
+import Spinner from './ui/Spinner.vue'
 import {useOrderDrafts} from '../composables/tradePageState'
 import FuturesOrderPanel from './trading/order/FuturesOrderPanel.vue'
 import OptionsOrderPanel from './trading/order/OptionsOrderPanel.vue'
@@ -20,12 +21,16 @@ const props=defineProps({mode:String,pair:Object,compact:Boolean})
 const {futures,options,spot}=useOrderDrafts()
 const formRoot=ref(null)
 const balances=useOrderBalances(()=>props.pair)
-const {errors,notice,busy,clearError,clearNotice,submit}=useOrderSubmit({
+const {errors,notice,busy,clearError,clearNotice,submit:placeOrder}=useOrderSubmit({
  mode:()=>props.mode,
  pair:()=>props.pair,
  balances,
  focusAmount:()=>formRoot.value?.querySelector('input.trade-field')?.focus(),
 })
+// side: the clicked action, so only that button spins while the order request is in flight.
+const side=ref('')
+function submit(next){if(!busy.value)side.value=next;return placeOrder(next)}
+const spins=value=>busy.value&&side.value===value
 const regionLabel={futures:'trade.futuresOrder',options:'trade.optionsOrder'}
 </script>
 
@@ -62,17 +67,17 @@ const regionLabel={futures:'trade.futuresOrder',options:'trade.optionsOrder'}
       <FeedbackToast v-if="notice" type="success" :source="() => notice || ''"/>
       <div :class="{'action-pair':mode==='futures'&&!compact}">
         <button v-if="mode==='futures'&&compact" :aria-busy="busy||undefined" :aria-disabled="busy||undefined" :class="futures.side==='sell'?'sell':'buy'" @click="submit(futures.side||'buy')">
-          {{ $t(futures.side==='sell'?'trade.sellShort':'trade.buyLong') }}
+          <Spinner v-if="busy"/>{{ $t(futures.side==='sell'?'trade.sellShort':'trade.buyLong') }}
         </button>
         <button v-else-if="mode==='options'" :aria-busy="busy||undefined" :aria-disabled="busy||undefined" :class="options.side==='buy'?'buy':'sell'" @click="submit(options.side)">
-          {{ $t(options.side==='buy'?'trade.buyLong':'trade.sellShort') }}
+          <Spinner v-if="busy"/>{{ $t(options.side==='buy'?'trade.buyLong':'trade.sellShort') }}
         </button>
         <button v-else-if="mode==='spot'" :aria-busy="busy||undefined" :aria-disabled="busy||undefined" :class="spot.side==='sell'?'sell':'buy'" @click="submit(spot.side||'buy')">
-          {{ $t(spot.side==='sell'?'trade.sell':'trade.buy') }}
+          <Spinner v-if="busy"/>{{ $t(spot.side==='sell'?'trade.sell':'trade.buy') }}
         </button>
         <template v-else>
-          <button class="buy" :aria-busy="busy||undefined" :aria-disabled="busy||undefined" @click="submit('buy')">{{ $t('trade.buyLong') }}</button>
-          <button class="sell" :aria-busy="busy||undefined" :aria-disabled="busy||undefined" @click="submit('sell')">{{ $t('trade.sellShort') }}</button>
+          <button class="buy" :aria-busy="spins('buy')||undefined" :aria-disabled="busy||undefined" @click="submit('buy')"><Spinner v-if="spins('buy')"/>{{ $t('trade.buyLong') }}</button>
+          <button class="sell" :aria-busy="spins('sell')||undefined" :aria-disabled="busy||undefined" @click="submit('sell')"><Spinner v-if="spins('sell')"/>{{ $t('trade.sellShort') }}</button>
         </template>
       </div>
     </footer>

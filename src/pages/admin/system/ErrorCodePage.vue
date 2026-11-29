@@ -82,6 +82,7 @@ const formatId = (n) => (n === null || n === undefined ? '-' : String(n))
 const modalOpen = ref(false)
 const modalMode = ref('create')
 const submitting = ref(false)
+const togglingId = ref(null)
 
 const form = reactive({
   id: null,
@@ -155,8 +156,10 @@ const submit = async () => {
 
 const toggleDelete = async (row) => {
   const confirmText = row.deleted_at ? '确认恢复该错误码？' : '确认删除该错误码？'
+  if (togglingId.value != null) return
   if (!window.confirm(confirmText)) return
 
+  togglingId.value = row.id
   try {
     if (row.deleted_at) {
       await restoreErrorCode(row.id)
@@ -166,6 +169,8 @@ const toggleDelete = async (row) => {
     await loadList()
   } catch (e) {
     alert(e?.message || '操作失败')
+  } finally {
+    togglingId.value = null
   }
 }
 
@@ -293,9 +298,11 @@ const nextPage = () => {
                     type="button"
                     class="ant-btn !h-8 !px-3 !text-xs"
                     :class="row.deleted_at ? '!border-emerald-200 !text-emerald-700 hover:!border-emerald-300' : '!border-rose-200 !text-rose-700 hover:!border-rose-300'"
+                    :disabled="togglingId != null"
+                    :aria-busy="togglingId === row.id"
                     @click="toggleDelete(row)"
                   >
-                    {{ row.deleted_at ? '恢复' : '删除' }}
+                    {{ togglingId === row.id ? '处理中…' : row.deleted_at ? '恢复' : '删除' }}
                   </button>
                 </div>
               </td>
@@ -346,7 +353,7 @@ const nextPage = () => {
       <div class="w-full max-w-lg rounded-xl bg-white shadow-xl overflow-hidden">
         <div class="flex items-center justify-between border-b border-slate-200 px-5 py-4">
           <h3 id="error-code-modal-title" class="text-base font-semibold text-slate-900">{{ modalMode === 'create' ? '新建错误码' : '编辑错误码' }}</h3>
-          <button type="button" class="rounded-md p-1 text-slate-500 hover:bg-slate-100" aria-label="关闭" @click="closeModal">
+          <button type="button" class="rounded-md p-1 text-slate-500 hover:bg-slate-100" aria-label="关闭" :disabled="submitting" @click="closeModal">
             <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
             </svg>
@@ -398,6 +405,7 @@ const nextPage = () => {
             type="button"
             class="ant-btn ant-btn-primary !h-9 !px-4 !text-sm disabled:opacity-50 disabled:cursor-not-allowed"
             :disabled="submitting"
+            :aria-busy="submitting"
             @click="submit"
           >
             {{ submitting ? '提交中...' : '保存' }}

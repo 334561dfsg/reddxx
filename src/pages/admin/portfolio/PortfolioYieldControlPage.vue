@@ -5,6 +5,7 @@ import { useAdminListPagination } from '../../../admin/composables/useAdminListP
 import { portfolioProductsCatalog } from '../../../admin/state/financeCatalogs'
 import { appendPortfolioOperationLog } from '../../../admin/state/portfolioOperationLogs'
 import { appendPortfolioYieldAdjustmentLog } from '../../../admin/state/portfolioYieldAdjustmentLogs'
+import { mockLatency, withMockSubmit } from '../../../shared/mockLatency.js'
 import {
   applyPortfolioYieldAdjustment,
   formatPortfolioAdjustmentRate,
@@ -85,7 +86,17 @@ function rateClass(rate) {
   return 'text-slate-600'
 }
 
+const savingControl = ref(false)
+const resettingId = ref(null)
+
+function closeControl() {
+  if (savingControl.value) return
+  showControlModal.value = false
+}
+
 function saveControl() {
+  if (savingControl.value) return
+  return withMockSubmit(savingControl, () => {
   const product = activeProduct.value
   if (!product) return
   const before = { ...product }
@@ -118,9 +129,19 @@ function saveControl() {
     summary: `收益调控：${formatPortfolioAdjustmentRate(before.yieldAdjustmentRate || 0)} → ${formatPortfolioAdjustmentRate(next.yieldAdjustmentRate)}；${durationLabel}；${reason}`
   })
   showControlModal.value = false
+  })
 }
 
-function resetControl(product) {
+async function resetControl(product) {
+  if (resettingId.value !== null) return
+  if (!product || Number(product.yieldAdjustmentRate || 0) === 0) return
+  resettingId.value = product.id
+  try {
+    await mockLatency()
+  } finally {
+    resettingId.value = null
+  }
+  product = products.value.find((item) => item.id === product.id)
   if (!product || Number(product.yieldAdjustmentRate || 0) === 0) return
   const before = { ...product }
   const next = resetPortfolioYieldAdjustment(product)
@@ -225,7 +246,7 @@ const validUntilMin = computed(() => {
               <button class="text-sm font-medium text-blue-600 hover:text-blue-800" @click="openControl(product)">调整</button>
               <template v-if="Number(product.yieldAdjustmentRate || 0) !== 0">
                 <span class="mx-2 text-slate-200">|</span>
-                <button class="text-sm font-medium text-slate-600 hover:text-slate-900" @click="resetControl(product)">重置</button>
+                <button type="button" class="text-sm font-medium text-slate-600 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-50" :disabled="resettingId !== null" :aria-busy="resettingId === product.id" @click="resetControl(product)">{{ resettingId === product.id ? '重置中…' : '重置' }}</button>
               </template>
             </td>
           </tr>
@@ -250,7 +271,7 @@ const validUntilMin = computed(() => {
               <h2 class="text-xl font-semibold text-slate-900">收益调控</h2>
               <p class="mt-1 text-sm text-slate-500">{{ activeProduct ? productTitle(activeProduct) : '' }}</p>
             </div>
-            <button class="text-2xl leading-none text-slate-400 hover:text-slate-700" @click="showControlModal = false">×</button>
+            <button class="text-2xl leading-none text-slate-400 hover:text-slate-700" :disabled="savingControl" @click="closeControl">×</button>
           </div>
           <div class="space-y-5 p-6">
             <div class="grid gap-3 rounded-xl bg-slate-50 p-4 text-sm md:grid-cols-2">
@@ -297,8 +318,8 @@ const validUntilMin = computed(() => {
             </label>
           </div>
           <div class="flex justify-end gap-3 border-t border-slate-200 px-6 py-4">
-            <button class="rounded-lg border border-slate-300 px-4 py-2 text-sm text-slate-700" @click="showControlModal = false">取消</button>
-            <button class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700" @click="saveControl">保存调控</button>
+            <button class="rounded-lg border border-slate-300 px-4 py-2 text-sm text-slate-700 disabled:opacity-50" :disabled="savingControl" @click="closeControl">取消</button>
+            <button class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60" :disabled="savingControl" :aria-busy="savingControl" @click="saveControl">{{ savingControl ? '保存中…' : '保存调控' }}</button>
           </div>
         </div>
       </div>

@@ -1,4 +1,5 @@
 import {ref, onMounted} from 'vue'
+import {mockLatency} from '../mockLatency.js'
 import {createNewsState} from './domain.js'
 import {newsService} from './service.js'
 
@@ -15,6 +16,7 @@ export async function newsCommand(action, args = {}) {
   if (newsBusy.value) throw new Error('busy')
   newsBusy.value = true
   try {
+    await mockLatency() // simulated server round trip: the submit shows its loading state until here
     newsState.value = newsService().command(action, {...args, requestId: args.requestId || crypto.randomUUID()})
     newsError.value = ''
     newsLoaded.value = true
