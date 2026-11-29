@@ -188,7 +188,10 @@
 .nt-dialog.nt-dialog .strategy-details h4{font-size:12px;line-height:18px;font-weight:500;text-transform:none;color:var(--nt-text-quiet)}
 .nt-dialog.nt-dialog .strategy-details :is(p,dd,dt){font-size:14px;line-height:22px}
 .nt-dialog.nt-dialog .strategy-details dd{font-family:var(--nt-font-body)}
-.nt-dialog.nt-dialog .qf-order .qf-order-link{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;white-space:normal;text-overflow:clip}
+/* Order detail product name wraps in full (the VIP level is at its end) with the arrow trailing inline (2026-11-29). */
+.nt-dialog.nt-dialog .qf-order .qf-order-link{display:block;white-space:normal}
+.nt-dialog.nt-dialog .qf-order .qf-order-link span:first-child{overflow:visible;white-space:normal;overflow-wrap:anywhere}
+.nt-dialog.nt-dialog .qf-order .qf-order-link .nt-icon{display:inline-block;margin-left:6px;vertical-align:-2px}
 @media(max-width:767px){
  .nt-dialog.nt-dialog:is(.strategy-subscribe-dialog,.strategy-detail-drawer) .overlay-footer,.nt-dialog.nt-dialog:has(.qf-subscribe) .overlay-footer{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:12px}
  .nt-dialog.nt-dialog:is(.strategy-subscribe-dialog,.strategy-detail-drawer) .overlay-footer>*,.nt-dialog.nt-dialog:has(.qf-subscribe) .overlay-footer>*{width:100%;min-height:44px;justify-content:center}
