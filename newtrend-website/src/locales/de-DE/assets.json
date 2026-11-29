@@ -297,7 +297,6 @@
     "filter": "Eintragstyp",
     "time": "Zeit",
     "type": "Typ",
-    "detail": "Details",
     "amount": "Betrag",
     "state": "Status",
     "kinds": {

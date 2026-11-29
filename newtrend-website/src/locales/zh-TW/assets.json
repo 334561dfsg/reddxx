@@ -297,7 +297,6 @@
     "filter": "記錄類型",
     "time": "時間",
     "type": "類型",
-    "detail": "明細",
     "amount": "數量",
     "state": "狀態",
     "kinds": {

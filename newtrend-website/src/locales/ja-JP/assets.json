@@ -297,7 +297,6 @@
     "filter": "記録の種類",
     "time": "時刻",
     "type": "タイプ",
-    "detail": "詳細",
     "amount": "数量",
     "state": "状態",
     "kinds": {

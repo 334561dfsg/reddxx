@@ -297,7 +297,6 @@
     "filter": "Type d’opération",
     "time": "Heure",
     "type": "Type",
-    "detail": "Détails",
     "amount": "Montant",
     "state": "Statut",
     "kinds": {

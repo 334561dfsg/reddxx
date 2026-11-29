@@ -297,7 +297,6 @@
     "filter": "Record type",
     "time": "Time",
     "type": "Type",
-    "detail": "Details",
     "amount": "Amount",
     "state": "Status",
     "kinds": {

@@ -214,7 +214,6 @@
 #main-content#main-content .asset-record-table :is(th,td):is(.num,.end){text-align:right}
 #main-content#main-content .asset-record-table td.num{white-space:nowrap}
 #main-content#main-content .asset-record-table :is(th,td).num+:is(th,td){padding-left:40px}
-#main-content#main-content .asset-record-table .asset-record-detail{color:var(--nt-text-dim)}
 #main-content#main-content .asset-record-table .asset-record-kind strong{font-weight:600}
 
 @media(max-width:767px){
@@ -238,9 +237,7 @@
  #main-content#main-content .asset-record-table td.num{text-align:left}
  #main-content#main-content .asset-record-table td.asset-record-kind{grid-column:1/-1;padding-right:88px}
  #main-content#main-content .asset-record-table td.asset-record-status{position:absolute;top:16px;right:16px}
- #main-content#main-content .asset-record-table td.asset-record-detail{grid-column:1/-1;grid-row:3;padding-top:12px;border-top:1px solid var(--nt-border);font-size:13px;line-height:20px}
  #main-content#main-content .asset-record-table td[data-label]:before{content:attr(data-label);display:block;margin:0 0 2px;font-size:12px;line-height:18px;color:var(--nt-text-quiet)}
- #main-content#main-content .asset-record-table td.asset-record-detail:before{display:none}
  #main-content#main-content .asset-record-table .asset-record-skeleton td:first-child{padding-right:0}
  /* 充值 / 提現: top bar instead of the back row and heading, 16px gutters, 48px fields, 12px rhythm, floating submit. */
  #main-content#main-content .deposit-page{padding:12px max(16px,env(safe-area-inset-right)) 24px max(16px,env(safe-area-inset-left))}
