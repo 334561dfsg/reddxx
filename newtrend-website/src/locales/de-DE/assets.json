@@ -320,7 +320,6 @@
     "capReached": "Ihr Demo-{{symbol}}-Guthaben hat das Limit von {{cap}} erreicht"
   },
   "wallets": {
-    "share": "Anteil am Gesamtvermögen",
     "coinsTitle": "Coins",
     "search": "Coin suchen",
     "hideZero": "Nullsalden ausblenden",

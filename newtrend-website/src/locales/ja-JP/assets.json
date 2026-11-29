@@ -320,7 +320,6 @@
     "capReached": "デモの {{symbol}} 残高が上限 {{cap}} に達しています"
   },
   "wallets": {
-    "share": "総資産に占める割合",
     "coinsTitle": "通貨明細",
     "search": "通貨を検索",
     "hideZero": "残高 0 を非表示",

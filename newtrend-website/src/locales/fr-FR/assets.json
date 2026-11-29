@@ -320,7 +320,6 @@
     "capReached": "Votre solde démo en {{symbol}} a atteint la limite de {{cap}}"
   },
   "wallets": {
-    "share": "Part du total",
     "coinsTitle": "Cryptos",
     "search": "Rechercher une crypto",
     "hideZero": "Masquer les soldes nuls",

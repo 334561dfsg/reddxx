@@ -320,7 +320,6 @@
     "capReached": "모의 {{symbol}} 잔액이 한도 {{cap}}에 도달했습니다"
   },
   "wallets": {
-    "share": "총자산 대비",
     "coinsTitle": "코인 내역",
     "search": "코인 검색",
     "hideZero": "잔액 0 숨기기",

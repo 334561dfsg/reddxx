@@ -320,7 +320,6 @@
     "capReached": "模擬帳戶 {{symbol}} 餘額已達上限 {{cap}}，無法再獲得"
   },
   "wallets": {
-    "share": "佔總資產",
     "coinsTitle": "幣種明細",
     "search": "搜尋幣種",
     "hideZero": "隱藏 0 餘額",

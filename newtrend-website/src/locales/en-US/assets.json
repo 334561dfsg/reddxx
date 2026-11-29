@@ -320,7 +320,6 @@
     "capReached": "Your demo {{symbol}} balance has reached the {{cap}} limit"
   },
   "wallets": {
-    "share": "Share of total",
     "coinsTitle": "Coins",
     "search": "Search coin",
     "hideZero": "Hide zero balances",

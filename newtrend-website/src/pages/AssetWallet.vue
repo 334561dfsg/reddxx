@@ -5,7 +5,7 @@ import {useRoute} from 'vue-router'
 import {path,fmt} from '../data'
 import {money} from '../utils/format.js'
 import {session} from '../session'
-import {WALLETS,walletById,walletShare,filterWalletRows} from '../utils/assetWallets.js'
+import {WALLETS,walletById,filterWalletRows} from '../utils/assetWallets.js'
 import {getWalletDetail} from '../api/wallet.js'
 import {useRequest} from '../composables/useRequest.js'
 import BackLink from '../components/ui/BackLink.vue'
@@ -16,10 +16,10 @@ import LineIcon from '../components/ui/LineIcon.vue'
 import Coin from '../components/Coin.vue'
 import {useMediaQuery} from '../composables/useMediaQuery.js'
 
-// One wallet of the asset centre (/assets/wallet/:wallet, user decision 2026-11-29): its value and share of the
-// total, then every coin it holds with the wallet's own breakdown columns (accountValue.js). No amount mask or
+// One wallet of the asset centre (/assets/wallet/:wallet, user decision 2026-11-29): its value (no share of the total,
+// user decision 2026-11-29: the overview shows it), then every coin it holds with the wallet's own breakdown columns (accountValue.js). No amount mask or
 // shortcut buttons (user decision 2026-11-29: the overview has them). Desktop shows a table; phones (≤767px, app layout, user feedback 2026-11-29) only the
-// total, share and a coin list (icon, symbol, amount, ≈ USDT) without the breakdown columns or search. 隱藏 0 餘額
+// total and a coin list (icon, symbol, amount, ≈ USDT) without the breakdown columns or search. 隱藏 0 餘額
 // is offered only in the funding wallet: the others list held coins only (user decision 2026-11-29). The route constrains :wallet.
 const route=useRoute()
 const wallet=computed(()=>walletById(route.params.wallet))
@@ -29,7 +29,6 @@ const detail=computed(()=>request.data.value)
 const query=ref(''),hideZero=ref(false)
 watch(()=>wallet.value.id,()=>{query.value='';hideZero.value=false})
 const tone=computed(()=>WALLETS.findIndex(w=>w.id===wallet.value.id))
-const share=computed(()=>detail.value?walletShare(detail.value.value,detail.value.total):0)
 const phone=useMediaQuery('(max-width: 767px)')
 // Phones have no search box, so a query typed on a wider window does not filter there (it is kept for going back).
 const rows=computed(()=>filterWalletRows(detail.value?.rows||[],{query:phone.value?'':query.value,hideZero:hideZero.value}))
@@ -42,10 +41,6 @@ const rows=computed(()=>filterWalletRows(detail.value?.rows||[],{query:phone.val
   <h1 id="wallet-title"><span class="asset-wallet-dot" :class="'tone-'+tone" aria-hidden="true"></span>{{ $t(wallet.key) }}</h1>
   <span v-if="!ready&&request.status.value!=='error'" role="status" class="sr-only">{{ $t('common.loading') }}</span>
   <div class="asset-total"><template v-if="ready">{{ money(detail.value) }}</template><Skeleton v-else inline width="200px"/><small>USDT</small></div>
-  <div class="asset-wallet-meta">
-   <span>{{ $t('assets.wallets.share') }}</span><strong><template v-if="ready">{{ share }}%</template><Skeleton v-else inline width="40px"/></strong>
-   <span class="asset-wallet-meter" aria-hidden="true"><span :class="'tone-'+tone" :style="{width:(ready?share:0)+'%'}"></span></span>
-  </div>
  </section>
 
  <section class="card asset-wallet-coins" aria-labelledby="wallet-coins-title">

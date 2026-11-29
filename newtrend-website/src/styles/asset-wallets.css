@@ -1,5 +1,5 @@
 /* Asset centre wallets (user decision 2026-11-29): the overview's 資產分布 card lists the four wallets with a share
-   bar; each opens /assets/wallet/:wallet (summary card + coin table; a plain coin list on phones). Follows the asset
+   bar; each opens /assets/wallet/:wallet (summary card with the value + coin table; a plain coin list on phones). Follows the asset
    centre conventions in channel-system.css (body font, 20px cards, mono figures) and the no-focus-ring rule. */
 .tone-0{background:var(--nt-accent)}
 .tone-1{background:#4f8cff}
@@ -24,14 +24,10 @@
 .asset-wallet-value{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 6px;font-family:var(--nt-font-mono);font-size:22px;line-height:30px;font-weight:600;overflow-wrap:anywhere}
 .asset-wallet-value small{font-family:var(--nt-font-body);font-size:12px;line-height:18px;font-weight:400;color:var(--nt-text-muted)}
 
-/* Wallet page: summary (dot + name, total, share with a meter in the wallet's colour), then the coin table. */
+/* Wallet page: summary (dot + name, total), then the coin table. */
 .asset-wallet-page{display:flex;flex-direction:column;gap:16px}
 .asset-wallet-summary h1{display:flex;align-items:center;gap:8px}
 .asset-wallet-summary .asset-total small{margin-left:6px}
-.asset-wallet-meta{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:13px;line-height:20px;color:var(--nt-text-dim)}
-.asset-wallet-meta strong{font-family:var(--nt-font-mono);font-weight:600;color:#fff}
-.asset-wallet-meter{width:120px;height:4px;margin-left:4px;border-radius:var(--nt-radius-pill);overflow:hidden;background:#ffffff14}
-.asset-wallet-meter>span{display:block;height:100%;border-radius:inherit;transition:width .2s ease-out}
 .asset-wallet-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;min-height:36px}
 .asset-wallet-toolbar h2{margin-right:auto}
 .asset-wallet-search{display:flex;align-items:center;gap:8px;width:240px;min-height:36px;padding:0 12px;border-radius:var(--nt-radius-control);background:#202226;cursor:text}
@@ -71,8 +67,6 @@
  /* Wallet page (app layout): compact summary, coin rows with amount and ≈ USDT only. */
  .asset-wallet-page{gap:12px}
  .asset-wallet-summary .asset-total{margin-top:0}
- .asset-wallet-meta{margin-top:6px}
- .asset-wallet-meter{flex:1;max-width:160px}
  .asset-wallet-coins{padding-bottom:4px}
  .asset-wallet-rows{margin:4px 0 0;padding:0;list-style:none}
  .asset-wallet-rows>li{border-bottom:1px solid #ffffff0a}
@@ -87,6 +81,6 @@
  .asset-wallet-row-skeleton{display:flex;justify-content:space-between;align-items:center;min-height:64px}
 }
 @media(prefers-reduced-motion:reduce){
- :is(.asset-wallet-link,.asset-wallet-chevron,.asset-wallet-table tbody tr,.asset-wallet-meter>span){transition:none}
+ :is(.asset-wallet-link,.asset-wallet-chevron,.asset-wallet-table tbody tr){transition:none}
  .asset-wallet-link:hover .asset-wallet-chevron{transform:none}
 }
