@@ -338,6 +338,8 @@
       "errorAmountInvalid": "Please enter a valid amount.",
       "errorExceedsAvailable": "Amount exceeds the remaining quota. Only {{available}} {{currency}} left — please adjust your amount.",
       "errorInsufficientBalance": "Insufficient available balance — only {{available}} {{currency}} available.",
+      "errorVerificationRequired": "Your verification level does not meet this product's requirement. Please complete verification first.",
+      "errorVipRequired": "Your VIP level does not meet this product's requirement.",
       "goDeposit": "Go to deposit",
       "errorRequireRiskAck": "Please acknowledge the risk notice before continuing.",
       "success": "Subscription confirmed",
@@ -475,6 +477,12 @@
       "empty": "Nothing here yet.",
       "error": "Failed to load.",
       "retry": "Retry"
+    },
+    "conditions": {
+      "title": "Subscription requirements",
+      "verification": "Minimum verification",
+      "vip": "Minimum VIP level",
+      "current": "Current level (simulated)"
     }
   }
 }

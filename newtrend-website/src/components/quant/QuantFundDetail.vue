@@ -11,6 +11,7 @@ import {getQuantFund,listQuantFunds} from '../../api/quantFund.js'
 import {useRequest} from '../../composables/useRequest.js'
 import Icon from '../Icon.vue'
 import QuantFundCard from './QuantFundCard.vue'
+import QuantFundConditions from './QuantFundConditions.vue'
 import QuantSlider from './QuantSlider.vue'
 import NotFound from '../../pages/NotFound.vue'
 import QuantFundLayout from '../../pages/quant/QuantFundLayout.vue'
@@ -120,6 +121,7 @@ function subscribe(){
         <dl class="qf-quota"><div v-for="[label,amount] in quotaRows" :key="label"><dt>{{ $t(label) }}</dt><dd>{{ fmt(amount) }}</dd><dd class="qf-unit">{{ product.asset }}</dd></div></dl>
         <div class="qf-progress"><div class="qf-progress-track" role="progressbar" :aria-valuenow="Math.round(progress)" aria-valuemin="0" aria-valuemax="100" :aria-label="$t('aiQuant.quantFund.card.projectProgress')"><span :style="{width:progress+'%'}"></span></div><div class="qf-progress-meta"><span>{{ $t('aiQuant.quantFund.card.projectProgress') }}</span><strong>{{ progress.toFixed(1) }}%</strong></div></div>
        </section>
+       <QuantFundConditions :product="product"/>
       </div>
       <aside class="qf-panel qf-detail-aside">
        <div class="qf-aside-facts"><div><small><Icon name="coins"/>{{ $t('aiQuant.quantFund.detail.investmentRange') }}</small><p>{{ fmt(product.minAmount) }} ~ {{ fmt(product.maxAmount) }}</p><span class="qf-unit">{{ product.asset }}</span></div><div><small><Icon name="calendar-clock"/>{{ $t('aiQuant.quantFund.card.term') }}</small><p>{{ $t(termLabel(product),{days:product.termDays}) }}</p><span v-if="product.termDays===null&&product.minHoldDays!==null" class="qf-muted">{{ $t('aiQuant.quantFund.detail.minHoldDays',{days:product.minHoldDays}) }}</span></div></div>

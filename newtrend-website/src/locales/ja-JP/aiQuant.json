@@ -338,6 +338,8 @@
       "errorAmountInvalid": "有効な金額を入力してください。",
       "errorExceedsAvailable": "金額が残りの枠を超えています。残り {{available}} {{currency}} のみです。金額を調整してください。",
       "errorInsufficientBalance": "利用可能残高が不足しています。利用可能額は {{available}} {{currency}} です。",
+      "errorVerificationRequired": "認証レベルがこの商品の申込条件を満たしていません。先に認証を完了してください。",
+      "errorVipRequired": "VIP レベルがこの商品の申込条件を満たしていません。",
       "goDeposit": "入金する",
       "errorRequireRiskAck": "続行する前にリスク通知に同意してください。",
       "success": "購読が確定しました",
@@ -475,6 +477,12 @@
       "empty": "まだ何もありません。",
       "error": "読み込みに失敗しました。",
       "retry": "再試行"
+    },
+    "conditions": {
+      "title": "申込条件",
+      "verification": "最低認証レベル",
+      "vip": "最低 VIP レベル",
+      "current": "現在のレベル（シミュレーション）"
     }
   }
 }

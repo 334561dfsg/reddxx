@@ -1,6 +1,7 @@
 import {memoryWallet} from '../mock/ledger.js'
 import {nextId} from '../mock/ids.js'
 import {clock} from '../mock/clock.js'
+import {eligibilityFailures} from '../platform/lendingRules.js'
 // Quant fund prototype logic, modelled on the reference product/subscription flow.
 // Pure functions only: the reactive store lives in src/quantFundPortfolio.js.
 
@@ -32,6 +33,9 @@ export function createQuantFundCatalog() {
       minHoldDays: null,
       earlyRedeemFeeRate: termDays === null ? 0 : 0.73,
       restrictedUids: [],
+      // 申購條件 (user decision 2026-11-29), as the admin seed: VIP n product needs VIP n, no verification gate.
+      minVerificationLevel: 'none',
+      minVipLevel: vip,
       minAmount,
       maxAmount,
       totalQuota,
@@ -43,6 +47,11 @@ export function createQuantFundCatalog() {
     }
   })
 }
+
+/** Public AI 金融 prototype profile (simulated, not a real authenticated identity); same levels as the Earn one. */
+export const quantFundMockProfile = Object.freeze({verificationLevel: 'basic', vipLevel: 1, simulated: true})
+/** First unmet 申購條件 ('verificationRequired' | 'vipRequired') for the mock profile, or null. */
+export const fundEligibilityError = (product, profile = quantFundMockProfile) => eligibilityFailures(product, profile)[0] || null
 
 export const availableQuota = product => Math.max(0, product.totalQuota - product.subscribed)
 /** A user on the product's restricted list sees it full: nothing available to them. */
@@ -96,6 +105,8 @@ export function createFundAccount(balances = {real: 0, demo: 100000}, wallets = 
 export function subscribeFund(account, product, value, {mode, requestId, now = clock.now(), uid = null}) {
   if (requestId && account.requests[requestId]) return {order: account.orders.find(order => order.id === account.requests[requestId])}
   if (restrictedFor(product, uid)) return {error: {kind: 'exceedsAvailable', available: 0}}
+  const eligibility = fundEligibilityError(product)
+  if (eligibility) return {error: {kind: eligibility}}
   const balance = account.wallets[mode].balance('USDT')
   const error = fundSubscriptionError(product, value, balance)
   if (error) return {error}
@@ -115,6 +126,8 @@ export function subscribeFund(account, product, value, {mode, requestId, now = c
     subscribedAt: now,
     maturityDate: null,
     interestPaidTotal: 0,
+    // Conditions met at submission; later product changes never revalidate the order.
+    eligibilitySnapshot: {minVerificationLevel: product.minVerificationLevel || 'none', minVipLevel: product.minVipLevel || 0, ...quantFundMockProfile},
   }
   if (!account.wallets[mode].debit('USDT', principal)) return {error: {kind: 'insufficientBalance'}}
   // Funding progress counts approved principal only (pending orders do not, review 2026-11-27).

@@ -532,3 +532,14 @@
  #main-content .quant-landing .quant-intro .card>p{min-height:0}
  #main-content .quant-landing .quant-intro .pill.primary{align-self:stretch}
 }
+/* 申購條件 (2026-11-29): detail panel and the compact block inside the subscribe dialog. */
+#main-content .quant-page .qf-conditions{display:grid;gap:12px}
+.qf-conditions-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0}
+.qf-conditions-list>div{display:grid;gap:4px;min-width:0}
+.qf-conditions-list dt{font-size:12px;line-height:18px;color:var(--qf-muted)}
+.qf-conditions-list dd{margin:0;font-size:14px;line-height:20px;font-weight:600;color:var(--nt-text-primary);overflow-wrap:anywhere}
+.qf-conditions-unmet{display:flex;flex-wrap:wrap;gap:4px 12px;margin:0;font-size:13px;line-height:20px;color:var(--qf-secondary)}
+.qf-conditions-compact{display:grid;gap:10px;padding:12px 14px;border-radius:12px;background:var(--qf-card)}
+@media(max-width:767px){.qf-conditions-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.qf-conditions-compact .qf-panel-title{display:flex;align-items:center;gap:8px;margin:0;font-size:14px;line-height:20px;font-weight:600;color:var(--qf-secondary)}
+.qf-conditions-compact .qf-panel-title .nt-icon{width:16px;height:16px;opacity:.7}

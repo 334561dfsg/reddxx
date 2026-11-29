@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {createQuantFundCatalog,fundSubscriptionError,maxFundSubscription,fundEstimate,createFundAccount,subscribeFund,filterFundOrders,fundSummary,availableQuota} from '../src/utils/quantFund.js'
+import {createQuantFundCatalog,fundEligibilityError,quantFundMockProfile,fundSubscriptionError,maxFundSubscription,fundEstimate,createFundAccount,subscribeFund,filterFundOrders,fundSummary,availableQuota} from '../src/utils/quantFund.js'
 
 const product=()=>({...createQuantFundCatalog()[0]})
 
@@ -101,4 +101,18 @@ test('closing pays accrued interest with principal minus the fee; full products 
   assert.equal(unlocked.autoRedeemed, true)
   assert.equal(unlocked.redeemFee, 0)
   assert.equal(stillLocked.status, 'active', 'locked orders keep running')
+})
+
+test('申購條件: VIP n needs VIP n; an unmet level blocks the order, a met one snapshots the conditions',()=>{
+ const catalog=createQuantFundCatalog()
+ assert.deepEqual(catalog.map(p=>p.minVipLevel),[0,1,2,3,4,5])
+ assert.equal(fundEligibilityError(catalog[1]),null)
+ assert.equal(fundEligibilityError(catalog[3]),'vipRequired')
+ assert.equal(fundEligibilityError({...catalog[0],minVerificationLevel:'advanced'}),'verificationRequired')
+ const account=createFundAccount({real:0,demo:100000000})
+ const before=account.balances.demo
+ assert.equal(subscribeFund(account,catalog[3],'1000000',{mode:'demo',requestId:'e1'}).error.kind,'vipRequired')
+ assert.equal(account.balances.demo,before)
+ const {order}=subscribeFund(account,catalog[1],'100000',{mode:'demo',requestId:'e2'})
+ assert.deepEqual(order.eligibilitySnapshot,{minVerificationLevel:'none',minVipLevel:1,...quantFundMockProfile})
 })

@@ -338,6 +338,8 @@
       "errorAmountInvalid": "請輸入有效金額。",
       "errorExceedsAvailable": "申購金額超過目前剩餘額度，目前剩餘 {{available}} {{currency}}，請調整申購金額。",
       "errorInsufficientBalance": "可用餘額不足，目前可用 {{available}} {{currency}}。",
+      "errorVerificationRequired": "認證等級未達到申購要求，請先完成認證。",
+      "errorVipRequired": "VIP 等級未達到申購要求。",
       "goDeposit": "前往充值",
       "errorRequireRiskAck": "請先勾選風險提示後再繼續。",
       "success": "申購成功",
@@ -475,6 +477,12 @@
       "empty": "暫無資料。",
       "error": "載入失敗。",
       "retry": "重試"
+    },
+    "conditions": {
+      "title": "申購條件",
+      "verification": "最低認證等級",
+      "vip": "最低 VIP 等級",
+      "current": "目前等級（模擬）"
     }
   }
 }

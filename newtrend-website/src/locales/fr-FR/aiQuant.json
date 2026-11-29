@@ -338,6 +338,8 @@
       "errorAmountInvalid": "Veuillez saisir un montant valide.",
       "errorExceedsAvailable": "Le montant dépasse le quota restant. Il ne reste que {{available}} {{currency}} — veuillez ajuster votre montant.",
       "errorInsufficientBalance": "Solde disponible insuffisant — seulement {{available}} {{currency}} disponibles.",
+      "errorVerificationRequired": "Votre niveau de vérification ne remplit pas la condition de ce produit. Veuillez d'abord terminer la vérification.",
+      "errorVipRequired": "Votre niveau VIP ne remplit pas la condition de ce produit.",
       "goDeposit": "Effectuer un dépôt",
       "errorRequireRiskAck": "Veuillez accepter l'avis de risque avant de continuer.",
       "success": "Souscription confirmée",
@@ -475,6 +477,12 @@
       "empty": "Rien ici pour le moment.",
       "error": "Échec du chargement.",
       "retry": "Réessayer"
+    },
+    "conditions": {
+      "title": "Conditions de souscription",
+      "verification": "Vérification minimale",
+      "vip": "Niveau VIP minimal",
+      "current": "Niveau actuel (simulé)"
     }
   }
 }

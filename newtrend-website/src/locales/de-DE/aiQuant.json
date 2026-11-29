@@ -338,6 +338,8 @@
       "errorAmountInvalid": "Bitte geben Sie einen gültigen Betrag ein.",
       "errorExceedsAvailable": "Der Betrag übersteigt das verbleibende Kontingent. Es sind nur noch {{available}} {{currency}} übrig – bitte passen Sie Ihren Betrag an.",
       "errorInsufficientBalance": "Verfügbares Guthaben reicht nicht aus – nur {{available}} {{currency}} verfügbar.",
+      "errorVerificationRequired": "Ihre Verifizierungsstufe erfüllt die Anforderung dieses Produkts nicht. Bitte schließen Sie zuerst die Verifizierung ab.",
+      "errorVipRequired": "Ihre VIP-Stufe erfüllt die Anforderung dieses Produkts nicht.",
       "goDeposit": "Zur Einzahlung",
       "errorRequireRiskAck": "Bitte bestätigen Sie den Risikohinweis, bevor Sie fortfahren.",
       "success": "Zeichnung bestätigt",
@@ -475,6 +477,12 @@
       "empty": "Hier ist noch nichts.",
       "error": "Laden fehlgeschlagen.",
       "retry": "Erneut versuchen"
+    },
+    "conditions": {
+      "title": "Zeichnungsvoraussetzungen",
+      "verification": "Mindest-Verifizierung",
+      "vip": "Mindest-VIP-Stufe",
+      "current": "Aktuelle Stufe (simuliert)"
     }
   }
 }
