@@ -294,17 +294,8 @@
   "walletLog": {
     "back": "자산으로 돌아가기",
     "all": "전체",
-    "filter": "기록 유형",
+    "filter": "필터",
     "time": "시간",
-    "type": "유형",
-    "amount": "수량",
-    "state": "상태",
-    "kinds": {
-      "deposit": "입금",
-      "withdraw": "출금",
-      "transfer": "이체",
-      "exchange": "환전"
-    },
     "status": {
       "pending": "대기 중",
       "completed": "완료"
@@ -337,5 +328,40 @@
       "pendingReview": "심사 중",
       "redeeming": "상환 심사 중"
     }
+  },
+  "changes": {
+    "role": "계정 구분",
+    "type": "변동 유형",
+    "account": "계정 유형",
+    "symbol": "코인",
+    "change": "변동 수량",
+    "balance": "계정 잔액",
+    "types": {
+      "deposit": "입금",
+      "withdraw": "출금",
+      "flashExchange": "빠른 교환",
+      "demoClaim": "자산 받기",
+      "donation": "기부",
+      "c2cSellFreeze": "C2C 매도 동결",
+      "c2cSellUnfreeze": "C2C 매도 동결 해제",
+      "futuresOpen": "선물 개시",
+      "futuresClose": "선물 청산",
+      "cancelRefund": "취소 환불",
+      "spotBuy": "현물 매수",
+      "spotSell": "현물 매도",
+      "optionsOrder": "바이너리 옵션 주문",
+      "optionsSettle": "바이너리 옵션 정산",
+      "earnPurchase": "자산운용 신청",
+      "earnRedeem": "자산운용 상환",
+      "quantFundPurchase": "퀀트 펀드 신청",
+      "quantFundRedeem": "퀀트 펀드 상환",
+      "quantFundRefund": "퀀트 펀드 신청 환불",
+      "aiQuantPurchase": "AI 전략 신청",
+      "aiQuantRedeem": "AI 전략 종료"
+    },
+    "filterTitle": "필터",
+    "filterActive": "필터({{count}}개 설정됨)",
+    "reset": "초기화",
+    "apply": "적용"
   }
 }

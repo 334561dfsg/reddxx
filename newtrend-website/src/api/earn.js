@@ -2,5 +2,6 @@
 // current language. See ./earnService.js for the endpoint each function stands in for.
 import {products} from '../data.js'
 import {createEarnApi} from './earnService.js'
+import {trackChanges} from '../server/accountChanges.js'
 
-export const {listEarnProducts, getEarnProduct, getEarnPortfolio, getEarnHolding, getEarnSubscriptionContext, subscribeEarn, redeemEarn} = createEarnApi(products)
+export const {listEarnProducts, getEarnProduct, getEarnPortfolio, getEarnHolding, getEarnSubscriptionContext, subscribeEarn, redeemEarn} = createEarnApi(products, {trackChanges})

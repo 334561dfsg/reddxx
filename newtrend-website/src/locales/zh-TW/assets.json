@@ -294,17 +294,8 @@
   "walletLog": {
     "back": "返回資產",
     "all": "全部",
-    "filter": "記錄類型",
+    "filter": "篩選條件",
     "time": "時間",
-    "type": "類型",
-    "amount": "數量",
-    "state": "狀態",
-    "kinds": {
-      "deposit": "充值",
-      "withdraw": "提現",
-      "transfer": "劃轉",
-      "exchange": "閃兌"
-    },
     "status": {
       "pending": "處理中",
       "completed": "已完成"
@@ -337,5 +328,40 @@
       "pendingReview": "審核中",
       "redeeming": "贖回審核中"
     }
+  },
+  "changes": {
+    "role": "帳戶角色",
+    "type": "變動類型",
+    "account": "帳戶類型",
+    "symbol": "幣種",
+    "change": "變動數量",
+    "balance": "帳戶餘額",
+    "types": {
+      "deposit": "充值",
+      "withdraw": "提現",
+      "flashExchange": "閃兌",
+      "demoClaim": "獲得資產",
+      "donation": "公益捐贈",
+      "c2cSellFreeze": "C2C 賣出凍結",
+      "c2cSellUnfreeze": "C2C 賣出解凍",
+      "futuresOpen": "合約開倉",
+      "futuresClose": "合約平倉",
+      "cancelRefund": "撤單退回",
+      "spotBuy": "現貨買入",
+      "spotSell": "現貨賣出",
+      "optionsOrder": "二元期權下單",
+      "optionsSettle": "二元期權結算",
+      "earnPurchase": "理財申購",
+      "earnRedeem": "理財贖回",
+      "quantFundPurchase": "量化基金申購",
+      "quantFundRedeem": "量化基金贖回",
+      "quantFundRefund": "量化基金申購退回",
+      "aiQuantPurchase": "AI 策略申購",
+      "aiQuantRedeem": "AI 策略結束"
+    },
+    "filterTitle": "篩選",
+    "filterActive": "篩選（已設定 {{count}} 項）",
+    "reset": "重置",
+    "apply": "確定"
   }
 }

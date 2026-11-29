@@ -4,8 +4,11 @@ import {quantFunds, quantFundAccount, fundMode, findQuantFund, refreshQuantFunds
 import {fundSummary, requestRedeemFund, restrictedFor, subscribeFund} from '../utils/quantFund.js'
 import {DEMO_UID} from '../account.js'
 import {ApiError, mockCall, snapshot} from './transport.js'
+import {trackChanges} from '../server/accountChanges.js'
 
 const SERVICE = 'quantFund'
+// Auto-redemption can settle orders of either mode; both ledgers record what it paid out.
+const refresh = () => trackChanges('real', 'quantFundRedeem', () => trackChanges('demo', 'quantFundRedeem', refreshQuantFunds))
 const requireProduct = id => {
   const product = findQuantFund(id)
   if (!product) throw new ApiError('notFound')
@@ -23,7 +26,7 @@ export const getQuantFund = id => mockCall(SERVICE, () => snapshot(viewFor(requi
 
 /** GET /quant-fund/positions?mode= — this mode's orders (newest first) and the summary card figures. Settles matured orders first. */
 export const getQuantFundPositions = mode => mockCall(SERVICE, () => {
-  refreshQuantFunds()
+  refresh()
   const orders = snapshot(quantFundAccount.orders.filter(order => order.mode === fundMode(mode)))
   return {orders, summary: fundSummary(orders)}
 })
@@ -33,7 +36,7 @@ const findOrder = (orderId, mode) => quantFundAccount.orders.find(item => item.i
 
 /** GET /quant-fund/orders/:id?mode= — one order with its interest records; ApiError('notFound') for an unknown id. */
 export const getQuantFundOrder = (orderId, mode) => mockCall(SERVICE, () => {
-  refreshQuantFunds()
+  refresh()
   const order = findOrder(orderId, mode)
   if (!order) throw new ApiError('notFound')
   return snapshot(order)
@@ -48,7 +51,7 @@ export const getQuantFundBalance = mode => mockCall(SERVICE, () => ({balance: qu
  * fundSubscriptionError() kind as code ('invalid' | 'range' | 'exceedsAvailable' | 'insufficientBalance') and its fields.
  */
 export const subscribeQuantFund = ({productId, amount, mode, requestId}) => mockCall(SERVICE, () => {
-  const result = subscribeFund(quantFundAccount, requireProduct(productId), amount, {mode: fundMode(mode), requestId, uid: DEMO_UID})
+  const result = trackChanges(mode, 'quantFundPurchase', () => subscribeFund(quantFundAccount, requireProduct(productId), amount, {mode: fundMode(mode), requestId, uid: DEMO_UID}))
   if (result.error) {
     const {kind, ...params} = result.error
     throw new ApiError(kind, params)

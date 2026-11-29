@@ -294,17 +294,8 @@
   "walletLog": {
     "back": "Back to assets",
     "all": "All",
-    "filter": "Record type",
+    "filter": "Filters",
     "time": "Time",
-    "type": "Type",
-    "amount": "Amount",
-    "state": "Status",
-    "kinds": {
-      "deposit": "Deposit",
-      "withdraw": "Withdraw",
-      "transfer": "Transfer",
-      "exchange": "Convert"
-    },
     "status": {
       "pending": "Pending",
       "completed": "Completed"
@@ -337,5 +328,40 @@
       "pendingReview": "Under review",
       "redeeming": "Redemption review"
     }
+  },
+  "changes": {
+    "role": "Account role",
+    "type": "Change type",
+    "account": "Account type",
+    "symbol": "Currency",
+    "change": "Change amount",
+    "balance": "Account balance",
+    "types": {
+      "deposit": "Deposit",
+      "withdraw": "Withdrawal",
+      "flashExchange": "Flash exchange",
+      "demoClaim": "Get assets",
+      "donation": "Charity donation",
+      "c2cSellFreeze": "C2C sell freeze",
+      "c2cSellUnfreeze": "C2C sell unfreeze",
+      "futuresOpen": "Futures open",
+      "futuresClose": "Futures close",
+      "cancelRefund": "Cancel refund",
+      "spotBuy": "Spot buy",
+      "spotSell": "Spot sell",
+      "optionsOrder": "Binary options order",
+      "optionsSettle": "Binary options settlement",
+      "earnPurchase": "Earn subscription",
+      "earnRedeem": "Earn redemption",
+      "quantFundPurchase": "Quant fund subscription",
+      "quantFundRedeem": "Quant fund redemption",
+      "quantFundRefund": "Quant fund refund",
+      "aiQuantPurchase": "AI strategy subscription",
+      "aiQuantRedeem": "AI strategy end"
+    },
+    "filterTitle": "Filter",
+    "filterActive": "Filter ({{count}} set)",
+    "reset": "Reset",
+    "apply": "Apply"
   }
 }

@@ -46,6 +46,7 @@ export const iconSets = {
   "paperclip": "<path d=\"m8 13 6-6a3 3 0 0 1 4 4l-7 7a5 5 0 0 1-7-7l7-7M7 14l7-7\"/>",
   "send": "<path d=\"m21 3-7 18-4-7-7-4 18-7ZM10 14 21 3\"/>",
   "caret-down": {"viewBox": "0 0 16 16", "body": "<path d=\"m4 6 4 4 4-4\"/>"},
+  "filter": "<path d=\"M4 5h16l-6 7.5V19l-4 1.5v-8z\"/>",
   "search": {"viewBox": "0 0 16 16", "body": "<circle cx=\"7\" cy=\"7\" r=\"5\"/><path d=\"m11 11 4 4\"/>"},
   "check": {"viewBox": "0 0 16 16", "body": "<path d=\"m3 8 3 3 7-7\"/>"},
   "inbox": "<path d=\"M22 12h-6l-2 3h-4l-2-3H2\"/><path d=\"M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11\"/>",

@@ -14,7 +14,9 @@ import {clock} from '../mock/clock.js'
 
 const SERVICE = 'trade'
 
-export function createTradeApi({lastPrice}) {
+// trackChanges(mode, type, fn): records the command's balance changes in the account change ledger (tests may omit it).
+export function createTradeApi({lastPrice, trackChanges = (mode, type, fn) => fn()}) {
+  const settle = mode => trackChanges(mode, 'optionsSettle', () => settleDueOptions(mode, lastPrice))
   /** GET /trade/balances?mode=&assets= — available amounts of the requested assets. */
   const getTradeBalances = (mode, assets) => mockCall(SERVICE, () => Object.fromEntries(assets.map(asset => [asset, balanceOf(mode, asset)])))
 
@@ -23,7 +25,7 @@ export function createTradeApi({lastPrice}) {
    * server's current mark price (pushed prices keep it live on screen afterwards).
    */
   const listTradeRecords = (mode, product, tabId) => mockCall(SERVICE, () => {
-    settleDueOptions(mode, lastPrice)
+    settle(mode)
     const rows = selectProductRecords([...tradeOrdersFor(mode), ...mockTradeHistory], product, tabId)
     return snapshot(rows.map(row => row.bucket === 'positions' ? {...row, markPrice: lastPrice(row.marketName) ?? row.markPrice} : row))
   })
@@ -62,7 +64,8 @@ export function createTradeApi({lastPrice}) {
       fee: pending ? 0 : estimate.fee, recordStatus: pending ? 'trade.current.pending' : 'trade.filled', settled: kind === 'spot' && !pending,
       createdAt: now, openedAt: now,
     }
-    if (!placeOrder(mode, record, orderFunding({kind, side, pending, estimate, amount: value, base: marketName.split('/')[0]}))) {
+    const changeType = kind === 'futures' ? 'futuresOpen' : kind === 'options' ? 'optionsOrder' : side === 'buy' ? 'spotBuy' : 'spotSell'
+    if (!trackChanges(mode, changeType, () => placeOrder(mode, record, orderFunding({kind, side, pending, estimate, amount: value, base: marketName.split('/')[0]})))) {
       throw new ApiError(isDemo(mode) ? 'assets.withdraw.error.insufficientBalance' : 'overlay.ui.insufficientBalanceDeposit')
     }
     return snapshot(record)
@@ -78,7 +81,7 @@ export function createTradeApi({lastPrice}) {
     if (original.bucket === 'positions') original.markPrice = lastPrice(original.marketName) ?? original.markPrice
     const closed = {...original}
     if (!finishCurrentTrade(orders, id)) throw new ApiError('conflict')
-    releaseTradeFunds(mode, closed)
+    trackChanges(mode, closed.bucket === 'positions' ? 'futuresClose' : 'cancelRefund', () => releaseTradeFunds(mode, closed))
     return snapshot(orders.find(o => o.id === 'closed-' + id))
   })
 
@@ -87,7 +90,7 @@ export function createTradeApi({lastPrice}) {
    * (result, close price, P&L). ApiError('notFound') when the account has no such order.
    */
   const getTradeOrder = ({mode, id}) => mockCall(SERVICE, () => {
-    settleDueOptions(mode, lastPrice)
+    settle(mode)
     const order = tradeOrdersFor(mode).find(o => o.id === id)
     if (!order) throw new ApiError('notFound')
     return snapshot(order)

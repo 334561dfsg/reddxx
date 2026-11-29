@@ -16,7 +16,9 @@ const positive = value => Number.isFinite(Number(value)) && Number(value) > 0
 // 獲得資產 (user request, 2026-11-28): the demo account has no deposit or withdrawal; it claims simulated USDT instead.
 export const DEMO_CLAIM = Object.freeze({symbol: 'USDT', amount: 10000, cap: 1000000})
 
-export function createWalletApi({accountValues, accountHoldings = () => [], priceOf, fundPassword = null}) {
+// trackChanges(mode, type, fn) records the balance changes of a money-moving command in the account change ledger
+// (server/accountChanges.js); accountChanges(mode) lists them. Tests may omit both.
+export function createWalletApi({accountValues, accountHoldings = () => [], priceOf, fundPassword = null, trackChanges = (mode, type, fn) => fn(), accountChanges = () => []}) {
   /** GET /assets/overview?mode= — {accounts: {accountKey: USDT value}, total, balances, prices: {symbol: USDT price}}. */
   const getAssetsOverview = (mode, symbols = []) => mockCall(SERVICE, () => {
     const accounts = accountValues(mode)
@@ -45,6 +47,12 @@ export function createWalletApi({accountValues, accountHoldings = () => [], pric
 
   /** GET /assets/records?mode= — deposits, withdrawals and transfers, newest first. */
   const listWalletRecords = mode => mockCall(SERVICE, () => snapshot(walletRecords[walletMode(mode)]))
+
+  /**
+   * GET /assets/account-changes?mode= — the account change ledger (資金記錄), newest first:
+   * [{id, account, type, symbol, change, balance, createdAt}], change signed and balance after it.
+   */
+  const listAccountChanges = mode => mockCall(SERVICE, () => snapshot(accountChanges(mode)))
 
   /** POST /assets/transfers {mode, from, to, currency, amount} — records an internal transfer between accounts ('assets.tabs.funding' | 'assets.tabs.trading'). */
   const transferFunds = ({mode, from, to, currency, amount, labels}) => mockCall(SERVICE, () => {
@@ -92,8 +100,10 @@ export function createWalletApi({accountValues, accountHoldings = () => [], pric
       if (!/^\d{6}$/.test(String(password))) throw new ApiError('assets.withdraw.error.fundPasswordRequired')
       if (!fundPassword.verify(password)) throw new ApiError('assets.withdraw.error.fundPasswordWrong')
     }
-    if (!debit(mode, coin, value)) throw new ApiError('assets.withdraw.error.insufficientBalance')
-    const record = addWalletRecord(mode, 'withdraw', {label: 'content.ui.demoWithdrawalRequest', amount: value, symbol: coin, status: 'pending'})
+    const record = trackChanges(mode, 'withdraw', () => {
+      if (!debit(mode, coin, value)) throw new ApiError('assets.withdraw.error.insufficientBalance')
+      return addWalletRecord(mode, 'withdraw', {label: 'content.ui.demoWithdrawalRequest', amount: value, symbol: coin, status: 'pending'})
+    })
     return {...snapshot(record), network, address: cleanAddress, fee, received: value - fee}
   })
 
@@ -111,7 +121,7 @@ export function createWalletApi({accountValues, accountHoldings = () => [], pric
     if (mode !== DEMO) throw new ApiError('assets.demoClaim.demoOnly')
     const {symbol, amount, cap} = DEMO_CLAIM
     if ((balancesOf(mode)[symbol] || 0) + amount > cap) throw new ApiError('assets.demoClaim.capReached', {cap: cap.toLocaleString('en-US'), symbol})
-    credit(mode, symbol, amount)
+    trackChanges(mode, 'demoClaim', () => credit(mode, symbol, amount))
     const record = addWalletRecord(mode, 'deposit', {label: 'assets.demoClaim.recordLabel', amount, symbol})
     return {amount, symbol, record: snapshot(record)}
   })
@@ -124,7 +134,7 @@ export function createWalletApi({accountValues, accountHoldings = () => [], pric
     const value = Number(amount)
     if (!Number.isFinite(value) || value < min) throw new ApiError('overlay.amountMinimum', {amount: min})
     if (value > max) throw new ApiError('trade.spotErrorAboveMaxNotional')
-    if (value > (balancesOf(mode)[symbol] || 0) || !debit(mode, symbol, value)) {
+    if (value > (balancesOf(mode)[symbol] || 0) || !trackChanges(mode, kind === 'donate' ? 'donation' : 'withdraw', () => debit(mode, symbol, value))) {
       throw new ApiError(mode === DEMO ? 'assets.withdraw.error.insufficientBalance' : 'overlay.ui.insufficientBalanceDeposit')
     }
     return {amount: value}
@@ -159,11 +169,13 @@ export function createWalletApi({accountValues, accountHoldings = () => [], pric
     const receive = floorTo(value * rate, to)
     if (!(receive > 0)) throw new ApiError('assets.convert.amountTooSmall')
     if (value > (balancesOf(mode)[from] || 0)) throw new ApiError('assets.convert.amountExceeds')
-    if (!debit(mode, from, value)) throw new ApiError('assets.convert.amountExceeds')
-    credit(mode, to, receive)
+    trackChanges(mode, 'flashExchange', () => {
+      if (!debit(mode, from, value)) throw new ApiError('assets.convert.amountExceeds')
+      credit(mode, to, receive)
+    })
     addWalletRecord(mode, 'exchange', {label: {key: 'assets.convert.recordLabel', params: {from, to, receive: String(receive)}}, amount: value, symbol: from})
     return {from, to, amount: value, receive, rate}
   })
 
-  return {getAssetsOverview, getWalletDetail, listWalletRecords, transferFunds, checkWithdrawal, requestWithdrawal, submitDepositVoucher, claimDemoFunds, spendFunds, listFlashAssets, quoteFlashExchange, flashExchange}
+  return {getAssetsOverview, getWalletDetail, listWalletRecords, listAccountChanges, transferFunds, checkWithdrawal, requestWithdrawal, submitDepositVoucher, claimDemoFunds, spendFunds, listFlashAssets, quoteFlashExchange, flashExchange}
 }

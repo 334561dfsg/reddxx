@@ -294,17 +294,8 @@
   "walletLog": {
     "back": "Retour aux actifs",
     "all": "Tout",
-    "filter": "Type d’opération",
+    "filter": "Filtres",
     "time": "Heure",
-    "type": "Type",
-    "amount": "Montant",
-    "state": "Statut",
-    "kinds": {
-      "deposit": "Dépôt",
-      "withdraw": "Retrait",
-      "transfer": "Transfert",
-      "exchange": "Convertir"
-    },
     "status": {
       "pending": "En attente",
       "completed": "Terminé"
@@ -337,5 +328,40 @@
       "pendingReview": "En cours d’examen",
       "redeeming": "Rachat en examen"
     }
+  },
+  "changes": {
+    "role": "Rôle du compte",
+    "type": "Type de mouvement",
+    "account": "Type de compte",
+    "symbol": "Devise",
+    "change": "Montant du mouvement",
+    "balance": "Solde du compte",
+    "types": {
+      "deposit": "Dépôt",
+      "withdraw": "Retrait",
+      "flashExchange": "Échange instantané",
+      "demoClaim": "Obtenir des actifs",
+      "donation": "Don caritatif",
+      "c2cSellFreeze": "Gel vente C2C",
+      "c2cSellUnfreeze": "Dégel vente C2C",
+      "futuresOpen": "Ouverture contrat",
+      "futuresClose": "Clôture contrat",
+      "cancelRefund": "Remboursement d’annulation",
+      "spotBuy": "Achat spot",
+      "spotSell": "Vente spot",
+      "optionsOrder": "Ordre d’options binaires",
+      "optionsSettle": "Règlement d’options binaires",
+      "earnPurchase": "Souscription Earn",
+      "earnRedeem": "Rachat Earn",
+      "quantFundPurchase": "Souscription fonds quant",
+      "quantFundRedeem": "Rachat fonds quant",
+      "quantFundRefund": "Remboursement fonds quant",
+      "aiQuantPurchase": "Souscription stratégie IA",
+      "aiQuantRedeem": "Fin de stratégie IA"
+    },
+    "filterTitle": "Filtrer",
+    "filterActive": "Filtrer ({{count}} définis)",
+    "reset": "Réinitialiser",
+    "apply": "Appliquer"
   }
 }

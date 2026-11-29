@@ -6,6 +6,7 @@ import {c2cQuotes, c2cSellQuotes} from '../utils/c2cQuotes.js'
 import {cancelC2COrder as cancelOrder, createC2COrder as createOrder} from '../utils/c2cState.js'
 import {ApiError, mockCall, snapshot} from './transport.js'
 import {errorKey} from './transport.js'
+import {trackChanges} from '../server/accountChanges.js'
 
 const SERVICE = 'c2c'
 const quotesFor = side => side === 'sell' ? c2cSellQuotes : c2cQuotes
@@ -34,7 +35,7 @@ export const getC2COrder = (id, mode) => mockCall(SERVICE, () => {
 export const createC2COrder = ({mode, side, quoteId, quantity, requestId, payer}) => mockCall(SERVICE, () => {
   const quote = quotesFor(side).find(item => item.id === quoteId)
   if (!quote) throw new ApiError('c2c.error.OTC_LIMIT_EXCEEDED_SINGLE')
-  return snapshot(createOrder(c2cStateFor(mode), {side, quote, quantity, requestId, payer}))
+  return snapshot(trackChanges(mode, 'c2cSellFreeze', () => createOrder(c2cStateFor(mode), {side, quote, quantity, requestId, payer})))
 })
 
 /**
@@ -42,6 +43,6 @@ export const createC2COrder = ({mode, side, quoteId, quantity, requestId, payer}
  * ApiError('notFound') when absent in this mode; 'c2c.error.OTC_ORDER_NOT_OPERABLE' once it is no longer pending.
  */
 export const cancelC2COrder = ({mode, id}) => mockCall(SERVICE, () => {
-  try { return snapshot(cancelOrder(c2cStateFor(mode), id)) }
+  try { return snapshot(trackChanges(mode, 'c2cSellUnfreeze', () => cancelOrder(c2cStateFor(mode), id))) }
   catch (error) { throw new ApiError(error.message) }
 })

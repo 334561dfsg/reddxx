@@ -10,7 +10,8 @@ import {ApiError, mockCall, snapshot} from './transport.js'
 const SERVICE = 'earn'
 
 /** Builds the service over a product catalogue (earn.js binds the localized site catalogue; tests pass raw facts). */
-export function createEarnApi(products) {
+// trackChanges(mode, type, fn): records the command's balance changes in the account change ledger (tests may omit it).
+export function createEarnApi(products, {trackChanges = (mode, type, fn) => fn()} = {}) {
   const productById = id => products.find(product => product.id === id)
   const withProduct = row => ({...row, product: productById(row.productId) || null})
 
@@ -62,7 +63,7 @@ export function createEarnApi(products) {
   const subscribeEarn = ({productId, amount, mode, requestId}) => mockCall(SERVICE, () => {
     const product = productById(productId)
     if (!product) throw new ApiError('notFound')
-    return snapshot(recordEarnSubscription(product, Number(amount), mode, requestId))
+    return snapshot(trackChanges(mode, 'earnPurchase', () => recordEarnSubscription(product, Number(amount), mode, requestId)))
   })
 
   /**
@@ -70,7 +71,7 @@ export function createEarnApi(products) {
    * the original record (idempotent). Failures reject with redemptionQuote() codes, e.g. 'exceedsPrincipal'.
    */
   const redeemEarn = ({holdingId, amount, acknowledgeEarly = false, requestId, mode}) => mockCall(SERVICE, () => {
-    const result = redeemEarnHolding(holdingId, amount, {id: requestId, acknowledgeEarly}, mode)
+    const result = trackChanges(mode, 'earnRedeem', () => redeemEarnHolding(holdingId, amount, {id: requestId, acknowledgeEarly}, mode))
     if (result.error) {
       const {error, ...params} = result
       throw new ApiError(error, params)

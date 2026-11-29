@@ -5,6 +5,7 @@ import {walletOf} from '../mock/ledger.js'
 import {bootAt, clock} from '../mock/clock.js'
 import {strategyState, strategyCommand} from '../platform/strategyClient.js'
 import {isDemo} from '../utils/accountMode.js'
+import {trackChanges} from './accountChanges.js'
 
 // AI strategy data for both account modes.
 // - Catalogue: the listed templates of the strategy Mock (in-page static data seeded like the admin's).
@@ -58,18 +59,19 @@ export const strategyAccountFor = mode => (isReal(mode) ? realAccount() : strate
 
 /** Subscribes in the given mode. 真實 goes to the server (pending review or initialising per admin policy). */
 export async function subscribeFor(mode, product, draft, requestId) {
-  if (!isReal(mode)) { const record = subscribeStrategy(strategyAccounts.demo, product, draft, requestId); record.mode = 'demo'; return record }
+  if (!isReal(mode)) { const record = trackChanges('demo', 'aiQuantPurchase', () => subscribeStrategy(strategyAccounts.demo, product, draft, requestId)); record.mode = 'demo'; return record }
   await strategyCommand('subscribe', {requestId, userId: REAL_USER, templateId: product.templateId, expectedVersion: product.version,
     capital: Number(draft.capital), days: Number(draft.days), takeProfit: Number(draft.takeProfit), stopLoss: Number(draft.stopLoss)})
   return strategyState.value.subscriptions.find(sub => sub.userId === REAL_USER)
 }
 /** Pause / resume / stop one record of the given mode. */
 export async function changeStatusFor(mode, record, kind) {
-  if (!isReal(mode)) return changeStrategyStatus(strategyAccounts.demo, record.id, kind)
+  if (!isReal(mode)) return trackChanges('demo', 'aiQuantRedeem', () => changeStrategyStatus(strategyAccounts.demo, record.id, kind))
   await strategyCommand(kind, {subscriptionId: record.id, userId: REAL_USER})
 }
 
 export const strategyFilters = reactive({style: '', market: '', sort: 'sharpe_desc'})
 /** Completes local demo strategies whose end date has passed (the server settles 真實 ones itself). */
-export const refreshStrategies = () => { completeExpiredStrategies(strategyAccounts.demo, clock.now()) }
-refreshStrategies()
+export const refreshStrategies = () => { trackChanges('demo', 'aiQuantRedeem', () => completeExpiredStrategies(strategyAccounts.demo, clock.now())) }
+// Boot state (before the change ledger's seed): settle what already expired without recording it.
+completeExpiredStrategies(strategyAccounts.demo, clock.now())

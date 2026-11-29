@@ -5,7 +5,7 @@ import LineIcon from './LineIcon.vue'
 // 2026-11-27): an app-style top bar instead — back arrow left, page title centred, pinned to the top — and the site
 // header is hidden while the page is shown (html.nt-has-page-bar). Extra attrs (classes, aria-disabled, click guards)
 // apply to both links, so a busy page blocks back navigation in either form. The optional `action` slot fills the bar's
-// right cell on phones (one 44px icon link, e.g. 充值/提現 → 歷史記錄); desktop pages keep their own in-page link.
+// right cell on phones (one 44px icon link or button, e.g. 充值/提現 → 歷史記錄, 資金記錄 → 篩選); desktop pages keep their own in-page link.
 defineOptions({inheritAttrs:false})
 defineProps({to:{type:[String,Object],required:true},title:{type:String,default:''}})
 onMounted(()=>document.documentElement.classList.add('nt-has-page-bar'))
@@ -39,9 +39,9 @@ onBeforeUnmount(()=>document.documentElement.classList.remove('nt-has-page-bar')
  .nt-page-bar-back{display:grid;place-items:center;width:44px;height:44px;color:#fff;border-radius:var(--nt-radius-panel)}
  .nt-page-bar-back svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
  .nt-page-bar-back:focus-visible{outline:none;background:#ffffff10}
- .nt-page-bar-end>a{display:grid;place-items:center;width:44px;height:44px;color:#fff;border-radius:var(--nt-radius-panel)}
- .nt-page-bar-end>a svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
- .nt-page-bar-end>a:focus-visible{outline:none;background:#ffffff10}
+ .nt-page-bar-end>:is(a,button){position:relative;display:grid;place-items:center;width:44px;height:44px;color:#fff;border-radius:var(--nt-radius-panel)}
+ .nt-page-bar-end>:is(a,button) svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+ .nt-page-bar-end>:is(a,button):focus-visible{outline:none;background:#ffffff10}
  .nt-page-bar-title{overflow:hidden;text-align:center;white-space:nowrap;text-overflow:ellipsis;font-size:16px;line-height:24px;font-weight:600;color:#fff}
 }
 </style>

@@ -294,17 +294,8 @@
   "walletLog": {
     "back": "Zurück zu Vermögen",
     "all": "Alle",
-    "filter": "Eintragstyp",
+    "filter": "Filter",
     "time": "Zeit",
-    "type": "Typ",
-    "amount": "Betrag",
-    "state": "Status",
-    "kinds": {
-      "deposit": "Einzahlung",
-      "withdraw": "Auszahlung",
-      "transfer": "Übertrag",
-      "exchange": "Umwandeln"
-    },
     "status": {
       "pending": "Ausstehend",
       "completed": "Abgeschlossen"
@@ -337,5 +328,40 @@
       "pendingReview": "In Prüfung",
       "redeeming": "Rücknahme in Prüfung"
     }
+  },
+  "changes": {
+    "role": "Kontorolle",
+    "type": "Änderungsart",
+    "account": "Kontotyp",
+    "symbol": "Währung",
+    "change": "Änderungsbetrag",
+    "balance": "Kontostand",
+    "types": {
+      "deposit": "Einzahlung",
+      "withdraw": "Auszahlung",
+      "flashExchange": "Schnelltausch",
+      "demoClaim": "Guthaben erhalten",
+      "donation": "Spende",
+      "c2cSellFreeze": "C2C-Verkauf gesperrt",
+      "c2cSellUnfreeze": "C2C-Verkauf freigegeben",
+      "futuresOpen": "Futures-Eröffnung",
+      "futuresClose": "Futures-Schließung",
+      "cancelRefund": "Stornierungsrückerstattung",
+      "spotBuy": "Spot-Kauf",
+      "spotSell": "Spot-Verkauf",
+      "optionsOrder": "Binäre-Optionen-Auftrag",
+      "optionsSettle": "Binäre-Optionen-Abrechnung",
+      "earnPurchase": "Earn-Zeichnung",
+      "earnRedeem": "Earn-Rücknahme",
+      "quantFundPurchase": "Quant-Fonds-Zeichnung",
+      "quantFundRedeem": "Quant-Fonds-Rücknahme",
+      "quantFundRefund": "Quant-Fonds-Rückerstattung",
+      "aiQuantPurchase": "KI-Strategie-Zeichnung",
+      "aiQuantRedeem": "KI-Strategie beendet"
+    },
+    "filterTitle": "Filtern",
+    "filterActive": "Filtern ({{count}} gesetzt)",
+    "reset": "Zurücksetzen",
+    "apply": "Anwenden"
   }
 }

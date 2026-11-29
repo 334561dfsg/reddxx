@@ -294,17 +294,8 @@
   "walletLog": {
     "back": "資産へ戻る",
     "all": "すべて",
-    "filter": "記録の種類",
+    "filter": "絞り込み",
     "time": "時刻",
-    "type": "タイプ",
-    "amount": "数量",
-    "state": "状態",
-    "kinds": {
-      "deposit": "入金",
-      "withdraw": "出金",
-      "transfer": "振替",
-      "exchange": "コンバート"
-    },
     "status": {
       "pending": "処理中",
       "completed": "完了"
@@ -337,5 +328,40 @@
       "pendingReview": "審査中",
       "redeeming": "償還審査中"
     }
+  },
+  "changes": {
+    "role": "口座区分",
+    "type": "変動種別",
+    "account": "口座種別",
+    "symbol": "通貨",
+    "change": "変動数量",
+    "balance": "口座残高",
+    "types": {
+      "deposit": "入金",
+      "withdraw": "出金",
+      "flashExchange": "クイック交換",
+      "demoClaim": "資産を受け取る",
+      "donation": "チャリティー寄付",
+      "c2cSellFreeze": "C2C 売却凍結",
+      "c2cSellUnfreeze": "C2C 売却凍結解除",
+      "futuresOpen": "先物新規",
+      "futuresClose": "先物決済",
+      "cancelRefund": "取消返金",
+      "spotBuy": "現物買い",
+      "spotSell": "現物売り",
+      "optionsOrder": "バイナリーオプション注文",
+      "optionsSettle": "バイナリーオプション決済",
+      "earnPurchase": "資産運用の申込",
+      "earnRedeem": "資産運用の償還",
+      "quantFundPurchase": "クオンツファンド申込",
+      "quantFundRedeem": "クオンツファンド償還",
+      "quantFundRefund": "クオンツファンド申込返金",
+      "aiQuantPurchase": "AI 戦略の申込",
+      "aiQuantRedeem": "AI 戦略の終了"
+    },
+    "filterTitle": "絞り込み",
+    "filterActive": "絞り込み（{{count}} 件設定中）",
+    "reset": "リセット",
+    "apply": "適用"
   }
 }
