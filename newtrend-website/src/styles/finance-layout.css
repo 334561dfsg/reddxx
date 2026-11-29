@@ -42,7 +42,6 @@
 }
 #main-content .finance-overview .loan-market-hero { position: relative; }
 #main-content .finance-overview .loan-market-mine { margin: 0; }
-#main-content .finance-overview .finance-heading .earn-chips { margin: 0; }
 /* These parents already supply the common section spacing (source: 40px between major blocks). */
 #main-content .finance-overview :is(.loan-module, .loan-portfolio) { gap: 40px; }
 #main-content .finance-overview :is(.loan-module, .loan-portfolio) > .finance-heading { margin-bottom: 0; }
