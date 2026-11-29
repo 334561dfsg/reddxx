@@ -6,6 +6,9 @@
 // Password reset (user decision, 2026-11-28): the account is found by email, phone (dial code + number) or
 // username, and the code always goes to the account's bound email, shown masked. Unknown accounts and accounts
 // without a bound email get their own errors (user decision, 2026-11-28: both are shown, the demo needs them). Nothing is emailed: the demo code is DEMO_RESET_CODE.
+// The 安全郵箱 (user decision 2026-11-29): login, register and the demo wallet connect return the account's contacts
+// so the profile shows them; an account without an email (phone, username or wallet sign-in) binds one with bindEmail,
+// which rejects an address another account already uses.
 // State is in memory only and resets on reload.
 import {ApiError, mockCall} from './transport.js'
 import {clock} from '../mock/clock.js'
@@ -39,6 +42,7 @@ export function maskEmail(email) {
 export function createAuthApi({accounts = SEED_ACCOUNTS, now = () => clock.now()} = {}) {
   const store = accounts.map(account => ({password: DEMO_PASSWORD, ...account, failures: 0, lockedUntil: 0}))
   const tickets = new Map(), lastSent = new Map()
+  const profile = account => ({id: account.id, username: account.username || '', email: account.email || '', dial: account.dial || '', phone: account.phone || ''})
   let sequence = 0
 
   function find({method, identifier, dial}) {
@@ -77,7 +81,7 @@ export function createAuthApi({accounts = SEED_ACCOUNTS, now = () => clock.now()
       throw new ApiError('auth.loginFail.wrongPassword', {count: MAX_LOGIN_ATTEMPTS - account.failures})
     }
     account.failures = 0
-    return {id: account.id, username: account.username || ''}
+    return profile(account)
   })
 
   /** Creates an account for the email, phone or username; the new account can log in and reset right away. */
@@ -93,7 +97,36 @@ export function createAuthApi({accounts = SEED_ACCOUNTS, now = () => clock.now()
     else if (request.method === 'phone') Object.assign(created, {dial: request.dial, phone: value.replace(/[\s-]/g, '')})
     else created.username = value
     store.push(created)
-    return {id: created.id}
+    return profile(created)
+  })
+
+  /** Demo wallet connect: signs in the wallet account (wallet_…, no email until one is bound). */
+  const walletLogin = () => mockCall(SERVICE, () => {
+    let account = store.find(a => a.wallet)
+    if (!account) store.push(account = {id: `U${2000 + store.length}`, wallet: true, email: '', dial: '', phone: '', username: 'wallet_1ee48ca1', password: '', failures: 0, lockedUntil: 0})
+    return profile(account)
+  })
+
+  function emailTarget({accountId, email = ''}) {
+    const account = store.find(a => a.id === accountId)
+    if (!account) throw new ApiError('auth.reset.accountNotFound')
+    const value = String(email).trim()
+    if (!EMAIL.test(value)) throw new ApiError('profile.bindEmailPage.invalidEmail')
+    if (account.email && account.email.toLowerCase() === value.toLowerCase()) throw new ApiError('profile.bindEmailPage.sameAsCurrentEmail')
+    if (store.some(a => a !== account && a.email && a.email.toLowerCase() === value.toLowerCase())) throw new ApiError('profile.bindEmailPage.emailAlreadyTaken')
+    return {account, value}
+  }
+  /** POST /account/email/code {accountId, email} — checks the address before the (simulated) code is sent. */
+  const checkBindEmail = request => mockCall(SERVICE, () => { emailTarget(request || {}); return {sent: true} })
+  /**
+   * POST /account/email {accountId, email, code} — binds or changes the account's 安全郵箱 after the demo code.
+   * Rejects an invalid address, the current one, one another account uses, a wrong code or an unknown account.
+   */
+  const bindEmail = ({code = '', ...request} = {}) => mockCall(SERVICE, () => {
+    const {account, value} = emailTarget(request)
+    if (code !== DEMO_RESET_CODE) throw new ApiError('profile.bindEmailPage.invalidVerificationCode')
+    account.email = value
+    return profile(account)
   })
 
   /** Sends (simulates) a code to the bound email. Returns {ticket, maskedEmail, resendIn} or a coded error. */
@@ -130,5 +163,5 @@ export function createAuthApi({accounts = SEED_ACCOUNTS, now = () => clock.now()
   /** Test hook: the stored password of an account. */
   const passwordOf = id => store.find(account => account.id === id)?.password
 
-  return {registerAccount, loginWithPassword, requestResetCode, resetPassword, passwordOf}
+  return {registerAccount, loginWithPassword, walletLogin, checkBindEmail, bindEmail, requestResetCode, resetPassword, passwordOf}
 }

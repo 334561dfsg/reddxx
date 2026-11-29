@@ -4,6 +4,8 @@ import {message} from 'ant-design-vue'
 import {t} from '../../i18n'
 import {path} from '../../data'
 import {login} from '../../session'
+import {signInAs} from '../../account'
+import {walletLogin} from '../../api/auth.js'
 import {WALLETS, walletLink} from '../../utils/walletLinks.js'
 // Connect-wallet dialog body: a radio list of wallet apps (check mark on the chosen one), 確認 opens the site in
 // that wallet's DApp browser, 複製 copies the site link; the local demo connection stays below (user request,
@@ -21,7 +23,13 @@ async function copyLink() {
   try { await navigator.clipboard.writeText(siteUrl()); message.success(t('overlay.wallet.linkCopied')) }
   catch { message.error(t('common.copyFailed')) }
 }
-function connectDemo() {
+// The demo wallet account has no 安全郵箱 until the user binds one (user decision 2026-11-29).
+let connecting = false
+async function connectDemo() {
+  if (connecting) return
+  connecting = true
+  try { signInAs(await walletLogin()) }
+  catch { connecting = false; return message.error(t('common.loadFailed')) }
   login()
   emit('close', () => message.success(t('overlay.ui.localDemoAccountConnected')))
 }

@@ -1,6 +1,7 @@
 <script setup>
 // Login / register form of the auth page (/login, /register): method tabs, fields and the auth-mock call; failures
-// are toasts per attempt. Emits `success` once the account is accepted (the page signs in and follows ?redirect).
+// are toasts per attempt. Emits `success` with the account's profile (id, username, contacts) once it is accepted;
+// the page signs in as it and follows ?redirect.
 import {computed,ref,useId} from 'vue'
 import {message} from 'ant-design-vue'
 import {path} from '../../data'
@@ -19,11 +20,12 @@ async function submit(){
  if(busy.value)return
  busy.value=true
  const request={method:AUTH_METHODS[tab.value],identifier:identifier.value,dial:DIAL_CODES.find(entry=>entry.iso===dialIso.value)?.dial,password:password.value}
- try{await (props.mode==='register'?registerAccount:loginWithPassword)(request)}
+ let profile
+ try{profile=await (props.mode==='register'?registerAccount:loginWithPassword)(request)}
  catch(cause){message.error(t(errorKey(cause),cause?.params||{}));return}
  finally{busy.value=false}
  password.value=''
- emit('success')
+ emit('success',profile)
 }
 </script>
 <template>

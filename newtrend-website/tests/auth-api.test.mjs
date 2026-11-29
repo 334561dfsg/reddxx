@@ -62,7 +62,7 @@ test('login reports unknown accounts, wrong passwords with attempts left, and lo
   await assert.rejects(login('x', {method: 'username', identifier: 'ghost'}), {code: 'auth.loginFail.accountNotFound'})
   await assert.rejects(login('x', {method: 'phone', dial: '+1', identifier: '3333333'}), {code: 'auth.loginFail.accountNotFound'})
   await assert.rejects(login(''), {code: 'auth.enterPassword'})
-  assert.deepEqual(await login(DEMO_PASSWORD, {method: 'email', identifier: 'ALICE.chen@newquant.test'}), {id: 'U1002', username: 'alice'})
+  assert.deepEqual(await login(DEMO_PASSWORD, {method: 'email', identifier: 'ALICE.chen@newquant.test'}), {id: 'U1002', username: 'alice', email: 'alice.chen@newquant.test', dial: '+886', phone: '912345678'})
   assert.equal((await login(DEMO_PASSWORD, {method: 'phone', dial: '+886', identifier: '912345678'})).id, 'U1002')
   for (let left = MAX_LOGIN_ATTEMPTS - 1; left > 0; left--) await assert.rejects(login('wrong'), {code: 'auth.loginFail.wrongPassword', params: {count: left}})
   await assert.rejects(login('wrong'), {code: 'auth.loginFail.locked', params: {minutes: 15}})
@@ -98,4 +98,24 @@ test('register reports taken identifiers, username format and short passwords; t
   await assert.rejects(api.requestResetCode({method: 'username', identifier: 'fresh_user'}), {code: 'auth.reset.noBoundEmail'})
   await api.registerAccount({method: 'phone', dial: '+44', identifier: '7700900123', password: 'secret1'})
   assert.ok(await api.loginWithPassword({method: 'phone', dial: '+44', identifier: '7700 900123', password: 'secret1'}))
+})
+
+test('accounts without an email bind a 安全郵箱 once; taken, same, invalid addresses and wrong codes are rejected', async () => {
+  const api = createAuthApi()
+  const nomail = await api.loginWithPassword({method: 'username', identifier: 'nomail', password: DEMO_PASSWORD})
+  assert.equal(nomail.email, '')
+  await assert.rejects(api.checkBindEmail({accountId: nomail.id, email: 'bad'}), {code: 'profile.bindEmailPage.invalidEmail'})
+  await assert.rejects(api.checkBindEmail({accountId: nomail.id, email: 'Alice.Chen@newquant.test'}), {code: 'profile.bindEmailPage.emailAlreadyTaken'})
+  assert.ok(await api.checkBindEmail({accountId: nomail.id, email: 'me@newquant.test'}))
+  await assert.rejects(api.bindEmail({accountId: nomail.id, email: 'me@newquant.test', code: '000000'}), {code: 'profile.bindEmailPage.invalidVerificationCode'})
+  assert.equal((await api.bindEmail({accountId: nomail.id, email: 'me@newquant.test', code: DEMO_RESET_CODE})).email, 'me@newquant.test')
+  await assert.rejects(api.checkBindEmail({accountId: nomail.id, email: 'me@newquant.test'}), {code: 'profile.bindEmailPage.sameAsCurrentEmail'})
+  // The bound email now works for login and password reset.
+  assert.equal((await api.loginWithPassword({method: 'email', identifier: 'me@newquant.test', password: DEMO_PASSWORD})).id, nomail.id)
+  assert.equal((await api.requestResetCode({method: 'username', identifier: 'nomail'})).maskedEmail, 'm***@newquant.test')
+  // The demo wallet account starts without an email and is the same account on every connect.
+  const wallet = await api.walletLogin()
+  assert.equal(wallet.email, '')
+  assert.equal((await api.walletLogin()).id, wallet.id)
+  await assert.rejects(api.bindEmail({accountId: 'U9999', email: 'x@newquant.test', code: DEMO_RESET_CODE}), {code: 'auth.reset.accountNotFound'})
 })

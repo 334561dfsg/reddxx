@@ -4,6 +4,7 @@ import {message} from 'ant-design-vue'
 import {useRoute,useRouter} from 'vue-router'
 import {path} from '../data'
 import {login,openModal} from '../session'
+import {signInAs} from '../account'
 import {t} from '../i18n'
 import Icon from '../components/Icon.vue'
 import LoginForm from '../components/auth/LoginForm.vue'
@@ -20,9 +21,9 @@ const mode=computed(()=>route.params.auth),title=computed(()=>mode.value==='regi
 const resetTabs=authTabs(),resetTab=ref(resetTabs[0])
 // The redirect query survives switching between login and register.
 const other=computed(()=>({path:path(mode.value==='register'?'/login':'/register'),query:route.query.redirect?{redirect:route.query.redirect}:{}}))
-function done(){
+function done(profile){
  if(mode.value==='register')message.success(t('auth.registerSuccess'))
- login();router.push(safeRedirect(route.query.redirect)||path('/assets'))
+ signInAs(profile);login();router.push(safeRedirect(route.query.redirect)||path('/assets'))
 }
 // Form first in source order (user request, 2026-11-28): phones show it before the intro; wide screens keep the
 // intro on the left through grid placement.

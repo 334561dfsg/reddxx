@@ -35,6 +35,6 @@ const openMfa = () => openModal('authenticator', mfa.data.value?.enabled ? 'prof
 </section>
 
 <section class="pf-card pf-list">
- <RouterLink class="pf-row" :to="path('/bind-email')"><LineIcon name="mail"/><span class="pf-row-label">{{ $t('profile.center.security.securityEmail') }}</span><span class="pf-row-value">{{ account.email || $t('profile.center.security.notBound') }}</span><LineIcon name="chevron-right" class="pf-chev"/></RouterLink>
+ <RouterLink class="pf-row" :to="path('/bind-email')"><LineIcon name="mail"/><span class="pf-row-label">{{ $t('profile.center.security.securityEmail') }}</span><span class="pf-row-value"><template v-if="account.email">{{ account.email }}</template><template v-else><span class="pf-dot warn" aria-hidden="true"></span>{{ $t('profile.center.security.notBound') }}</template></span><LineIcon name="chevron-right" class="pf-chev"/></RouterLink>
 </section>
 </template>
