@@ -53,14 +53,6 @@
       "action": "Action"
     }
   },
-  "hero": {
-    "subtitle": "AI Quant",
-    "title": "La puissance quantitative pour chaque trader.",
-    "description": "Des centaines de stratégies pilotées par l'IA, des paramètres de risque transparents et un contrôle total sur chaque décision. Abonnez-vous à un modèle, fixez vos limites et laissez les mathématiques faire le gros du travail.",
-    "browseStrategies": "Parcourir les stratégies",
-    "howItWorks": "Comment ça marche",
-    "modelsRunning": "Modèles en cours · 24/7"
-  },
   "howItWorks": {
     "title": "Comment fonctionne AI Quant",
     "description": "Un bref aperçu de la façon dont les stratégies sont conçues, backtestées et exécutées.",

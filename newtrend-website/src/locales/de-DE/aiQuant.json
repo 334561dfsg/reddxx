@@ -53,14 +53,6 @@
       "action": "Aktion"
     }
   },
-  "hero": {
-    "subtitle": "KI-Quant",
-    "title": "Quant-Power für jeden Trader.",
-    "description": "Hunderte KI-gestützte Strategien, transparente Risikoparameter und volle Kontrolle über jede Entscheidung. Abonnieren Sie eine Vorlage, legen Sie Ihre Grenzen fest und lassen Sie die Mathematik die Arbeit machen.",
-    "browseStrategies": "Strategien durchsuchen",
-    "howItWorks": "So funktioniert es",
-    "modelsRunning": "Modelle laufen · rund um die Uhr"
-  },
   "howItWorks": {
     "title": "So funktioniert KI-Quant",
     "description": "Eine kurze Übersicht, wie Strategien erstellt, getestet und ausgeführt werden.",

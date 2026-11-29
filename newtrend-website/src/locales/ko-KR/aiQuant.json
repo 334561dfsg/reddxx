@@ -53,14 +53,6 @@
       "action": "작업"
     }
   },
-  "hero": {
-    "subtitle": "AI 퀀트",
-    "title": "모든 트레이더를 위한 퀀트 파워.",
-    "description": "수백 개의 AI 기반 전략, 투명한 리스크 파라미터, 그리고 모든 의사결정에 대한 완전한 통제. 템플릿을 구독하고 한도를 설정한 뒤 수학이 무거운 일을 처리하도록 맡기세요.",
-    "browseStrategies": "전략 둘러보기",
-    "howItWorks": "작동 방식",
-    "modelsRunning": "모델 실행 중 · 연중무휴"
-  },
   "howItWorks": {
     "title": "AI 퀀트 작동 방식",
     "description": "전략이 구축되고 백테스트되며 실행되는 방식에 대한 간단한 안내입니다.",

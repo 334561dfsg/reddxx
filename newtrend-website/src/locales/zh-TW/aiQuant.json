@@ -53,14 +53,6 @@
       "action": "操作"
     }
   },
-  "hero": {
-    "subtitle": "AI 量化",
-    "title": "把量化能力交給每一位交易者。",
-    "description": "上百套 AI 策略，風控參數透明，每一步決策仍由你掌控。訂閱模板、設定上限，讓演算法處理繁重的計算。",
-    "browseStrategies": "瀏覽策略",
-    "howItWorks": "運作機制",
-    "modelsRunning": "模型運行中 · 24/7"
-  },
   "howItWorks": {
     "title": "AI 量化運作機制",
     "description": "用一段短片帶你了解策略如何構建、回測與運行。",

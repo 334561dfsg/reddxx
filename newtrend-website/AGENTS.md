@@ -379,7 +379,7 @@ Site-wide (extended from Finance / AI Quant the same day): 安全郵箱 binding,
 
 ## AI strategy page hero (user decision, 2026-11-29)
 
-`/ai-quant/strategy` (`pages/Strategy.vue`) shows the hero copy and 瀏覽策略 only: no 運行中 / 夏普中位數 stat cards.
+`/ai-quant/strategy` (`pages/Strategy.vue`) has no hero at all (title, description, 瀏覽策略, chart and stat cards removed): it opens on 今日精選 below the section switch, with a visually hidden 策略模板 h1.
 
 ## Earn products page header (user decision, 2026-11-29)
 

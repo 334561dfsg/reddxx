@@ -13,7 +13,7 @@
 /* Page titles, kickers and leads */
 #main-content#main-content :is(.strategy-page,.quant-page.quant-sub) h1{margin:0;font-size:30px;line-height:38px;font-weight:600}
 #main-content#main-content :is(.strategy-page,.quant-page.quant-sub) :is(.strategy-eyebrow,.qf-hero-eyebrow,.my-strategies-head>span,.strategy-stats-head>span){margin:0 0 8px;font-family:var(--nt-font-body);font-size:12px;line-height:18px;font-weight:500;text-transform:none}
-#main-content#main-content :is(.strategy-page,.quant-page.quant-sub) :is(.strategy-hero-description,.qf-hero-copy>p,.qf-positions-head>p,.qf-interest-head>p,.strategy-section-description){margin-top:8px;font-size:14px;line-height:22px}
+#main-content#main-content :is(.strategy-page,.quant-page.quant-sub) :is(.qf-hero-copy>p,.qf-positions-head>p,.qf-interest-head>p,.strategy-section-description){margin-top:8px;font-size:14px;line-height:22px}
 #main-content#main-content .strategy-page h2,#main-content#main-content .quant-page.quant-sub .qf-more h2{font-size:20px;line-height:28px;font-weight:600}
 
 /* Numbers use the mono face */
@@ -36,12 +36,6 @@
 /* Strategy page on phones (user decision): drop the hero copy (eyebrow, title, lead, browse action) so the stats and
    strategies come first; the title stays as a visually hidden page heading. */
 @media(max-width:767px){
- #main-content#main-content .strategy-page .strategy-hero-grid :is(.strategy-eyebrow,.strategy-hero-description,.strategy-hero-actions){display:none}
- #main-content#main-content .strategy-page .strategy-hero-grid h1{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
- #main-content#main-content .strategy-page .strategy-hero-section{padding:0}
- #main-content#main-content .strategy-page .strategy-hero-grid{gap:0}
- /* The decorative model chart is desktop-only. */
- #main-content#main-content .strategy-page .strategy-hero-chart{display:none}
  #main-content#main-content .strategy-page :is(.strategy-featured-section,.strategy-catalog-section){padding:16px 0 24px}
  #main-content#main-content .strategy-page .strategy-section-description{margin-bottom:16px}
 }
