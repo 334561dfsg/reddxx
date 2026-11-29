@@ -59,13 +59,7 @@
     "description": "수백 개의 AI 기반 전략, 투명한 리스크 파라미터, 그리고 모든 의사결정에 대한 완전한 통제. 템플릿을 구독하고 한도를 설정한 뒤 수학이 무거운 일을 처리하도록 맡기세요.",
     "browseStrategies": "전략 둘러보기",
     "howItWorks": "작동 방식",
-    "modelsRunning": "모델 실행 중 · 연중무휴",
-    "statActive": "활성",
-    "statActiveSub": "현재 실행 중인 전략",
-    "statActiveFallback": "이용 가능한 템플릿",
-    "statActiveFallbackSub": "구독 가능한 전략 수",
-    "statAvgSharpe": "중앙값 샤프 지수",
-    "statAvgSharpeSub": "등록된 템플릿 전체 기준"
+    "modelsRunning": "모델 실행 중 · 연중무휴"
   },
   "howItWorks": {
     "title": "AI 퀀트 작동 방식",

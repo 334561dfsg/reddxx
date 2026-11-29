@@ -59,13 +59,7 @@
     "description": "上百套 AI 策略，風控參數透明，每一步決策仍由你掌控。訂閱模板、設定上限，讓演算法處理繁重的計算。",
     "browseStrategies": "瀏覽策略",
     "howItWorks": "運作機制",
-    "modelsRunning": "模型運行中 · 24/7",
-    "statActive": "運行中",
-    "statActiveSub": "當前運行的策略數量",
-    "statActiveFallback": "可用模板",
-    "statActiveFallbackSub": "可訂閱的策略模板數量",
-    "statAvgSharpe": "夏普中位數",
-    "statAvgSharpeSub": "全部已上架模板綜合"
+    "modelsRunning": "模型運行中 · 24/7"
   },
   "howItWorks": {
     "title": "AI 量化運作機制",

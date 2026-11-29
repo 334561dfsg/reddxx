@@ -59,13 +59,7 @@
     "description": "Hundreds of AI-backed strategies, transparent risk parameters, and full control over every decision. Subscribe to a template, set your limits, and let the math do the heavy lifting.",
     "browseStrategies": "Browse strategies",
     "howItWorks": "How it works",
-    "modelsRunning": "Models running · 24/7",
-    "statActive": "Active",
-    "statActiveSub": "Strategies running right now",
-    "statActiveFallback": "Templates available",
-    "statActiveFallbackSub": "Strategies ready to subscribe",
-    "statAvgSharpe": "Median Sharpe",
-    "statAvgSharpeSub": "Across all listed templates"
+    "modelsRunning": "Models running · 24/7"
   },
   "howItWorks": {
     "title": "How AI Quant works",

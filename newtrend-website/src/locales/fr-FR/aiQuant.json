@@ -59,13 +59,7 @@
     "description": "Des centaines de stratégies pilotées par l'IA, des paramètres de risque transparents et un contrôle total sur chaque décision. Abonnez-vous à un modèle, fixez vos limites et laissez les mathématiques faire le gros du travail.",
     "browseStrategies": "Parcourir les stratégies",
     "howItWorks": "Comment ça marche",
-    "modelsRunning": "Modèles en cours · 24/7",
-    "statActive": "Actives",
-    "statActiveSub": "Stratégies en cours d'exécution",
-    "statActiveFallback": "Modèles disponibles",
-    "statActiveFallbackSub": "Stratégies prêtes à souscrire",
-    "statAvgSharpe": "Sharpe médian",
-    "statAvgSharpeSub": "Sur tous les modèles répertoriés"
+    "modelsRunning": "Modèles en cours · 24/7"
   },
   "howItWorks": {
     "title": "Comment fonctionne AI Quant",

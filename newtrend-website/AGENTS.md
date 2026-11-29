@@ -377,6 +377,10 @@ Site-wide (extended from Finance / AI Quant the same day): 安全郵箱 binding,
 
 理財, 借貸, C2C, AI 策略 and 量化基金 forms never disable a submit (or helper such as 最大) because input is empty, invalid or an agreement/risk box is unticked. The button stays clickable and the submit handler reports the first problem by toast (FeedbackToast state inside the form re-announces on every submit; imperative `message.error` elsewhere), keeping `aria-invalid`. Buttons may still be disabled while busy/closing or for a finished or business state (sold out, settled, not redeemable). One exception (user decision 2026-11-29): the C2C order submit stays disabled until 我已閱讀並同意《C2C 交易協議》 is ticked. Clicking while the balance is still loading toasts 載入中 / 載入失敗 (and retries). The shared Overlay footer has no `requiresValid` option; `tests/conventions.test.mjs` enforces both rules.
 
+## AI strategy page hero (user decision, 2026-11-29)
+
+`/ai-quant/strategy` (`pages/Strategy.vue`) shows the hero copy and 瀏覽策略 only: no 運行中 / 夏普中位數 stat cards.
+
 ## Earn products page header (user decision, 2026-11-29)
 
 `/earn/simple` (`components/earn/EarnCatalog.vue`) opens with the title copy only (eyebrow, 理財中心, description): no holdings summary card (總持倉估值 / 本金 / 應計收益 / 累計收益 / 預估每日收益 — 我的理財 shows these) and no 日利率最高 / 活期 & 定期 chips. In 我的理財 holdings, a fixed-term product without early redemption shows only the disabled 贖回 button: its 此產品不支援提前贖回 reason is screen-reader only (user decision 2026-11-29); the 贖回中 hint stays visible. 我的借貸 (`LendingPortfolio.vue`) has no 申請借款 button beside the status tabs (user decision 2026-11-29); new loans start from the 借貸 market, and the empty state keeps its 申請借款 link. The 借貸 market header has no 我的借貸 link either (user decision 2026-11-29): the channel switch at the top already holds 我的借貸. 我的借貸 shows one 待還本息 in USDT (lending is USDT-only); a row or phone card opens the loan detail (desktop keeps a light 詳情 › link, phones show a chevron and no button row). The loan detail's 取消申請 / 還款 live in a bar after the Earn detail bar (`.loan-detail-action`, sticky on desktop, `.nt-float-bar` on phones) with the debt and available balance.

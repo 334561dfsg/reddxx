@@ -40,8 +40,6 @@
  #main-content#main-content .strategy-page .strategy-hero-grid h1{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
  #main-content#main-content .strategy-page .strategy-hero-section{padding:0}
  #main-content#main-content .strategy-page .strategy-hero-grid{gap:0}
- /* The hero stats are not needed on phones either (user decision): the page opens on today's picks. */
- #main-content#main-content .strategy-page .strategy-stats{display:none}
  /* The decorative model chart is desktop-only. */
  #main-content#main-content .strategy-page .strategy-hero-chart{display:none}
  #main-content#main-content .strategy-page :is(.strategy-featured-section,.strategy-catalog-section){padding:16px 0 24px}

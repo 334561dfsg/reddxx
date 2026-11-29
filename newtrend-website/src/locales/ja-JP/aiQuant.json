@@ -59,13 +59,7 @@
     "description": "数百のAI搭載ストラテジー、透明性の高いリスクパラメータ、そしてあらゆる意思決定を完全にコントロール。テンプレートを購読し、上限を設定して、計算に重労働を任せましょう。",
     "browseStrategies": "ストラテジーを見る",
     "howItWorks": "仕組み",
-    "modelsRunning": "稼働中のモデル · 24/7",
-    "statActive": "稼働中",
-    "statActiveSub": "現在稼働中のストラテジー",
-    "statActiveFallback": "利用可能なテンプレート",
-    "statActiveFallbackSub": "購読可能なストラテジー数",
-    "statAvgSharpe": "シャープレシオ中央値",
-    "statAvgSharpeSub": "掲載テンプレート全体の中央値"
+    "modelsRunning": "稼働中のモデル · 24/7"
   },
   "howItWorks": {
     "title": "AIクオントの仕組み",

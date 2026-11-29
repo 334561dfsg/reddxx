@@ -59,13 +59,7 @@
     "description": "Hunderte KI-gestützte Strategien, transparente Risikoparameter und volle Kontrolle über jede Entscheidung. Abonnieren Sie eine Vorlage, legen Sie Ihre Grenzen fest und lassen Sie die Mathematik die Arbeit machen.",
     "browseStrategies": "Strategien durchsuchen",
     "howItWorks": "So funktioniert es",
-    "modelsRunning": "Modelle laufen · rund um die Uhr",
-    "statActive": "Aktiv",
-    "statActiveSub": "Aktuell laufende Strategien",
-    "statActiveFallback": "Verfügbare Vorlagen",
-    "statActiveFallbackSub": "Abonnierbare Strategien",
-    "statAvgSharpe": "Median-Sharpe",
-    "statAvgSharpeSub": "Über alle gelisteten Vorlagen"
+    "modelsRunning": "Modelle laufen · rund um die Uhr"
   },
   "howItWorks": {
     "title": "So funktioniert KI-Quant",
