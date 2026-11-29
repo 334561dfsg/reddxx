@@ -1,7 +1,8 @@
 <script setup>
+import { message } from 'ant-design-vue'
 import { VERIFICATION_LEVEL, VERIFICATION_STATUS } from '../../../constants/verification'
 
-defineProps({
+const props = defineProps({
   visible: { type: Boolean, default: false },
   selectedAudit: { type: Object, default: null },
   statusConfig: { type: Object, default: () => ({}) },
@@ -18,6 +19,12 @@ defineProps({
 })
 
 const emit = defineEmits(['close', 'start-action', 'submit', 'cancel-action', 'update:note', 'preview'])
+// 通过 stays clickable (user decision 2026-11-29: no input-based disabling); with missing documents marked it explains
+// by toast that the audit needs 要求补件 or 拒绝 instead.
+function startApprove() {
+  if (props.selectedMissingDocs.length > 0) return message.error('已标记缺失材料，不能直接通过，请选择要求补件或拒绝')
+  emit('start-action', 'approve')
+}
 </script>
 
 <template>
@@ -132,7 +139,7 @@ const emit = defineEmits(['close', 'start-action', 'submit', 'cancel-action', 'u
       >
         <h4 class="mb-3 text-sm font-semibold text-gray-900">审核决策</h4>
         <div v-if="!auditAction" class="flex space-x-3">
-          <button :disabled="selectedMissingDocs.length > 0" class="flex-1 rounded-lg bg-emerald-600 px-4 py-2 text-white transition-colors hover:bg-emerald-700 disabled:cursor-not-allowed disabled:bg-emerald-300" @click="emit('start-action', 'approve')">通过</button>
+          <button class="flex-1 rounded-lg bg-emerald-600 px-4 py-2 text-white transition-colors hover:bg-emerald-700 disabled:cursor-not-allowed disabled:bg-emerald-300" @click="startApprove">通过</button>
           <button class="flex-1 rounded-lg bg-amber-600 px-4 py-2 text-white transition-colors hover:bg-amber-700" @click="emit('start-action', 'resubmit')">要求补件</button>
           <button class="flex-1 rounded-lg bg-rose-600 px-4 py-2 text-white transition-colors hover:bg-rose-700" @click="emit('start-action', 'reject')">拒绝</button>
         </div>

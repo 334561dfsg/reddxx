@@ -21,7 +21,8 @@
     "daysLater": " jours plus tard",
     "demoCompletedNoRealTransactionWasSent": "Démo terminée. Aucune transaction réelle envoyée.",
     "localInterfaceDemoNotConnectedToTheOriginalAccount": "Démo locale sans connexion aux comptes du site original.",
-    "confirmOrder": "Confirmer l’ordre"
+    "confirmOrder": "Confirmer l’ordre",
+    "emptyMessage": "Saisissez un message ou ajoutez une pièce jointe."
   },
   "amountMinimum": "Saisissez un montant valide d’au moins {{amount}}.",
   "wallet": {

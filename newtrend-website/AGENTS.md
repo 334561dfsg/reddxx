@@ -365,7 +365,11 @@ Transfer is a dialog (`components/overlay/AssetTransfer.vue`, Overlay type `tran
 `/withdraw` matches newtrendcapital.com/zh-TW/withdraw (measured at 1918px, positions identical): shared 1152px `.deposit-page` shell and top links; 可用餘額 card (44px lime icon, 18/28 value); two columns `minmax(0,1fr) 380px` gap 32 — coin and network pill Selects (network shows code + name without the deposit dot), address input with 粘貼 (and a clear ×), amount input with unit + 最大; right: 合計扣除 / 手續費 / 實際到帳 card and the 安全提示 card; full-width lime pill submit. Styles in `styles/withdraw-fidelity.css` (`.wd-` prefix). Coins, networks, withdraw fees (0, as on the reference) and address formats live in `mock/chains.js`, shared with deposit and the wallet service. The API validates network, address format, amount and balance and locks the amount (pending record); feedback is toast-only. Nothing is ever sent on-chain.
 
 
-## Form validation by toast in Finance and AI Quant (user decision, 2026-11-29)
+## Form validation by toast (user decision, 2026-11-29)
+
+Site-wide (extended from Finance / AI Quant the same day): 安全郵箱 binding, 公益 donation, 閃兌 / 劃轉 helpers (全部, 互換) and 客服 send also stay clickable and explain empty or invalid input by toast. The rules below apply to every page.
+
+### Finance and AI Quant
 
 理財, 借貸, C2C, AI 策略 and 量化基金 forms never disable a submit (or helper such as 最大) because input is empty, invalid or an agreement/risk box is unticked. The button stays clickable and the submit handler reports the first problem by toast (FeedbackToast state inside the form re-announces on every submit; imperative `message.error` elsewhere), keeping `aria-invalid`. Buttons may still be disabled while busy/closing or for a finished or business state (sold out, settled, not redeemable). One exception (user decision 2026-11-29): the C2C order submit stays disabled until 我已閱讀並同意《C2C 交易協議》 is ticked. Clicking while the balance is still loading toasts 載入中 / 載入失敗 (and retries). The shared Overlay footer has no `requiresValid` option; `tests/conventions.test.mjs` enforces both rules.
 

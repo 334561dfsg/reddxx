@@ -1,4 +1,5 @@
 <script setup>
+import { message } from 'ant-design-vue'
 import { ref, computed } from 'vue'
 import {
 	LIQUIDITY_LOCKED_OP_ACTION,
@@ -129,7 +130,9 @@ function formatYieldLogTime() {
 	return `${get('year')}-${get('month')}-${get('day')} ${get('hour')}:${get('minute')}:${get('second')}`
 }
 
+// Checked on click (user decision 2026-11-29): no input-based disabling; the first problem is reported by toast.
 const saveControl = () => {
+	if (!controlForm.value.reason.trim()) return message.error('请填写调整原因')
 	const product = products.value.find((p) => p.id === activeProductId.value)
 	if (!product) return
 	const afterRate = controlForm.value.adjustmentRate
@@ -874,7 +877,6 @@ const validUntilMin = computed(() => {
 							<button
 								type="button"
 								class="h-10 rounded-lg bg-blue-600 px-4 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-slate-300"
-								:disabled="!controlForm.reason.trim()"
 								@click="saveControl"
 							>
 								确认调整

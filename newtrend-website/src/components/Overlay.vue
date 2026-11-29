@@ -78,7 +78,7 @@ const primary=computed(()=>{
  const c=current.value,f=flow.value,p=config.value.primary
  if(!c||!p)return null
  if(p.confirm)return {form:p.form,label:c.data.confirmLabel||'earn.redeem.success.done',danger:c.data.destructive,disabled:done.value||closing.value}
- if(p.amountForm)return {form:p.form,label:f.done?'assets.statusCompleted':'earn.redeem.success.done',disabled:f.done||!f.valid}
+ if(p.amountForm)return {form:p.form,label:f.done?'assets.statusCompleted':'earn.redeem.success.done',disabled:f.done||!!f.busy}
  if(f.done)return null
  return {form:p.form,label:(p.labelFromFlow&&f.confirmLabel)||p.label,disabled:closing.value||!!f.busy}
 })

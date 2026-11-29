@@ -21,7 +21,8 @@
     "daysLater": " 天後",
     "demoCompletedNoRealTransactionWasSent": "演示操作已完成，沒有發送真實交易。",
     "localInterfaceDemoNotConnectedToTheOriginalAccount": "這是本地介面演示，未連接原站帳戶服務。",
-    "confirmOrder": "確認委託"
+    "confirmOrder": "確認委託",
+    "emptyMessage": "請輸入訊息或添加附件"
   },
   "amountMinimum": "請輸入不低於 {{amount}} 的有效金額。",
   "wallet": {

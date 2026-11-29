@@ -1,4 +1,6 @@
 <script setup>
+import {message} from 'ant-design-vue'
+import {t} from '../i18n'
 import LineIcon from './ui/LineIcon.vue'
 import {ref,nextTick,watch,onMounted} from 'vue'
 import {seedSupportMessages} from '../mock/supportChat.js'
@@ -12,7 +14,8 @@ function fit(){const el=input.value;if(!el)return;el.style.height='auto';el.styl
 watch(draft,()=>nextTick(fit))
 function attach(event){attachments.value=[...attachments.value,...Array.from(event.target.files||[]).map(file=>({name:file.name}))];event.target.value=''}
 async function send(){
- if(!draft.value.trim()&&!attachments.value.length)return
+ // Send stays clickable (user decision 2026-11-29: no input-based disabling); an empty message is explained by toast.
+ if(!draft.value.trim()&&!attachments.value.length)return message.error(t('overlay.ui.emptyMessage'))
  messages.value.push({id:crypto.randomUUID(),from:'user',text:draft.value.trim(),files:attachments.value.map(file=>file.name),createdAt:clock.now()})
  draft.value='';attachments.value=[]
  await nextTick();log.value?.scrollTo({top:log.value.scrollHeight});input.value?.focus()
@@ -31,7 +34,7 @@ onMounted(()=>log.value?.scrollTo({top:log.value.scrollHeight}))
   <div v-if="attachments.length" class="chat-attachments"><div v-for="(file,i) in attachments" :key="i"><span>{{ file.name }}</span><button type="button" :aria-label="$t('customerService.attachment.remove')+' '+file.name" @click="attachments.splice(i,1)">×</button></div></div>
   <div class="chat-composer">
    <textarea ref="input" v-model="draft" rows="1" :aria-label="$t('overlay.ui.message')" :placeholder="$t('customerService.placeholder')" @keydown.enter.exact="if(!$event.isComposing){$event.preventDefault();send()}"/>
-   <button class="chat-send" type="submit" :disabled="!draft.trim()&&!attachments.length">{{ $t('customerService.send') }}</button>
+   <button class="chat-send" type="submit" >{{ $t('customerService.send') }}</button>
    <button type="button" class="chat-image" :aria-label="$t('customerService.attachment.image')" @click="fileInput.click()"><LineIcon name="image" aria-hidden="true"/></button>
    <input ref="fileInput" class="chat-file" type="file" multiple accept=".jpg,.jpeg,.png" tabindex="-1" @change="attach"/>
   </div>

@@ -1,4 +1,5 @@
 <script setup>
+import { message } from 'ant-design-vue'
 import FeedbackToast from '../../../shared/feedback/FeedbackToast.vue'
 import { computed, reactive, ref, watch } from 'vue'
 import {
@@ -159,7 +160,9 @@ const openEditTemplate = (template) => {
 }
 
 const submitTemplate = () => {
-  if (!newTemplateName.value.trim() || selectedLeverages.value.length === 0) return
+  // Checked on click (user decision 2026-11-29): no input-based disabling; the first problem is reported by toast.
+  if (!newTemplateName.value.trim()) return message.error('请输入模板名称')
+  if (selectedLeverages.value.length === 0) return message.error('请至少选择一个杠杆倍数')
   const payload = {
     name: newTemplateName.value.trim(),
     status: PERPETUAL_STATUS.ENABLED,
@@ -516,7 +519,6 @@ const submitTemplate = () => {
         <button
           type="button"
           class="ant-btn ant-btn-primary"
-          :disabled="!newTemplateName.trim() || !selectedLeverages.length"
           @click="submitTemplate"
         >
           {{ editingTemplateId ? '保存模板' : '创建模板' }}

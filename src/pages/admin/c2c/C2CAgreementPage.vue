@@ -44,6 +44,8 @@ window.addEventListener('beforeunload', beforeUnload)
 onBeforeUnmount(() => { ++loadVersion; window.removeEventListener('beforeunload', beforeUnload); resolveLeave?.(false) })
 
 const discardOpen = ref(false)
+// Reset stays clickable (user decision 2026-11-29: no input-based disabling); with nothing changed it says so by toast.
+function askDiscard() { if (!dirty.value) return message.info('没有需要撤销的修改'); discardOpen.value = true }
 async function save() {
   if (busy.value || !form.value) return
   try {
@@ -81,7 +83,7 @@ async function save() {
     </Card>
    </Form>
    <Card class="c2c-editor-footer" :body-style="{padding: '12px 24px'}" :bordered="false"><div class="c2c-editor-actions"><Space :size="8" wrap>
-    <Button :disabled="c2cBusy || !dirty" @click="discardOpen = true">撤销修改</Button>
+    <Button :disabled="c2cBusy" @click="askDiscard">撤销修改</Button>
     <Button type="primary" :loading="c2cBusy" @click="save">保存协议</Button>
    </Space></div></Card>
   </template>

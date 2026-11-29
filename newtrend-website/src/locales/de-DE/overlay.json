@@ -21,7 +21,8 @@
     "daysLater": " Tage später",
     "demoCompletedNoRealTransactionWasSent": "Demo abgeschlossen. Keine echte Transaktion gesendet.",
     "localInterfaceDemoNotConnectedToTheOriginalAccount": "Lokale Demo ohne Verbindung zum ursprünglichen Kontodienst.",
-    "confirmOrder": "Auftrag bestätigen"
+    "confirmOrder": "Auftrag bestätigen",
+    "emptyMessage": "Bitte eine Nachricht eingeben oder einen Anhang hinzufügen."
   },
   "amountMinimum": "Geben Sie einen gültigen Betrag von mindestens {{amount}} ein.",
   "wallet": {

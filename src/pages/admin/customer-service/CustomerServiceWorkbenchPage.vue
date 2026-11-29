@@ -1,4 +1,5 @@
 <script setup>
+import { message } from 'ant-design-vue'
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import UserDetailDrawer from '../../../admin/components/user/UserDetailDrawer.vue'
 import FeedbackToast from '../../../shared/feedback/FeedbackToast.vue'
@@ -58,7 +59,6 @@ const detailUser = computed(() => {
     remark: ''
   }
 })
-const canReply = computed(() => Boolean(selected.value && draft.value.trim()))
 
 function formatTime(value) {
   if (!value) return '--'
@@ -96,8 +96,10 @@ function selectThread(thread) {
   scrollToLatest()
 }
 
+// Checked on click (user decision 2026-11-29): no input-based disabling; the first problem is reported by toast.
 function sendReply() {
-  if (!canReply.value) return
+  if (!selected.value) return
+  if (!draft.value.trim()) return message.error('请输入回复内容')
   errorMessage.value = ''
   try {
     customerServiceRepository.sendAgentMessage({
@@ -215,7 +217,7 @@ onUnmounted(() => unsubscribe?.())
           <footer class="border-t border-slate-200 bg-white p-3 md:p-4">
             <div class="flex items-end gap-2">
               <textarea v-model="draft" rows="2" class="min-h-16 min-w-0 flex-1 resize-none rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none transition" placeholder="输入回复内容，Enter 发送" aria-label="客服回复" @keydown="onReplyKeydown" />
-              <button type="button" class="h-10 rounded-lg bg-blue-600 px-4 text-sm font-medium text-white transition hover:bg-blue-500 disabled:cursor-not-allowed disabled:bg-slate-300" :disabled="!canReply" @click="sendReply">发送</button>
+              <button type="button" class="h-10 rounded-lg bg-blue-600 px-4 text-sm font-medium text-white transition hover:bg-blue-500 disabled:cursor-not-allowed disabled:bg-slate-300" :disabled="!selected" @click="sendReply">发送</button>
             </div>
           </footer>
         </template>

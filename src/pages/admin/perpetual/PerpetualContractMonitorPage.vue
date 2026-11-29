@@ -1,4 +1,5 @@
 <script setup>
+import { message } from 'ant-design-vue'
 import { computed, reactive, ref, watch } from 'vue'
 import MfaVerificationModal from '../../../admin/components/MfaVerificationModal.vue'
 import ControlConfigModal from '../../../admin/components/ControlConfigModal.vue'
@@ -473,7 +474,10 @@ const openEditRule = (contractId, rule) => {
 }
 
 const saveRule = () => {
-  if (!currentContract.value || !ruleForm.name.trim() || Number(ruleForm.thresholdValue) <= 0) return
+  if (!currentContract.value) return
+  // Checked on click (user decision 2026-11-29): no input-based disabling; the first problem is reported by toast.
+  if (!ruleForm.name.trim()) return message.error('请输入规则名称')
+  if (!(Number(ruleForm.thresholdValue) > 0)) return message.error('请输入大于 0 的阈值')
 
   const payload = {
     name: ruleForm.name.trim(),
@@ -955,7 +959,7 @@ const handleMfaVerify = async (code) => {
 
         <footer class="flex justify-end gap-3 border-t border-slate-200 bg-slate-50 px-6 py-4">
           <button type="button" class="ant-btn !h-10 !px-6" @click="showRuleModal = false">取消</button>
-          <button type="button" class="ant-btn ant-btn-primary !h-10 !px-8" :disabled="!ruleForm.name.trim() || Number(ruleForm.thresholdValue) <= 0" @click="saveRule">
+          <button type="button" class="ant-btn ant-btn-primary !h-10 !px-8" @click="saveRule">
             <span class="flex items-center gap-2">
               <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />

@@ -1,4 +1,5 @@
 <script setup>
+import { message } from 'ant-design-vue'
 import FeedbackToast from '../../../shared/feedback/FeedbackToast.vue'
 import { ref, computed, nextTick, onMounted, onBeforeUnmount, reactive, watch } from 'vue'
 import { BarChartOutlined } from '@ant-design/icons-vue'
@@ -993,7 +994,9 @@ const openControlCancel = (user) => {
 const closeControlCancel = createDialogCloseAction(requestUnifiedCancelClose)
 
 const confirmControlCancel = () => {
-  if (unifiedCancelPhase.value !== 'open' || !controlUser.value || !cancelControlItems.value.length || !cancelNote.value.trim()) return
+  if (unifiedCancelPhase.value !== 'open' || !controlUser.value || !cancelControlItems.value.length) return
+  // Checked on click (user decision 2026-11-29): no input-based disabling; the first problem is reported by toast.
+  if (!cancelNote.value.trim()) return message.error('请填写取消点控原因')
   const payload = {
     userId: userIdOf(controlUser.value),
     modules: USER_LIST_CONTROL_MODULE_KEYS,
@@ -1548,7 +1551,7 @@ const clearDetailDrawer = () => {
               </div>
               <footer class="flex justify-end gap-3 border-t border-slate-200 bg-slate-50 px-5 py-3">
                 <button ref="unifiedCancelReturnRef" type="button" class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700" @click="closeControlCancel">返回</button>
-                <button type="button" :disabled="unifiedCancelPhase !== 'open' || !cancelControlItems.length || !cancelNote.trim()" class="rounded-lg bg-rose-600 px-4 py-2 text-sm font-medium text-white hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-50" @click="confirmControlCancel">
+                <button type="button" :disabled="unifiedCancelPhase !== 'open' || !cancelControlItems.length" class="rounded-lg bg-rose-600 px-4 py-2 text-sm font-medium text-white hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-50" @click="confirmControlCancel">
                   确认取消点控
                 </button>
               </footer>

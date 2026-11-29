@@ -40,8 +40,8 @@ const other=key=>ACCOUNTS.find(value=>value!==key)
 function pickFrom(value){from.value=value;to.value=other(value);invalid.value=''}
 function pickTo(value){to.value=value;from.value=other(value);invalid.value=''}
 function pickAsset(value){asset.value=value;invalid.value=''}
-function swap(){if(busy.value||!from.value)return;[from.value,to.value]=[to.value,from.value];invalid.value=''}
-function fillAll(){if(!ready.value||busy.value)return;amount.value=String(Math.floor(available.value*1e8)/1e8);invalid.value=''}
+function swap(){if(busy.value)return;if(!from.value)return fail('accounts','assets.transferDialog.accountsRequired');[from.value,to.value]=[to.value,from.value];invalid.value=''}
+function fillAll(){if(busy.value)return;if(!ready.value)return message.error(t('common.loading'));if(!from.value)return fail('accounts','assets.transferDialog.accountsRequired');if(!asset.value)return fail('asset','assets.transferDialog.currencyRequired');amount.value=String(Math.floor(available.value*1e8)/1e8);invalid.value=''}
 function fail(field,key){invalid.value=field;message.error(t(key))}
 async function submit(){
  if(busy.value)return
@@ -64,7 +64,7 @@ async function submit(){
 <form id="asset-transfer-form" class="asset-transfer" novalidate @submit.prevent="submit">
  <div class="at-route">
   <div class="at-rail" aria-hidden="true"><span class="at-dot from"></span><span class="at-line"></span><span class="at-dot to"></span></div>
-  <button type="button" class="at-swap" :aria-label="$t('assets.transferDialog.swap')" :title="$t('assets.transferDialog.swap')" :disabled="busy||!from" @click="swap"><LineIcon name="swap-vertical" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></button>
+  <button type="button" class="at-swap" :aria-label="$t('assets.transferDialog.swap')" :title="$t('assets.transferDialog.swap')" :disabled="busy" @click="swap"><LineIcon name="swap-vertical" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></button>
   <div class="at-route-fields">
    <div class="at-field"><span id="at-from-label" class="at-label">{{ $t('assets.transferDialog.from') }}</span>
     <NtSelect variant="dialog" :value="from" class="at-select" popup-class-name="at-select-popup" :get-popup-container="popupHost" aria-labelledby="at-from-label" :aria-invalid="invalid==='accounts'||undefined" :placeholder="$t('assets.transferDialog.select')" :show-search="false" :options="accountOptions" :disabled="busy" @change="pickFrom"><template #suffixIcon><LineIcon name="chevron-down" class="at-chevron" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></template></NtSelect>
@@ -82,7 +82,7 @@ async function submit(){
   </NtSelect>
  </div>
  <div class="at-field"><label for="at-amount" class="at-label">{{ $t('assets.transferDialog.quantity') }}</label>
-  <div class="at-amount"><input id="at-amount" v-model="amount" inputmode="decimal" autocomplete="off" :placeholder="$t('assets.transferDialog.quantityPlaceholder')" :readonly="busy" :aria-invalid="invalid==='amount'||undefined" aria-describedby="at-available" @input="invalid=''"/><button type="button" class="at-all" :disabled="!ready||busy||!from||!asset" @click="fillAll">{{ $t('assets.transferDialog.all') }}</button></div>
+  <div class="at-amount"><input id="at-amount" v-model="amount" inputmode="decimal" autocomplete="off" :placeholder="$t('assets.transferDialog.quantityPlaceholder')" :readonly="busy" :aria-invalid="invalid==='amount'||undefined" aria-describedby="at-available" @input="invalid=''"/><button type="button" class="at-all" :disabled="busy" @click="fillAll">{{ $t('assets.transferDialog.all') }}</button></div>
   <p id="at-available" class="at-available"><span>{{ $t('assets.transferDialog.available') }}:</span><b><template v-if="ready">{{ fmt(available) }}{{ asset?' '+asset:'' }}</template><Skeleton v-else inline width="56px"/></b></p>
  </div>
  <button type="submit" class="at-submit" :class="{'is-busy':busy}" :aria-disabled="busy||undefined" :aria-busy="busy||undefined"><Spinner v-if="busy"/>{{ $t('assets.transferDialog.submit') }}</button>

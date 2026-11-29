@@ -1,4 +1,5 @@
 <script setup>
+import { message } from 'ant-design-vue'
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { createErrorCode, deleteErrorCode, getErrorCodeLanguages, getErrorCodes, restoreErrorCode, updateErrorCode } from '../../../admin/mock/errorCode'
 
@@ -116,18 +117,18 @@ const closeModal = () => {
   modalOpen.value = false
 }
 
-const isFormValid = computed(() => {
+const formError = () => {
   const id = Number(form.error_code_id)
-  return Boolean(
-    Number.isFinite(id) &&
-      id > 0 &&
-      String(form.language || '').trim() &&
-      String(form.error_code_name || '').trim()
-  )
-})
-
+  if (!(Number.isFinite(id) && id > 0)) return '请输入大于 0 的错误码ID'
+  if (!String(form.language || '').trim()) return '请选择语言'
+  if (!String(form.error_code_name || '').trim()) return '请输入错误码名称'
+  return ''
+}
+// Checked on click (user decision 2026-11-29): no input-based disabling; the first problem is reported by toast.
 const submit = async () => {
-  if (!isFormValid.value) return
+  if (submitting.value) return
+  const problem = formError()
+  if (problem) return message.error(problem)
   submitting.value = true
   try {
     const payload = {
@@ -396,7 +397,7 @@ const nextPage = () => {
           <button
             type="button"
             class="ant-btn ant-btn-primary !h-9 !px-4 !text-sm disabled:opacity-50 disabled:cursor-not-allowed"
-            :disabled="submitting || !isFormValid"
+            :disabled="submitting"
             @click="submit"
           >
             {{ submitting ? '提交中...' : '保存' }}

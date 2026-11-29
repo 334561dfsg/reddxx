@@ -96,12 +96,13 @@ test('every language namespace is referenced from the source', () => {
   assert.deepEqual(unused, [])
 })
 
-test('finance and AI quant forms report invalid input by toast on submit, never by a disabled button', () => {
+test('forms report invalid input by toast on submit, never by a disabled button', () => {
   // User decision 2026-11-29: buttons may be disabled only while busy, closing or in a finished/business state, plus
   // the one exception the user kept: the C2C order submit stays disabled until the agreement box is ticked.
   // (sold out, settled, not redeemable); validity, errors and unchecked agreements are checked on submit.
-  const scoped = files.filter(f => /^components\/(earn|lending|c2c|quant|strategy)\/|^pages\/quant\//.test(rel(f)) && f.endsWith('.vue'))
-  const offenders = scoped.flatMap(f => [...read(f).matchAll(/:disabled="([^"]*)"/g)].filter(m => /valid|error|agreed|\back\b|amount/i.test(m[1]) && !(rel(f) === 'components/c2c/C2COrderForm.vue' && m[1] === '!agreed||completed')).map(m => `${rel(f)}: ${m[1]}`))
+  // First Finance / AI Quant, then site-wide (user decisions 2026-11-29).
+  const scoped = files.filter(f => f.endsWith('.vue'))
+  const offenders = scoped.flatMap(f => [...read(f).matchAll(/:disabled="([^"]*)"/g)].filter(m => /valid|error|agreed|\back\b|amount|trim\(\)|\.length|!from|!to\b|!asset/i.test(m[1]) && !(rel(f) === 'components/c2c/C2COrderForm.vue' && m[1] === '!agreed||completed')).map(m => `${rel(f)}: ${m[1]}`))
   assert.deepEqual(offenders, [])
   assert.deepEqual(Object.entries(overlayTypes).filter(([, config]) => config.primary?.requiresValid).map(([type]) => type), [])
 })

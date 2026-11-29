@@ -26,6 +26,8 @@ async function load() {
   original.value = JSON.stringify(form.value)
 }
 onMounted(load)
+// Reset stays clickable (user decision 2026-11-29: no input-based disabling); with nothing changed it says so by toast.
+function resetForm() { if (!dirty.value) return message.info('没有需要重置的修改'); form.value = JSON.parse(original.value) }
 async function save() {
   if (charityBusy.value || !form.value) return
   try {
@@ -57,7 +59,7 @@ onBeforeUnmount(() => { window.removeEventListener('beforeunload', beforeUnload)
     <Col :xs="24" :lg="12"><FormItem name="baseRaised" label="历史募集基数" required help="未在项目列表中维护的往期募集金额；项目合计包含已下架项目"><InputNumber v-model:value="form.baseRaised" :min="0" :precision="2" addon-after="USDT"/></FormItem></Col>
     <Col :xs="24" :lg="12"><FormItem name="basePeopleHelped" label="历史受助人数基数" required><InputNumber v-model:value="form.basePeopleHelped" :min="0" :precision="0" addon-after="人"/></FormItem></Col>
    </Row></Card>
-   <Card class="charity-stats-actions" :bordered="false" :body-style="{padding: '12px 24px'}"><div class="charity-stats-row"><TypographyText type="secondary">v{{ charityState.stats.version }} · 最近更新 {{ dateTime(charityState.stats.updatedAt) }}</TypographyText><Space :size="8"><Button :disabled="charityBusy || !dirty" @click="form = JSON.parse(original)">重置</Button><Button type="primary" html-type="submit" :loading="charityBusy">保存设置</Button></Space></div></Card>
+   <Card class="charity-stats-actions" :bordered="false" :body-style="{padding: '12px 24px'}"><div class="charity-stats-row"><TypographyText type="secondary">v{{ charityState.stats.version }} · 最近更新 {{ dateTime(charityState.stats.updatedAt) }}</TypographyText><Space :size="8"><Button :disabled="charityBusy" @click="resetForm">重置</Button><Button type="primary" html-type="submit" :loading="charityBusy">保存设置</Button></Space></div></Card>
   </Form>
   <AdminModal :width="520" :open="leaveOpen" title="放弃未保存的修改？" confirm-text="放弃修改并离开" danger @close="closeLeave(false)" @confirm="closeLeave(true)" @closed="finishLeave">当前频道统计尚未保存，离开后将丢失修改。</AdminModal>
  </PageShell>

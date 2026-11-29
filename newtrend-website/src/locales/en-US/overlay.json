@@ -21,7 +21,8 @@
     "daysLater": " days later",
     "demoCompletedNoRealTransactionWasSent": "Demo completed. No real transaction was sent.",
     "localInterfaceDemoNotConnectedToTheOriginalAccount": "Local interface demo. Not connected to the original account service.",
-    "confirmOrder": "Confirm order"
+    "confirmOrder": "Confirm order",
+    "emptyMessage": "Type a message or add an attachment."
   },
   "amountMinimum": "Enter a valid amount of at least {{amount}}.",
   "wallet": {

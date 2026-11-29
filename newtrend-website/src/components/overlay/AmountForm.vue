@@ -27,7 +27,8 @@ watch([amount,done,ready,spending.pending],()=>emit('state',{dirty:Boolean(amoun
 
 function fail(key,params){invalid.value=true;message.error(t(key,params))}
 async function submit(){
- if(done.value||spending.pending.value||!ready.value)return
+ if(done.value||spending.pending.value)return
+ if(!ready.value)return message.error(t('common.loading'))
  const val=Number(amount.value)
  try{await spending.run({mode:session.mode,kind:props.kind,projectId:props.data.projectId,symbol:symbol.value,amount:val,min:min.value,max:props.data.max??500000})}
  catch(cause){const key=walletErrorKey(cause);return fail(key,key==='overlay.amountMinimum'?{amount:fmt(min.value)}:undefined)}

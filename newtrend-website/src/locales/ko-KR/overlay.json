@@ -21,7 +21,8 @@
     "daysLater": " 일 후",
     "demoCompletedNoRealTransactionWasSent": "데모 완료. 실제 거래는 전송되지 않았습니다.",
     "localInterfaceDemoNotConnectedToTheOriginalAccount": "로컬 데모입니다. 원본 계정 서비스에 연결되지 않습니다.",
-    "confirmOrder": "주문 확인"
+    "confirmOrder": "주문 확인",
+    "emptyMessage": "메시지를 입력하거나 파일을 첨부해 주세요."
   },
   "amountMinimum": "{{amount}} 이상의 유효한 금액을 입력하세요.",
   "wallet": {

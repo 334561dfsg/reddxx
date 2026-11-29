@@ -132,8 +132,7 @@
 					<button
 						type="button"
 						class="rounded-lg px-4 py-2 text-sm font-medium text-white transition"
-						:class="isFormValid ? 'bg-blue-600 hover:bg-blue-700' : 'cursor-not-allowed bg-slate-400'"
-						:disabled="!isFormValid"
+						:class="'bg-blue-600 hover:bg-blue-700'"
 						@click="saveAdjustment"
 					>
 						提交调整
@@ -145,6 +144,7 @@
 </template>
 
 <script setup>
+import { message } from 'ant-design-vue'
 import { ref, reactive, computed, watch } from 'vue'
 import {
 	ADJUSTMENT_TYPE,
@@ -273,7 +273,17 @@ const openForOrder = (order) => {
 	showAdjustmentModal.value = true
 }
 
+const adjustmentError = () => {
+	if (!adjustmentForm.orderId.trim()) return '请输入订单号'
+	if (!adjustmentForm.reason.trim()) return '请填写调整原因'
+	if (activeTypeConfig.value.showAmount && !(Number(adjustmentForm.amount) > 0)) return '请输入大于 0 的金额'
+	if (activeTypeConfig.value.showPercentage && !(Number(adjustmentForm.percentage) > 0)) return '请输入大于 0 的比例'
+	return ''
+}
+// Checked on click (user decision 2026-11-29): no input-based disabling; the first problem is reported by toast.
 const saveAdjustment = () => {
+	const problem = adjustmentError()
+	if (problem) return message.error(problem)
 	const orderId = adjustmentForm.orderId.trim()
 	const hasPercentage = activeTypeConfig.value.showPercentage
 	const payload = {
@@ -308,14 +318,6 @@ const saveAdjustment = () => {
 
 	showAdjustmentModal.value = false
 }
-
-const isFormValid = computed(() => {
-	const hasReason = Boolean(adjustmentForm.reason.trim() && adjustmentForm.orderId.trim())
-	if (!hasReason) return false
-	const hasAmount = !activeTypeConfig.value.showAmount || Number(adjustmentForm.amount) > 0
-	const hasPercentage = !activeTypeConfig.value.showPercentage || Number(adjustmentForm.percentage) > 0
-	return hasAmount && hasPercentage
-})
 
 defineExpose({ openForOrder })
 </script>

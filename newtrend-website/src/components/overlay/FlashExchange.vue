@@ -37,8 +37,8 @@ watch([amount,from,to,busy],()=>emit('state',{dirty:Boolean(amount.value||from.v
 const popupHost=trigger=>trigger.closest('dialog')||document.body
 function pickFrom(next){if(next===to.value)to.value=from.value;from.value=next;invalid.value=''}
 function pickTo(next){if(next===from.value)from.value=to.value;to.value=next;invalid.value=''}
-function swap(){if(busy.value||!from.value||!to.value)return;[from.value,to.value]=[to.value,from.value];invalid.value=''}
-function fillAll(){if(!ready.value||busy.value||!from.value)return;amount.value=String(Math.floor(available.value*1e8)/1e8);invalid.value=''}
+function swap(){if(busy.value)return;if(!from.value||!to.value)return fail('assets','assets.convert.assetsRequired');[from.value,to.value]=[to.value,from.value];invalid.value=''}
+function fillAll(){if(busy.value)return;if(!ready.value)return message.error(t('common.loading'));if(!from.value)return fail('assets','assets.convert.assetsRequired');amount.value=String(Math.floor(available.value*1e8)/1e8);invalid.value=''}
 function fail(field,key,params){invalid.value=field;message.error(t(key,params))}
 const digits=asset=>['USDT','USDC'].includes(asset)?2:asset==='SOL'?4:6
 const rateText=computed(()=>quote.data.value?Number(quote.data.value.rate).toLocaleString('en-US',{maximumFractionDigits:to.value&&['USDT','USDC'].includes(to.value)?4:8}):'')
@@ -61,7 +61,7 @@ async function submit(){
 <form id="flash-exchange-form" class="flash-exchange asset-transfer" novalidate @submit.prevent="submit">
  <div class="at-route">
   <div class="at-rail" aria-hidden="true"><span class="at-dot from"></span><span class="at-line"></span><span class="at-dot to"></span></div>
-  <button type="button" class="at-swap" :aria-label="$t('assets.convert.swap')" :title="$t('assets.convert.swap')" :disabled="busy||!from||!to" @click="swap"><LineIcon name="swap-vertical" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></button>
+  <button type="button" class="at-swap" :aria-label="$t('assets.convert.swap')" :title="$t('assets.convert.swap')" :disabled="busy" @click="swap"><LineIcon name="swap-vertical" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></button>
   <div class="at-route-fields">
    <div class="at-field"><span id="fx-from-label" class="at-label">{{ $t('assets.convert.fromLabel') }}</span>
     <NtSelect variant="dialog" :value="from" class="at-select" popup-class-name="at-select-popup" :get-popup-container="popupHost" aria-labelledby="fx-from-label" :aria-invalid="invalid==='assets'||undefined" :placeholder="$t('assets.transferDialog.select')" :show-search="false" :options="options" option-label-prop="display" :disabled="busy||!ready" @change="pickFrom">
@@ -79,7 +79,7 @@ async function submit(){
  </div>
  <hr class="at-divider"/>
  <div class="at-field"><label for="fx-amount" class="at-label">{{ $t('assets.convert.quantity') }}</label>
-  <div class="at-amount"><input id="fx-amount" v-model="amount" inputmode="decimal" autocomplete="off" :placeholder="$t('assets.transferDialog.quantityPlaceholder')" :readonly="busy" :aria-invalid="invalid==='amount'||undefined" aria-describedby="fx-available fx-quote" @input="invalid=''"/><span v-if="from" class="fx-unit">{{ from }}</span><button type="button" class="at-all" :disabled="!ready||busy||!from" @click="fillAll">{{ $t('assets.transferDialog.all') }}</button></div>
+  <div class="at-amount"><input id="fx-amount" v-model="amount" inputmode="decimal" autocomplete="off" :placeholder="$t('assets.transferDialog.quantityPlaceholder')" :readonly="busy" :aria-invalid="invalid==='amount'||undefined" aria-describedby="fx-available fx-quote" @input="invalid=''"/><span v-if="from" class="fx-unit">{{ from }}</span><button type="button" class="at-all" :disabled="busy" @click="fillAll">{{ $t('assets.transferDialog.all') }}</button></div>
   <p id="fx-available" class="at-available"><span>{{ $t('assets.transferDialog.available') }}:</span><b><template v-if="ready">{{ from?Number(available).toLocaleString('en-US',{maximumFractionDigits:digits(from)})+' '+from:'--' }}</template><Skeleton v-else inline width="56px"/></b></p>
  </div>
  <dl id="fx-quote" class="fx-quote" aria-live="polite">

@@ -241,7 +241,9 @@ test('module page can add a user by UID email or phone search', () => {
   assert.doesNotMatch(addDialog, /请先输入 UID、邮箱或手机号/)
   assert.doesNotMatch(addDialog, /@blur=/)
   assert.doesNotMatch(source, /matchedAddUser/)
-  assert.match(source, /const canConfirmAddUser = computed\(\(\) => addDialogPhase\.value === 'open' && Boolean\(normalizedAddUserKeyword\.value\)\)/)
+  // An empty search is reported by toast on click, not by a disabled button (user decision 2026-11-29).
+  assert.match(source, /if \(!normalizedAddUserKeyword\.value\) return message\.error\('请输入 UID、邮箱或手机号'\)/)
+  assert.doesNotMatch(source, /canConfirmAddUser/)
   assert.match(source, /const matchedUser = usersList\.find\(\(user\) => userMatchesAddQuery\(user, normalizedAddUserKeyword\.value\)\) \|\| null/)
   assert.match(addDialog, /@input="clearAddSearchResult"/)
   assert.match(source, /addSearchAttempted && normalizedAddUserKeyword && !addSearchResult/)

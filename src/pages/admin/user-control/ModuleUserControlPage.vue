@@ -1,4 +1,5 @@
 <script setup>
+import { message } from 'ant-design-vue'
 import { computed, ref } from 'vue'
 import UserControlModal from '../../../admin/components/user-control/UserControlModal.vue'
 import { usersList } from '../../../admin/mock/user.js'
@@ -53,7 +54,6 @@ const listedUserIds = computed(() => new Set([
   ...addedUserIds.value
 ]))
 const addUserAlreadyListed = computed(() => addUserEffectiveId.value && listedUserIds.value.has(addUserEffectiveId.value))
-const canConfirmAddUser = computed(() => addDialogPhase.value === 'open' && Boolean(normalizedAddUserKeyword.value))
 
 const {
   rendered: addDialogRendered,
@@ -142,8 +142,10 @@ const clearAddSearchResult = () => {
   addSearchResult.value = null
 }
 
+// Checked on click (user decision 2026-11-29): no input-based disabling; the first problem is reported by toast.
 const confirmAddUser = () => {
-  if (!canConfirmAddUser.value) return
+  if (addDialogPhase.value !== 'open') return
+  if (!normalizedAddUserKeyword.value) return message.error('请输入 UID、邮箱或手机号')
 
   addSearchAttempted.value = true
   const matchedUser = usersList.find((user) => userMatchesAddQuery(user, normalizedAddUserKeyword.value)) || null
@@ -361,7 +363,7 @@ const resetFilters = () => {
               </div>
               <footer class="flex justify-end gap-3 border-t border-slate-200 bg-slate-50 px-5 py-3">
                 <button type="button" class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700" @click="closeAddUser">取消</button>
-                <button type="button" :disabled="!canConfirmAddUser" class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50" @click="confirmAddUser">
+                <button type="button" :disabled="addDialogPhase !== 'open'" class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50" @click="confirmAddUser">
                   确定
                 </button>
               </footer>

@@ -1,4 +1,5 @@
 <script setup>
+import { message } from 'ant-design-vue'
 import { computed, reactive, ref, watch, onMounted } from 'vue'
 import ControlConfigModal from '../../../admin/components/ControlConfigModal.vue'
 import CurrencyTypeSelect from '../../../admin/components/CurrencyTypeSelect.vue'
@@ -261,12 +262,6 @@ const tradeLimitValuesValid = computed(() => {
   return true
 })
 
-const isContractValid = computed(() => {
-  const requiredOk = contractForm.productName.trim() && contractForm.productCode.trim() && selectedTemplate.value
-  const feeOk = Number(contractForm.buyFee) >= 0 && Number(contractForm.sellFee) >= 0
-  return Boolean(requiredOk && tradeLimitValuesValid.value && feeOk)
-})
-
 const openCreateContract = () => {
   editingContractId.value = null
   resetContractForm()
@@ -294,8 +289,18 @@ const openEditContract = (item) => {
   showContractModal.value = true
 }
 
+const contractError = () => {
+  if (!contractForm.productName.trim()) return '请输入产品名称'
+  if (!contractForm.productCode.trim()) return '请输入产品代码'
+  if (!selectedTemplate.value) return '请选择杠杆模板'
+  if (!tradeLimitValuesValid.value) return '交易限额填写有误：数值不能为负，最大买入不能小于最小买入，最大持仓不能小于最大买入'
+  if (!(Number(contractForm.buyFee) >= 0 && Number(contractForm.sellFee) >= 0)) return '手续费不能为负数'
+  return ''
+}
+// Checked on click (user decision 2026-11-29): no input-based disabling; the first problem is reported by toast.
 const submitContract = () => {
-  if (!isContractValid.value || !selectedTemplate.value) return
+  const problem = contractError()
+  if (problem) return message.error(problem)
   const payload = {
     name: contractForm.productName.trim(),
     code: contractForm.productCode.trim(),
@@ -715,8 +720,7 @@ onMounted(() => {
         <button
           type="button"
           class="rounded-lg px-4 py-2 font-medium text-white"
-          :class="isContractValid ? 'bg-blue-600 hover:bg-blue-700' : 'bg-blue-300'"
-          :disabled="!isContractValid"
+          :class="'bg-blue-600 hover:bg-blue-700'"
           @click="submitContract"
         >
           {{ editingContractId ? '保存' : '创建' }}
