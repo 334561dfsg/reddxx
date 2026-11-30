@@ -16,7 +16,10 @@ import {eligibilityFailures, validateEligibility} from '../lending/eligibility.j
 // - Funding progress = (initial funding + approved principal) / total quota; accrued interest never counts. While it
 //   is at 100% nobody can subscribe, and every order past its lock period is redeemed automatically (no fee) to
 //   release quota.
-// - A product's restricted-user list makes it appear full (100%) to those users, who cannot subscribe.
+// - A product's restricted-user list (user decision, 2026-11-30) sets, per UID, the funding progress that user sees
+//   (0–100%, default 100). The user sees the higher of that value and the real progress and can subscribe only the
+//   quota left above it, so 100% shows the product full and blocks them. The list is edited from the product list
+//   (用户进度 drawer), never by the product editor, and each save is versioned and logged.
 
 export const DAY = 86400000
 export const RISK_LEVELS = ['LOW', 'MEDIUM', 'HIGH', 'EXTREME']
@@ -59,10 +62,27 @@ export const fundedPrincipal = (s, productId) => money(s.orders.filter(o => o.pr
 export const raisedAmount = (s, p) => money(initialSubscribed(p) + fundedPrincipal(s, p.productId))
 export const remainingQuota = (s, p) => Math.max(0, money(p.totalQuota - raisedAmount(s, p)))
 export const isFull = (s, p) => raisedAmount(s, p) >= p.totalQuota
-/** A user on the product's restricted list sees it as full. */
-export const isRestricted = (p, userId) => (p.restrictedUserIds || []).includes(String(userId))
-/** Progress (0–100) as a given user sees it: 100 for restricted users. */
-export const progressFor = (s, p, userId) => (isRestricted(p, userId) ? 100 : Math.min(100, Math.round(raisedAmount(s, p) / p.totalQuota * 1000) / 10))
+/** Real funding progress (0–100, one decimal). */
+export const realProgress = (s, p) => Math.min(100, Math.round(raisedAmount(s, p) / p.totalQuota * 1000) / 10)
+/** The restricted-list entry for a user, if any. */
+export const restrictionFor = (p, userId) => (p.restrictions || []).find(r => r.userId === String(userId))
+/** Progress (0–100) as a given user sees it: the higher of the real progress and the user's configured progress. */
+export const progressFor = (s, p, userId) => Math.max(realProgress(s, p), restrictionFor(p, userId)?.progress ?? 0)
+/** Quota this user may still subscribe: the real remaining quota, capped above the user's configured progress. */
+export const remainingFor = (s, p, userId) => {
+  const entry = restrictionFor(p, userId)
+  return entry ? Math.max(0, Math.min(remainingQuota(s, p), money(p.totalQuota * (100 - entry.progress) / 100))) : remainingQuota(s, p)
+}
+/** Trims UIDs and rounds progress to one decimal; duplicates and invalid entries fail validation. */
+export const normalizeRestrictions = list => (list || []).map(r => ({userId: String(r?.userId ?? '').trim(), progress: Math.round(Number(r?.progress) * 10) / 10}))
+export function validateRestrictions(list) {
+  fail(Array.isArray(list), 'productRestricted')
+  for (const r of list) {
+    fail(r.userId, 'restrictionUid')
+    fail(finite(r.progress) && r.progress >= 0 && r.progress <= 100, 'restrictionProgress')
+  }
+  fail(new Set(list.map(r => r.userId)).size === list.length, 'restrictionDuplicate')
+}
 /** The single rate the public site displays: the middle of the range (the fixed rate when the bounds are equal). */
 export const displayRate = p => Number(((p.dailyRate.min + p.dailyRate.max) / 2).toFixed(4))
 export const isFixedRate = rate => rate.min === rate.max
@@ -80,7 +100,7 @@ export function validateProduct(p) {
   fail(finite(p.initialPercent) && p.initialPercent >= 0 && p.initialPercent <= 100, 'productInitial')
   const r = p.dailyRate
   fail(r && finite(r.min) && finite(r.max) && r.min >= 0 && r.min <= r.max && r.max <= 100, 'productRate')
-  fail(Array.isArray(p.restrictedUserIds) && p.restrictedUserIds.every(x => typeof x === 'string' && x.trim()), 'productRestricted')
+  validateRestrictions(p.restrictions)
   fail(Number.isInteger(p.sortOrder), 'productSort')
   validateEligibility(p)
 }
@@ -161,13 +181,12 @@ function subscribe(s, a, now) {
   const p = s.products.find(x => x.productId === a.productId)
   fail(p?.status === 'listed', 'product')
   fail(a.expectedVersion == null || a.expectedVersion === p.version, 'productChanged')
-  fail(!isRestricted(p, a.userId), 'soldOut')
   const failures = eligibilityFailures(p, s.profiles[a.userId])
   fail(!failures.length, failures[0])
   const amount = Number(a.amount)
   fail(finite(amount) && money(amount) === amount && amount >= p.minAmount && amount <= p.maxAmount, 'amount')
-  fail(!isFull(s, p), 'soldOut')
-  fail(amount <= remainingQuota(s, p), 'quota')
+  fail(!isFull(s, p) && remainingFor(s, p, a.userId) > 0, 'soldOut')
+  fail(amount <= remainingFor(s, p, a.userId), 'quota')
   fail((s.balances[a.userId]?.USDT || 0) >= amount, 'balance')
   credit(s, a.userId, -amount)
   const order = {
@@ -229,11 +248,13 @@ export function transact(source, action, args = {}, now = Date.now()) {
     const draft = structuredClone(args.product)
     draft.minVerificationLevel ??= 'none'
     draft.minVipLevel ??= 0
-    draft.restrictedUserIds = [...new Set((draft.restrictedUserIds || []).map(x => String(x).trim()).filter(Boolean))]
     if (draft.lockDays === null) draft.earlyRedeemFeeRate = 0
-    validateProduct(draft)
     const index = s.products.findIndex(x => x.productId === draft.productId)
     const before = index < 0 ? null : structuredClone(s.products[index])
+    // The restricted list is managed on its own (用户进度); a configuration save keeps the stored list.
+    delete draft.restrictedUserIds
+    draft.restrictions = structuredClone(before?.restrictions || [])
+    validateProduct(draft)
     if (before) fail(args.expectedVersion === before.version, 'stale')
     fail(!s.products.some(x => x.code === draft.code.trim() && x.productId !== draft.productId), 'productCodeTaken')
     const saved = {...draft, name: draft.name.trim(), code: draft.code.trim(), tags: draft.tags.map(x => x.trim()),
@@ -241,6 +262,15 @@ export function transact(source, action, args = {}, now = Date.now()) {
       status: before?.status || 'unlisted', version: (before?.version || 0) + 1, updatedAt: now}
     if (before) s.products[index] = saved; else s.products.push(saved)
     log(s, {module: 'product', action, refId: saved.productId, targetLabel: saved.name, summary: before ? '保存产品' : '新增产品', before, after: structuredClone(saved), operator: actor}, now)
+  } else if (action === 'saveRestrictions') {
+    const product = s.products.find(x => x.productId === args.productId)
+    fail(product, 'product')
+    fail(args.expectedVersion === product.version, 'stale')
+    const restrictions = normalizeRestrictions(args.restrictions)
+    validateRestrictions(restrictions)
+    const before = structuredClone(product)
+    Object.assign(product, {restrictions, version: product.version + 1, updatedAt: now})
+    log(s, {module: 'product', action, refId: product.productId, targetLabel: product.name, summary: `更新用户进度（${restrictions.length} 人）`, before, after: structuredClone(product), operator: actor}, now)
   } else if (action === 'setProductStatus') {
     const product = s.products.find(x => x.productId === args.productId)
     fail(product, 'product')

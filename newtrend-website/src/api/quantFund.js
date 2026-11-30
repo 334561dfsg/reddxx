@@ -1,7 +1,7 @@
 // Quant Fund service. Pages call only these async functions; quantFundPortfolio.js stands in for the server.
 // Product names are plain catalogue strings, so this module needs no locale binding and is Node-testable as is.
 import {quantFunds, quantFundAccount, fundMode, findQuantFund, refreshQuantFunds} from '../server/quantFundPortfolio.js'
-import {fundSummary, requestRedeemFund, restrictedFor, subscribeFund} from '../utils/quantFund.js'
+import {fundSummary, requestRedeemFund, subscribeFund, viewForUser} from '../utils/quantFund.js'
 import {DEMO_UID} from '../account.js'
 import {ApiError, mockCall, snapshot} from './transport.js'
 import {trackChanges} from '../server/accountChanges.js'
@@ -15,8 +15,8 @@ const requireProduct = id => {
   return product
 }
 
-// The signed-in user's view: a product whose restricted list holds this UID shows as full (100%).
-const viewFor = product => (restrictedFor(product, DEMO_UID) ? {...product, subscribed: product.totalQuota} : product)
+// The signed-in user's view: a restricted UID sees at least its configured progress (100% = full).
+const viewFor = product => viewForUser(product, DEMO_UID)
 
 /** GET /quant-fund/products */
 export const listQuantFunds = () => mockCall(SERVICE, () => snapshot(quantFunds.map(viewFor)))

@@ -57,7 +57,7 @@ export const lockLabel = lockDays => (lockDays == null ? '无锁定期' : `${loc
 export const actionLabels = {
   seed: '载入模拟数据', subscribe: '申购', approve: '审核通过', reject: '审核拒绝', autoRedeem: '自动赎回',
   requestRedeem: '申请赎回', approveRedeem: '赎回通过', rejectRedeem: '赎回拒绝',
-  saveProduct: '保存产品', listProduct: '上架产品', unlistProduct: '下架产品',
+  saveProduct: '保存产品', saveRestrictions: '更新用户进度', listProduct: '上架产品', unlistProduct: '下架产品',
 }
 export const errorLabels = {
   unavailable: '数据暂不可用，请刷新后重试', busy: '操作处理中', duplicate: '请勿重复提交', stale: '数据已被修改，请刷新后再试',
@@ -67,7 +67,7 @@ export const errorLabels = {
   verificationRequired: '认证等级未达到申购要求', vipRequired: 'VIP 等级未达到申购要求', eligibilityConfig: '请选择有效的认证等级和 VIP 等级',
   productName: '请输入产品名称', productCode: '产品代码须为 2–32 位大写字母、数字或短横线', productCodeTaken: '产品代码已被使用',
   productAsset: '请选择标识币种', productRisk: '请选择风险等级', productTags: '策略标签不能为空白', productLock: '锁定期须为正整数天数',
-  productFee: '提前赎回手续费率须在 0–100% 之间', productRestricted: '限购名单中的 UID 不能为空白', productAmount: '起投金额须大于 0，单笔上限不小于起投金额',
+  productFee: '提前赎回手续费率须在 0–100% 之间', productRestricted: '用户进度设置格式无效', restrictionUid: '请输入用户 UID', restrictionProgress: '用户进度须在 0–100% 之间', restrictionDuplicate: '用户进度设置中有重复的 UID', productAmount: '起投金额须大于 0，单笔上限不小于起投金额',
   productQuota: '产品总额度不能小于单笔上限', productInitial: '初始募集比例须在 0–100% 之间',
   productRate: '日收益率须满足 0 ≤ 下限 ≤ 上限 ≤ 100%', productSort: '排序权重须为整数', action: '不支持的操作',
 }

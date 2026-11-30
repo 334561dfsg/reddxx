@@ -93,16 +93,35 @@ test('at 100% progress nobody can buy and orders past their lock are redeemed au
   assert.equal(order(s).returned, 300000 + order(s).accruedInterest)
 })
 
-test('restricted users see the product full and cannot subscribe; others can', () => {
+test('restricted users see their configured progress and may subscribe only the quota above it', () => {
   let s = fresh()
   const p = product(s, 'QF-VIP0')
-  s = run(s, 'saveProduct', {product: {...p, restrictedUserIds: ['U2', ' U2 ']}, expectedVersion: p.version})
-  assert.deepEqual(product(s, 'QF-VIP0').restrictedUserIds, ['U2'])
+  assert.throws(() => run(s, 'saveRestrictions', {productId: 'QF-VIP0', restrictions: [{userId: 'U2', progress: 100}, {userId: ' U2 ', progress: 50}], expectedVersion: p.version}), /restrictionDuplicate/)
+  assert.throws(() => run(s, 'saveRestrictions', {productId: 'QF-VIP0', restrictions: [{userId: ' ', progress: 50}], expectedVersion: p.version}), /restrictionUid/)
+  assert.throws(() => run(s, 'saveRestrictions', {productId: 'QF-VIP0', restrictions: [{userId: 'U2', progress: 101}], expectedVersion: p.version}), /restrictionProgress/)
+  s = run(s, 'saveRestrictions', {productId: 'QF-VIP0', restrictions: [{userId: ' U2 ', progress: 100}], expectedVersion: p.version})
+  assert.deepEqual(product(s, 'QF-VIP0').restrictions, [{userId: 'U2', progress: 100}])
+  assert.equal(product(s, 'QF-VIP0').version, p.version + 1)
+  assert.equal(s.logs[0].action, 'saveRestrictions')
+  assert.throws(() => run(s, 'saveRestrictions', {productId: 'QF-VIP0', restrictions: [], expectedVersion: p.version}), /stale/)
   assert.equal(progressFor(s, product(s, 'QF-VIP0'), 'U2'), 100)
   assert.equal(progressFor(s, product(s, 'QF-VIP0'), 'U1'), 60)
   assert.throws(() => run(s, 'subscribe', {userId: 'U2', productId: 'QF-VIP0', amount: 10000}), /soldOut/)
   s = run(s, 'subscribe', {userId: 'U1', productId: 'QF-VIP0', amount: 10000})
   assert.equal(order(s).userId, 'U1')
+  // Below the real progress the user sees the real value; above it only the quota left over that progress.
+  const q = product(s, 'QF-VIP0'), quota = q.totalQuota
+  s = run(s, 'saveRestrictions', {productId: 'QF-VIP0', restrictions: [{userId: 'U2', progress: 10}], expectedVersion: q.version})
+  assert.equal(progressFor(s, product(s, 'QF-VIP0'), 'U2'), progressFor(s, product(s, 'QF-VIP0'), 'U1'))
+  s = run(s, 'saveRestrictions', {productId: 'QF-VIP0', restrictions: [{userId: 'U2', progress: 99.9}], expectedVersion: q.version + 1})
+  assert.equal(progressFor(s, product(s, 'QF-VIP0'), 'U2'), 99.9)
+  assert.ok(quota * 0.001 < 10000)
+  assert.throws(() => run(s, 'subscribe', {userId: 'U2', productId: 'QF-VIP0', amount: 10000}), /quota/)
+  // A configuration save keeps the stored list.
+  const r = product(s, 'QF-VIP0')
+  s = run(s, 'saveProduct', {product: {...r, restrictions: [], restrictedUserIds: ['X']}, expectedVersion: r.version})
+  assert.deepEqual(product(s, 'QF-VIP0').restrictions, [{userId: 'U2', progress: 99.9}])
+  assert.equal(product(s, 'QF-VIP0').restrictedUserIds, undefined)
 })
 
 test('product saves are versioned and validated; edits never rewrite existing orders', () => {

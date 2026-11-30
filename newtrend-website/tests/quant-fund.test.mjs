@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {createQuantFundCatalog,fundEligibilityError,quantFundMockProfile,fundSubscriptionError,maxFundSubscription,fundEstimate,createFundAccount,subscribeFund,filterFundOrders,fundSummary,availableQuota} from '../src/utils/quantFund.js'
+import {createQuantFundCatalog,fundEligibilityError,quantFundMockProfile,fundSubscriptionError,maxFundSubscription,fundEstimate,createFundAccount,subscribeFund,filterFundOrders,fundSummary,availableQuota,viewForUser} from '../src/utils/quantFund.js'
 
 const product=()=>({...createQuantFundCatalog()[0]})
 
@@ -115,4 +115,15 @@ test('申購條件: VIP n needs VIP n; an unmet level blocks the order, a met on
  assert.equal(account.balances.demo,before)
  const {order}=subscribeFund(account,catalog[1],'100000',{mode:'demo',requestId:'e2'})
  assert.deepEqual(order.eligibilitySnapshot,{minVerificationLevel:'none',minVipLevel:1,...quantFundMockProfile})
+})
+
+test('restricted users see their configured progress and subscribe only the quota above it',()=>{
+ const p={...product(),restrictions:[{uid:'U9',progress:100},{uid:'U8',progress:99.9},{uid:'U7',progress:1}]}
+ assert.equal(viewForUser(p,'U1'),p)
+ assert.equal(availableQuota(viewForUser(p,'U9')),0)
+ assert.equal(availableQuota(viewForUser(p,'U7')),availableQuota(p),'below the real progress the real figures show')
+ assert.equal(availableQuota(viewForUser(p,'U8')),Math.round(p.totalQuota*.001))
+ const account=createFundAccount()
+ assert.equal(subscribeFund(account,p,'5000',{mode:'demo',requestId:'x1',uid:'U9'}).error.kind,'exceedsAvailable')
+ assert.equal(subscribeFund(account,p,'5000',{mode:'demo',requestId:'x2',uid:'U1'}).order.status,'pending_review')
 })

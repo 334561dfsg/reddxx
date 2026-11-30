@@ -10,7 +10,7 @@ const TAGS = ['AI Strategy', 'US Equity']
 /**
  * Client tiers (confirmed 2026-11-27). termDays is the lock period (null = none, redeemable any time): inside it a
  * redemption pays a fee of earlyRedeemFeeRate% of principal; after it the order keeps earning until redeemed.
- * Quota figures are local mock values; restrictedUids see the product as full.
+ * Quota figures are local mock values; restricted users see their configured progress (see viewForUser).
  */
 export function createQuantFundCatalog() {
   return [
@@ -32,7 +32,7 @@ export function createQuantFundCatalog() {
       termDays,
       minHoldDays: null,
       earlyRedeemFeeRate: termDays === null ? 0 : 0.73,
-      restrictedUids: [],
+      restrictions: [],
       // 申購條件 (user decision 2026-11-29), as the admin seed: VIP n product needs VIP n, no verification gate.
       minVerificationLevel: 'none',
       minVipLevel: vip,
@@ -54,8 +54,14 @@ export const quantFundMockProfile = Object.freeze({verificationLevel: 'basic', v
 export const fundEligibilityError = (product, profile = quantFundMockProfile) => eligibilityFailures(product, profile)[0] || null
 
 export const availableQuota = product => Math.max(0, product.totalQuota - product.subscribed)
-/** A user on the product's restricted list sees it full: nothing available to them. */
-export const restrictedFor = (product, uid) => uid != null && (product.restrictedUids || []).includes(String(uid))
+/** The product's restricted-list entry {uid, progress} for a user, if any (as the admin 用户进度, 2026-11-30). */
+export const restrictionFor = (product, uid) => (uid == null ? undefined : (product.restrictions || []).find(entry => entry.uid === String(uid)))
+/** The product as a user sees it: a restricted user sees at least their configured progress (100 = full) and can
+ * subscribe only the quota left above it. */
+export function viewForUser(product, uid) {
+  const entry = restrictionFor(product, uid)
+  return entry ? {...product, subscribed: Math.max(product.subscribed, Math.round(product.totalQuota * entry.progress / 100))} : product
+}
 export const fundProgress = product => Math.min(100, product.subscribed / product.totalQuota * 100)
 export const isAmountDraft = value => value === '' || /^\d*(\.\d*)?$/.test(value)
 
@@ -104,11 +110,10 @@ export function createFundAccount(balances = {real: 0, demo: 100000}, wallets = 
  */
 export function subscribeFund(account, product, value, {mode, requestId, now = clock.now(), uid = null}) {
   if (requestId && account.requests[requestId]) return {order: account.orders.find(order => order.id === account.requests[requestId])}
-  if (restrictedFor(product, uid)) return {error: {kind: 'exceedsAvailable', available: 0}}
   const eligibility = fundEligibilityError(product)
   if (eligibility) return {error: {kind: eligibility}}
   const balance = account.wallets[mode].balance('USDT')
-  const error = fundSubscriptionError(product, value, balance)
+  const error = fundSubscriptionError(viewForUser(product, uid), value, balance)
   if (error) return {error}
   const principal = Number(value)
   const order = {

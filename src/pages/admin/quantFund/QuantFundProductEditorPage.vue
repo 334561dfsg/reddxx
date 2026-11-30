@@ -17,11 +17,11 @@ const form = ref(null), expectedVersion = ref(null), original = ref(''), loading
 const blank = () => ({
   name: '', code: '', asset: 'USDT', riskLevel: 'LOW', tags: ['AI Strategy'], description: '', sortOrder: 0,
   locked: true, lockDays: 30, earlyRedeemFeeRate: 0.73, minAmount: 5000, maxAmount: 100000, totalQuota: 2000000, initialPercent: 0,
-  dailyRate: {min: 1, max: 1}, restrictedUserIds: [], minVerificationLevel: 'none', minVipLevel: 0,
+  dailyRate: {min: 1, max: 1}, minVerificationLevel: 'none', minVipLevel: 0,
 })
 // JSON copies: reactive Proxies cannot go through structuredClone.
 const plain = value => JSON.parse(JSON.stringify(value))
-const toForm = p => ({...plain(p), restrictedUserIds: p.restrictedUserIds || [], locked: p.lockDays !== null, lockDays: p.lockDays ?? 30, earlyRedeemFeeRate: p.lockDays === null ? 0.73 : p.earlyRedeemFeeRate})
+const toForm = p => ({...plain(p), locked: p.lockDays !== null, lockDays: p.lockDays ?? 30, earlyRedeemFeeRate: p.lockDays === null ? 0.73 : p.earlyRedeemFeeRate})
 const toProduct = f => {
   const {locked, ...product} = plain(f)
   return {...product, code: product.code.trim().toUpperCase(), lockDays: locked ? product.lockDays : null, earlyRedeemFeeRate: locked ? product.earlyRedeemFeeRate : 0}
@@ -111,7 +111,6 @@ async function save() {
     <Card title="申购条件" :bordered="false"><Row :gutter="24" class="qf-editor-fields">
      <Col :xs="24" :lg="8"><FormItem name="minVerificationLevel" label="最低认证等级" help="达到所选等级及以上可申购"><Select v-model:value="form.minVerificationLevel" :options="verificationOptions"/></FormItem></Col>
      <Col :xs="24" :lg="8"><FormItem name="minVipLevel" label="最低 VIP 等级" help="两项条件需同时满足"><Select v-model:value="form.minVipLevel" :options="vipOptions"/></FormItem></Col>
-     <Col :xs="24"><FormItem name="restrictedUserIds" label="限购名单（UID）" help="名单内用户看到该产品进度已满（100%），不能申购"><Select v-model:value="form.restrictedUserIds" mode="tags" :token-separators="[',', ' ']" placeholder="输入 UID 后回车添加" :open="false"/></FormItem></Col>
     </Row></Card>
     <Card title="期限与额度" :bordered="false"><Row :gutter="24" class="qf-editor-fields">
      <Col :xs="24"><FormItem name="locked" label="锁定期" required><RadioGroup v-model:value="form.locked" button-style="solid"><RadioButton :value="false">无锁定期</RadioButton><RadioButton :value="true">有锁定期</RadioButton></RadioGroup></FormItem></Col>

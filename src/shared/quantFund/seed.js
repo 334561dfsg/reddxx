@@ -33,8 +33,8 @@ export function seedProducts(now) {
     asset: 'USDT', riskLevel, tags: ['AI Strategy', 'US Equity'], sortOrder: (tiers.length - vip) * 10,
     lockDays, earlyRedeemFeeRate: lockDays === null ? 0 : EARLY_FEE, minAmount, maxAmount,
     totalQuota: Math.ceil(maxAmount / 100000) * 100000 * 20, initialPercent, dailyRate: {min: dailyRate, max: dailyRate},
-    // Demo of the restricted list: this user sees VIP 5 as full.
-    restrictedUserIds: vip === 5 ? ['USR-1004'] : [],
+    // Demo of the restricted list: USR-1004 sees VIP 5 full; USR-1002 sees VIP 1 at 95% and may take only the rest.
+    restrictions: vip === 5 ? [{userId: 'USR-1004', progress: 100}] : vip === 1 ? [{userId: 'USR-1002', progress: 95}] : [],
     minVerificationLevel: 'none', minVipLevel: vip, status: 'listed', version: 1, updatedAt: now,
   }))
 }
