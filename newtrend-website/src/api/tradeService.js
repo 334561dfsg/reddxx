@@ -8,7 +8,7 @@ import {mockTradeHistory} from '../utils/mockTradeHistory.js'
 import {selectProductRecords} from '../utils/tradeProducts.js'
 import {ApiError, mockCall, snapshot} from './transport.js'
 import {isDemo} from '../utils/accountMode.js'
-import {deliveryPeriods, leverageOptions, orderEstimate, validStops} from '../utils/orderFormModel.js'
+import {deliveryMinimum, deliveryPeriods, leverageOptions, orderEstimate, validStops} from '../utils/orderFormModel.js'
 import {nextId} from '../mock/ids.js'
 import {clock} from '../mock/clock.js'
 
@@ -46,10 +46,10 @@ export function createTradeApi({lastPrice, trackChanges = (mode, type, fn) => fn
     if (!pending && !(live > 0)) throw new ApiError('trade.stream.unavailable')
     const value = Number(amount)
     if (!Number.isFinite(value) || value <= 0) throw new ApiError('trade.ui.enterAValidOrderAmount')
-    if (kind === 'options' && value < 100) throw new ApiError('trade.amountBelowMinimum')
     if (!Number.isFinite(fill) || fill <= 0) throw new ApiError('trade.spotErrorInvalidSizingInput')
     const rate = kind === 'options' ? deliveryPeriods.find(([seconds]) => seconds === Number(duration))?.[1] : undefined
     if (kind === 'options' && rate === undefined) throw new ApiError('trade.spotErrorInvalidSizingInput')
+    if (kind === 'options' && value < deliveryMinimum(duration)) throw new ApiError('trade.amountBelowMinimum')
     if (kind === 'futures' && !leverageOptions.includes(Number(leverage))) throw new ApiError('trade.spotErrorInvalidSizingInput')
     const stops = kind === 'futures' && (String(takeProfit) !== '' || String(stopLoss) !== '')
     if (stops && !validStops(side, fill, String(takeProfit), String(stopLoss))) throw new ApiError('trade.form.invalidStops')

@@ -1,4 +1,6 @@
-export const deliveryPeriods=[[30,7],[60,15],[120,20],[86400,30],[172800,35],[345600,40],[604800,50],[1296000,60]]
+// Delivery (二元期權) periods: [seconds, payout %, minimum stake USDT] (user reference, 2026-11-30).
+export const deliveryPeriods=[[30,15,100],[60,20,10000],[90,25,50000],[120,30,100000],[180,50,500000],[300,70,1000000],[86400,100,1000000]]
+export const deliveryMinimum=duration=>deliveryPeriods.find(([seconds])=>seconds===Number(duration))?.[2]
 export const leverageOptions=[1,25,50,75,100,125,150,175,200]
 export const tradeFeeRate=.0005
 export function orderEstimate({kind,side='buy',amount,price,leverage=1,rate=0}){

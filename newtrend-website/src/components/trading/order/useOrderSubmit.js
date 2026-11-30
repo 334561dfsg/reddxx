@@ -10,7 +10,7 @@ import {invalidate,useRequest} from '../../../composables/useRequest.js'
 import {streamStale} from '../../../composables/useMarket.js'
 import {useOrderDrafts} from '../../../composables/tradePageState'
 import {t} from '../../../i18n'
-import {orderEstimate,validStops} from '../../../utils/orderFormModel'
+import {deliveryMinimum,orderEstimate,validStops} from '../../../utils/orderFormModel'
 import {deliveryRate,futuresPrice,spotPrice} from './orderPricing.js'
 
 // Balances come from the trade API for the current account mode and pair (panels show skeletons until ready).
@@ -46,7 +46,7 @@ export function useOrderSubmit({mode,pair,balances,focusAmount}){
   const draft=kind==='futures'?futures:kind==='options'?options:spot[side],amount=Number(draft.amount)
   const price=kind==='futures'?futuresPrice(futures,p):kind==='spot'?spotPrice(spot,side,p):p.price
   if(!Number.isFinite(amount)||amount<=0)return 'trade.ui.enterAValidOrderAmount'
-  if(kind==='options'&&amount<100)return 'trade.amountBelowMinimum'
+  if(kind==='options'&&amount<deliveryMinimum(options.duration))return 'trade.amountBelowMinimum'
   if(!Number.isFinite(price)||price<=0)return 'trade.spotErrorInvalidSizingInput'
   const rate=deliveryRate(options.duration)
   const estimate=orderEstimate({kind,side,amount,price,leverage:futures.leverage,rate})

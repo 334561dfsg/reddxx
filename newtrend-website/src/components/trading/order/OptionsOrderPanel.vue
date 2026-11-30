@@ -7,7 +7,7 @@ import FeedbackToast from '../../../platform/FeedbackToast.js'
 import OrderAmountField from './OrderAmountField.vue'
 import {fmt} from '../../../data'
 import {useOrderDrafts} from '../../../composables/tradePageState'
-import {deliveryPeriods,orderEstimate} from '../../../utils/orderFormModel'
+import {deliveryMinimum,deliveryPeriods,orderEstimate} from '../../../utils/orderFormModel'
 import {deliveryRate,percentAmount,periodLabel} from './orderPricing.js'
 
 const props=defineProps({balances:Object,errors:Object})
@@ -40,7 +40,7 @@ function fill(percent){
     <dt>{{ $t('trade.form.availableQuantity') }}</dt>
     <dd><template v-if="balances.ready">{{ fmt(balances.cash) }}</template><Skeleton v-else inline width="72px"/></dd>
     <dt>{{ $t('trade.form.minimum') }}</dt>
-    <dd>100.00 USDT</dd>
+    <dd>{{ fmt(deliveryMinimum(options.duration)) }} USDT</dd>
     <dt>{{ $t('trade.fee') }}</dt>
     <dd>{{ fmt(estimate.fee) }} USDT</dd>
   </dl>

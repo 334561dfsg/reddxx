@@ -131,6 +131,7 @@ test('trade service fills market orders and closes positions at the live price',
   await assert.rejects(api.placeTradeOrder({mode, ...params, leverage: 7, requestId: 'live-3'}), {code: 'trade.spotErrorInvalidSizingInput'})
   await assert.rejects(api.placeTradeOrder({mode, ...params, takeProfit: 60000, requestId: 'live-4'}), {code: 'trade.form.invalidStops'})
   await assert.rejects(api.placeTradeOrder({mode, kind: 'options', side: 'buy', marketName: 'BTC/USDT', amount: 50, duration: 30, requestId: 'live-5'}), {code: 'trade.amountBelowMinimum'})
+  await assert.rejects(api.placeTradeOrder({mode, kind: 'options', side: 'buy', marketName: 'BTC/USDT', amount: 9999, duration: 60, requestId: 'live-5b'}), {code: 'trade.amountBelowMinimum'})
   await assert.rejects(api.placeTradeOrder({mode, ...params, marketName: 'NOPE/USDT', requestId: 'live-6'}), {code: 'trade.stream.unavailable'})
 
   prices['BTC/USDT'] = 62000
