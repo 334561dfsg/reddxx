@@ -11,9 +11,9 @@ test('spot buy uses quote currency, sell uses base currency',()=>{
  assert.equal(orderEstimate({kind:'spot',amount:1000,price:0}).quantity,0)
 })
 test('delivery periods match reference and estimate the selected return',()=>{
- assert.deepEqual(deliveryPeriods.map(([s])=>s),[30,60,90,120,180,300,86400])
- assert.deepEqual(deliveryPeriods.map(([,rate])=>rate),[15,20,25,30,50,70,100])
- assert.deepEqual(deliveryPeriods.map(([,,min])=>min),[100,10000,50000,100000,500000,1000000,1000000])
+ assert.deepEqual(deliveryPeriods.map(([s])=>s),[30,60,90,120,180,300])
+ assert.deepEqual(deliveryPeriods.map(([,rate])=>rate),[15,20,25,30,50,70])
+ assert.deepEqual(deliveryPeriods.map(([,,min])=>min),[100,10000,50000,100000,500000,1000000])
  assert.equal(deliveryMinimum(90),50000);assert.equal(orderEstimate({kind:'options',amount:100,rate:15}).expected,15)
 })
 test('stops reject wrong direction and invalid numbers',()=>{
