@@ -125,7 +125,9 @@
       "CHARITY_PROJECT_NOT_FOUND": "找不到此公益專案。",
       "ENTITY_NOT_FOUND": "找不到此公益專案。",
       "generic": "捐贈失敗,請再試一次。"
-    }
+    },
+    "toastSuccess": "捐贈成功，感謝你的支持",
+    "toastSuccessDemo": "模擬捐贈已完成，不計入公益專案"
   },
   "donations": {
     "label": "我的捐助",

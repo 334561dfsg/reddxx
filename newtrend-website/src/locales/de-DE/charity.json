@@ -125,7 +125,9 @@
       "CHARITY_PROJECT_NOT_FOUND": "Diese Kampagne konnte nicht gefunden werden.",
       "ENTITY_NOT_FOUND": "Diese Kampagne konnte nicht gefunden werden.",
       "generic": "Spende fehlgeschlagen. Bitte versuchen Sie es erneut."
-    }
+    },
+    "toastSuccess": "Spende abgeschlossen. Vielen Dank für Ihre Unterstützung",
+    "toastSuccessDemo": "Simulierte Spende abgeschlossen. Sie wird dem Projekt nicht angerechnet"
   },
   "donations": {
     "label": "Ihre Spenden",

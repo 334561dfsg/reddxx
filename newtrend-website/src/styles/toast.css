@@ -14,3 +14,5 @@
 .ant-message .ant-message-warning .anticon{color:#fcd34d}
 .ant-message .ant-message-info .anticon,.ant-message .ant-message-loading .anticon{color:#5fa3ff}
 @media(prefers-reduced-motion:reduce){.ant-message .ant-message-notice-wrapper{animation-duration:1ms!important;transition:none!important}}
+/* Body-level toast promoted to a manual popover (platform/toastTopLayer.js): drop the UA popover box, keep antd's band. */
+.ant-message[popover]{right:auto;bottom:auto;height:auto;max-width:none;max-height:none;margin:0;padding:0;border:0;background:transparent;color:inherit;overflow:visible;pointer-events:none}

@@ -125,7 +125,9 @@
       "CHARITY_PROJECT_NOT_FOUND": "Cette campagne est introuvable.",
       "ENTITY_NOT_FOUND": "Cette campagne est introuvable.",
       "generic": "Échec du don. Veuillez réessayer."
-    }
+    },
+    "toastSuccess": "Don effectué. Merci pour votre soutien",
+    "toastSuccessDemo": "Don simulé effectué. Il n'est pas comptabilisé pour le projet"
   },
   "donations": {
     "label": "Vos dons",

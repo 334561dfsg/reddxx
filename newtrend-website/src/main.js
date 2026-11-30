@@ -7,6 +7,7 @@ import App from './App.vue'
 import {t,applyLocale,formatCompact,locale} from './i18n'
 import {routes} from './routes.js'
 import './styles/index.css'
+import {installToastTopLayer} from './platform/toastTopLayer.js'
 const router=createRouter({history:createWebHistory('/NewQuantCapital/'),routes,scrollBehavior(to,from,saved){
   // A reload reuses history.state.scroll; only back/forward should restore it.
   if(from===START_LOCATION)return {left:0,top:0,behavior:'instant'}
@@ -28,6 +29,7 @@ watch(()=>session.loggedIn,loggedIn=>{const current=router.currentRoute.value;if
 // Switching to demo while on a C2C or lending page leaves it the same way.
 watch(()=>session.mode,()=>{if(!availableInMode(router.currentRoute.value.path))router.replace('/earn')})
 async function start(){
+ installToastTopLayer()
  const app=createApp(App);app.config.globalProperties.$compact=formatCompact;app.config.globalProperties.$t=t;app.use(router)
  // A failed language chunk must not leave a blank page: mount anyway and fall back to the bundled default.
  await Promise.all([applyLocale(locale.value).catch(error=>console.error('[i18n] locale load failed',error)),router.isReady()])

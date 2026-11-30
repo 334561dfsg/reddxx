@@ -125,7 +125,9 @@
       "CHARITY_PROJECT_NOT_FOUND": "このキャンペーンが見つかりませんでした。",
       "ENTITY_NOT_FOUND": "このキャンペーンが見つかりませんでした。",
       "generic": "寄付に失敗しました。もう一度お試しください。"
-    }
+    },
+    "toastSuccess": "寄付が完了しました。ご支援ありがとうございます",
+    "toastSuccessDemo": "シミュレーションの寄付が完了しました。プロジェクトには計上されません"
   },
   "donations": {
     "label": "あなたの寄付",

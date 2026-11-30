@@ -131,7 +131,7 @@ onUnmounted(()=>{dialog.value?.close();cleanup()})
 <DeviceSessions v-else-if="current.type==='devices'" @state="onFlowState"/>
 <AuthenticatorBinding v-else-if="current.type==='authenticator'" :mode="current.data.mode" @state="onFlowState" @close="close"/>
 <FundPasswordPrompt v-else-if="current.type==='fund-password-verify'" :summary="current.data.summary" :on-submit="current.data.onSubmit" :password="current.data.password!==false" @state="onFlowState" @close="close"/>
-<AmountForm v-else-if="formType" :kind="current.type" :data="current.data" @state="onFlowState"/>
+<AmountForm v-else-if="formType" :kind="current.type" :data="current.data" @state="onFlowState" @close="close"/>
 <template v-else><p class="muted">{{ $t(current.data.description||"overlay.ui.localInterfaceDemoNotConnectedToTheOriginalAccount") }}</p></template>
 <FeedbackToast v-if="error" id="action-error" type="error" :source="() => (error) ? ($t(error)) : ''"></FeedbackToast>
 </div>
