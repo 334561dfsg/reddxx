@@ -56,6 +56,8 @@ const durationLabel = (sec) => {
   return `${sec}s`
 }
 
+const formatUsdt = (value) => (isValidNumber(value) ? Number(value).toLocaleString('en-US', { maximumFractionDigits: 2 }) : '-')
+
 const showTemplateModal = ref(false)
 const editingTemplateId = ref('')
 const templateDialogTitleRef = ref(null)
@@ -83,7 +85,8 @@ const normalizeTemplateSnapshot = () =>
       id: cycle.id,
       durationSec: String(cycle.durationSec ?? ''),
       payoutPct: String(cycle.payoutPct ?? ''),
-      actualPayoutPct: String(cycle.actualPayoutPct ?? '')
+      actualPayoutPct: String(cycle.actualPayoutPct ?? ''),
+      minOrderUsdt: String(cycle.minOrderUsdt ?? '')
     }))
   })
 
@@ -110,6 +113,9 @@ const templateErrors = computed(() => {
     }
     if (!isValidNumber(cycle.actualPayoutPct) || Number(cycle.actualPayoutPct) < 0) {
       errors.push({ id: `cycle-${cycle.id}-actualPayoutPct`, message: `${prefix}的实际收益率不能小于 0。`, tab: 'cycle' })
+    }
+    if (!isValidNumber(cycle.minOrderUsdt) || Number(cycle.minOrderUsdt) <= 0) {
+      errors.push({ id: `cycle-${cycle.id}-minOrderUsdt`, message: `${prefix}的最少下单金额必须大于 0 USDT。`, tab: 'cycle' })
     }
   })
 
@@ -299,7 +305,7 @@ const openCreateTemplate = () => {
   templateHasSubmitted.value = false
   templateForm.name = ''
   templateForm.status = DELIVERY_STATUS.ENABLED
-  templateForm.cycles = [{ id: `cy-${Date.now()}`, durationSec: 30, payoutPct: 7, actualPayoutPct: 0.49119369 }]
+  templateForm.cycles = [{ id: `cy-${Date.now()}`, durationSec: 30, payoutPct: 7, actualPayoutPct: 0.49119369, minOrderUsdt: 100 }]
   templateInitialSnapshot.value = normalizeTemplateSnapshot()
   showTemplateModal.value = true
 }
@@ -317,7 +323,7 @@ const openEditTemplate = (tpl) => {
 
 const addCycle = () => {
   const id = `cy-${Date.now()}`
-  templateForm.cycles.push({ id, durationSec: 60, payoutPct: 10, actualPayoutPct: 0.70170527 })
+  templateForm.cycles.push({ id, durationSec: 60, payoutPct: 10, actualPayoutPct: 0.70170527, minOrderUsdt: 100 })
   nextTick(() => {
     document.getElementById(`cycle-${id}-durationSec`)?.focus()
   })
@@ -345,7 +351,8 @@ const saveTemplate = async () => {
       ...c,
       durationSec: Number(c.durationSec),
       payoutPct: Number(c.payoutPct),
-      actualPayoutPct: Number(c.actualPayoutPct)
+      actualPayoutPct: Number(c.actualPayoutPct),
+      minOrderUsdt: Number(c.minOrderUsdt)
     }))
   }
 
@@ -499,6 +506,9 @@ const statusClass = (status) =>
               <span class="text-slate-200">|</span>
               <span class="text-slate-500">收益:</span>
               <span class="font-bold text-emerald-600">{{ cycle.payoutPct.toFixed(1) }}%</span>
+              <span class="text-slate-200">|</span>
+              <span class="text-slate-500">最少下单:</span>
+              <span class="font-medium text-slate-900">{{ formatUsdt(cycle.minOrderUsdt) }} USDT</span>
             </div>
             <div
               v-if="!isExpanded(tpl.id) && tpl.cycles.length > 8"
@@ -658,7 +668,7 @@ const statusClass = (status) =>
                       </button>
                     </header>
 
-                    <div class="grid gap-4 md:grid-cols-3">
+                    <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
                       <label class="space-y-1.5">
                         <span class="block text-sm font-medium text-slate-900"><span class="text-rose-500">*</span> 周期时长（秒）</span>
                           <input
@@ -713,11 +723,30 @@ const statusClass = (status) =>
                         <span :id="`cycle-${cycle.id}-actualPayoutPct-help`" class="block text-xs text-slate-400">实际结算使用的收益率，支持 8 位小数。</span>
                         <FeedbackToast v-if="getTemplateFieldError(`cycle-${cycle.id}-actualPayoutPct`)" :id="`cycle-${cycle.id}-actualPayoutPct-error`" type="error" :source="() => (getTemplateFieldError(`cycle-${cycle.id}-actualPayoutPct`)) ? (getTemplateFieldError(`cycle-${cycle.id}-actualPayoutPct`)) : ''"></FeedbackToast>
                       </label>
+                      <label class="space-y-1.5">
+                        <span class="block text-sm font-medium text-slate-900"><span class="text-rose-500">*</span> 最少下单金额（USDT）</span>
+                        <input
+                          :id="`cycle-${cycle.id}-minOrderUsdt`"
+                          v-model.number="cycle.minOrderUsdt"
+                          type="number"
+                          inputmode="decimal"
+                          :min="0"
+                          :step="0.01"
+                          class="ant-input w-full"
+                          :class="getTemplateFieldError(`cycle-${cycle.id}-minOrderUsdt`) ? 'border-rose-300' : ''"
+                          :aria-invalid="!!getTemplateFieldError(`cycle-${cycle.id}-minOrderUsdt`)"
+                          :aria-describedby="getTemplateFieldDescribedBy(`cycle-${cycle.id}-minOrderUsdt-help`, getTemplateFieldError(`cycle-${cycle.id}-minOrderUsdt`) ? `cycle-${cycle.id}-minOrderUsdt-error` : '')"
+                          @wheel.prevent
+                        />
+                        <span :id="`cycle-${cycle.id}-minOrderUsdt-help`" class="block text-xs text-slate-400">该周期单笔下单不能低于此金额，单位为 USDT。</span>
+                        <FeedbackToast v-if="getTemplateFieldError(`cycle-${cycle.id}-minOrderUsdt`)" :id="`cycle-${cycle.id}-minOrderUsdt-error`" type="error" :source="() => (getTemplateFieldError(`cycle-${cycle.id}-minOrderUsdt`)) ? (getTemplateFieldError(`cycle-${cycle.id}-minOrderUsdt`)) : ''"></FeedbackToast>
+                      </label>
                     </div>
 
                     <div class="mt-3 flex items-center gap-4 text-xs text-slate-500">
                       <span>{{ durationLabel(cycle.durationSec) }}</span>
                       <span>实际：{{ Number(cycle.actualPayoutPct || 0).toFixed(4) }}%</span>
+                      <span>最少下单：{{ formatUsdt(cycle.minOrderUsdt) }} USDT</span>
                     </div>
                   </article>
                   <div
