@@ -1,6 +1,6 @@
 <script setup>
 import { computed, onUnmounted, ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { RouterLink, useRoute } from 'vue-router'
 import FrontStrokeIcon from './front/FrontStrokeIcon.vue'
 import { getFrontMoreDemoLinks } from '../constants/frontNav'
 
@@ -12,6 +12,8 @@ const rootRef = ref(null)
 const platformEntries = [
   { key: 'admin', label: '管理台', to: '/admin' },
   { key: 'front', label: '前台', to: '/front/home' },
+  // New skin (newtrend-website) is a separate app served at /NewQuantCapital/, so it is a full page link.
+  { key: 'new-skin', label: 'NewQuantCapital', href: '/NewQuantCapital/' },
   { key: 'agent-system', label: '代理系统', to: '/agent-system/dashboard' }
 ]
 
@@ -106,17 +108,18 @@ function platformRowClass(key) {
         role="menu"
       >
         <div class="px-3 pb-1 text-[10px] font-semibold tracking-wide text-white/40">平台入口</div>
-        <RouterLink
+        <component
+          :is="entry.href ? 'a' : RouterLink"
           v-for="entry in platformEntries"
           :key="entry.key"
-          :to="entry.to"
+          v-bind="entry.href ? { href: entry.href } : { to: entry.to }"
           role="menuitem"
           class="mx-1 block rounded-lg px-3 py-2.5 text-sm transition"
           :class="platformRowClass(entry.key)"
           @click="closeMenu"
         >
           {{ entry.label }}
-        </RouterLink>
+        </component>
 
         <div class="mx-2 my-2 border-t border-white/10" role="separator" />
 
