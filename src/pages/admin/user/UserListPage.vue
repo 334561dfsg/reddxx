@@ -1,8 +1,8 @@
 <script setup>
-import { message, theme } from 'ant-design-vue'
+import { Dropdown, Menu, MenuItem, message, theme } from 'ant-design-vue'
 import FeedbackToast from '../../../shared/feedback/FeedbackToast.vue'
 import { ref, computed, nextTick, onMounted, onBeforeUnmount, reactive, watch } from 'vue'
-import { BarChartOutlined } from '@ant-design/icons-vue'
+import { BarChartOutlined, DownOutlined } from '@ant-design/icons-vue'
 import { useRouter } from 'vue-router'
 import UserStaffEditorDialog from '../../../admin/components/user/UserStaffEditorDialog.vue'
 import UserStaffReportDrawer from '../../../admin/components/user/UserStaffReportDrawer.vue'
@@ -276,6 +276,8 @@ const operationDrawerOpen = ref(false)
 const operationDrawerUser = ref(null)
 const deferredDrawerAction = ref(null)
 const router = useRouter()
+// 产品专属进度 page for one UID; from the row 专属进度 dropdown or the 更多 drawer (user decision, 2026-12-01).
+const openProductProgress = (user, type) => router.push({ name: 'users-product-progress', params: { uid: userIdOf(user) }, query: { type } })
 const operationActionReturnFocus = ref(null)
 const controlLogOpen = ref(false)
 const controlLogUser = ref(null)
@@ -962,7 +964,7 @@ const executeDeferredDrawerAction = async () => {
 
   // 产品专属进度 opens its own page once the drawer has closed (user decision, 2026-12-01).
   if (action.id === 'earn-progress' || action.id === 'quant-fund-progress') {
-    router.push({ name: 'users-product-progress', params: { uid: userIdOf(action.user) }, query: { type: action.id === 'earn-progress' ? 'earn' : 'quant-fund' } })
+    openProductProgress(action.user, action.id === 'earn-progress' ? 'earn' : 'quant-fund')
     return
   }
 
@@ -1307,6 +1309,18 @@ const clearDetailDrawer = () => {
                     aria-label="设置上级业务员"
                     @click="handleOperationDrawerAction({ id: 'set-employee', user, trigger: $event.currentTarget })"
                   >设置上级业务员</a-button>
+                  <Dropdown :trigger="['click']" placement="bottomLeft">
+                    <a-button type="text" size="small" class="inline-flex h-8 min-w-20 items-center justify-center gap-1 rounded-lg bg-violet-50/80 px-2.5 text-xs font-medium text-violet-700 hover:bg-violet-100 focus:outline-none"
+                      html-type="button"
+                      aria-label="设置产品专属进度"
+                    >专属进度<DownOutlined class="text-[10px]" /></a-button>
+                    <template #overlay>
+                      <Menu @click="({ key }) => openProductProgress(user, key)">
+                        <MenuItem key="earn">理财产品进度设置</MenuItem>
+                        <MenuItem key="quant-fund">AI 金融产品进度设置</MenuItem>
+                      </Menu>
+                    </template>
+                  </Dropdown>
                   <a-button type="text" size="small" class="inline-flex h-8 min-w-10 items-center justify-center rounded-lg border border-slate-300 bg-white px-2.5 text-xs font-medium text-slate-700 hover:bg-slate-50 focus:outline-none"
                     :ref="(element) => setActionMenuTriggerRef(user, element?.$el || element)"
                     html-type="button"

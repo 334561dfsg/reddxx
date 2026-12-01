@@ -235,6 +235,7 @@ test('user list exposes one-click row actions and coordinates the complete opera
   assert.match(source, /import UserOperationDrawer/)
   // The only navigation is 产品专属进度, a per-UID page (user decision, 2026-12-01); every other action stays in-page.
   assert.deepEqual(source.match(/router\.push\(\{ name: '[^']+'/g), ["router.push({ name: 'users-product-progress'"])
+  assert.match(source, /aria-label="设置产品专属进度"/)
   assert.match(source, /openOperationDrawer/)
   assert.match(source, /handleOperationDrawerAction/)
   assert.match(source, /executeDeferredDrawerAction/)
@@ -257,7 +258,7 @@ test('user list exposes one-click row actions and coordinates the complete opera
   assert.match(source, />\s*更多\s*<\/a-button>/)
   assert.match(source, /data-testid="user-row-action-bar"[^>]*flex-wrap[^>]*gap-2/)
   assert.match(source, /:scroll="\{ x: 1970 \}"/)
-  assert.equal((actionBar.match(/<a-button/g) || []).length, 11)
+  assert.equal((actionBar.match(/<a-button/g) || []).length, 12)
   assert.match(source, /id: 'edit-profile'/)
   assert.match(source, /id: 'freeze-account'/)
   assert.match(source, /id: 'credit-review'/)
