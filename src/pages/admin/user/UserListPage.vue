@@ -3,6 +3,7 @@ import { message, theme } from 'ant-design-vue'
 import FeedbackToast from '../../../shared/feedback/FeedbackToast.vue'
 import { ref, computed, nextTick, onMounted, onBeforeUnmount, reactive, watch } from 'vue'
 import { BarChartOutlined } from '@ant-design/icons-vue'
+import { useRouter } from 'vue-router'
 import UserStaffEditorDialog from '../../../admin/components/user/UserStaffEditorDialog.vue'
 import UserStaffReportDrawer from '../../../admin/components/user/UserStaffReportDrawer.vue'
 import { getUserStaffRepository } from '../../../admin/repositories/userStaffRepository.js'
@@ -274,6 +275,7 @@ const userOperations = ref(null)
 const operationDrawerOpen = ref(false)
 const operationDrawerUser = ref(null)
 const deferredDrawerAction = ref(null)
+const router = useRouter()
 const operationActionReturnFocus = ref(null)
 const controlLogOpen = ref(false)
 const controlLogUser = ref(null)
@@ -662,7 +664,7 @@ const handleOperationDrawerAction = async ({ id, user, trigger }) => {
     return
   }
 
-  if (id === 'detail') {
+  if (id === 'detail' || id === 'earn-progress' || id === 'quant-fund-progress') {
     deferredDrawerAction.value = { id, user }
     closeOperationDrawer()
     return
@@ -957,6 +959,12 @@ const executeDeferredDrawerAction = async () => {
   operationActionReturnFocus.value = null
   operationDrawerUser.value = null
   if (!action) return
+
+  // 产品专属进度 opens its own page once the drawer has closed (user decision, 2026-12-01).
+  if (action.id === 'earn-progress' || action.id === 'quant-fund-progress') {
+    router.push({ name: 'users-product-progress', params: { uid: userIdOf(action.user) }, query: { type: action.id === 'earn-progress' ? 'earn' : 'quant-fund' } })
+    return
+  }
 
   if (action.id === 'detail' || action.id === 'assets') {
     openUserDetail(

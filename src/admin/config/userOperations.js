@@ -12,6 +12,7 @@ export const USER_OPERATION_GROUPS = Object.freeze([
   { id: 'agent', label: '代理管理' },
   { id: 'funds', label: '资金与钱包' },
   { id: 'membership', label: '信用与会员' },
+  { id: 'finance', label: '理财与金融' },
   { id: 'risk', label: '风控与控制' }
 ])
 
@@ -41,6 +42,9 @@ export const USER_OPERATION_ENTRIES = Object.freeze([
   { id: 'credit-adjust', title: '修改信用分', description: '人工调整用户当前信用分', group: 'membership', status: 'available', risk: 'danger', handler: 'credit-adjust' },
   { id: 'vip-level', title: '编辑会员等级', description: '调整用户会员等级', group: 'membership', status: 'available', risk: 'sensitive', handler: 'vip-level' },
   { id: 'vip-deposit-total', title: '会员累计充值', description: '查看会员等级累计充值 USDT', group: 'membership', status: 'available', risk: 'normal', handler: 'vip-deposit-total' },
+
+  { id: 'earn-progress', title: '理财产品进度设置', description: '按产品设置该用户看到的理财产品募集进度', group: 'finance', status: 'available', risk: 'normal', handler: 'earn-progress' },
+  { id: 'quant-fund-progress', title: 'AI 金融产品进度设置', description: '按产品设置该用户看到的 AI 金融产品募集进度', group: 'finance', status: 'available', risk: 'normal', handler: 'quant-fund-progress' },
 
   { id: 'freeze-account', title: '封户', description: '限制用户登录及账户操作', group: 'risk', status: 'available', risk: 'danger', handler: 'freeze' },
   { id: 'point-control', title: '用户点控', description: '设置用户交易模块的用户点控', group: 'risk', status: 'available', risk: 'sensitive', handler: 'point-control' },

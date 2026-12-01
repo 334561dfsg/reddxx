@@ -29,8 +29,10 @@ test('operation catalog keeps the approved quick actions and grouped entries', (
     '代理管理',
     '资金与钱包',
     '信用与会员',
+    '理财与金融',
     '风控与控制'
   ])
+  assert.deepEqual(groups.find((group) => group.id === 'finance').entries.map((entry) => entry.title), ['理财产品进度设置', 'AI 金融产品进度设置'])
   const fission = groups.find((group) => group.id === 'fission')
   const agent = groups.find((group) => group.id === 'agent')
   assert.deepEqual(fission.entries.map((entry) => entry.title), [
@@ -74,6 +76,8 @@ test('operation catalog keeps the approved quick actions and grouped entries', (
     '修改信用分',
     '编辑会员等级',
     '会员累计充值',
+    '理财产品进度设置',
+    'AI 金融产品进度设置',
     '封户',
     '用户点控',
     '点控日志'
@@ -229,7 +233,8 @@ test('user list exposes one-click row actions and coordinates the complete opera
   const actionBar = elementByTestId(source, 'user-row-action-bar')
 
   assert.match(source, /import UserOperationDrawer/)
-  assert.doesNotMatch(source, /useRouter/)
+  // The only navigation is 产品专属进度, a per-UID page (user decision, 2026-12-01); every other action stays in-page.
+  assert.deepEqual(source.match(/router\.push\(\{ name: '[^']+'/g), ["router.push({ name: 'users-product-progress'"])
   assert.match(source, /openOperationDrawer/)
   assert.match(source, /handleOperationDrawerAction/)
   assert.match(source, /executeDeferredDrawerAction/)

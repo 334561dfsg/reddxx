@@ -73,6 +73,7 @@ export const consoleRoutes = [
     meta: { title: '用户管理 / 用户充值报表', desc: '按代理、业务员和日期逐笔查询充值订单，导出全部筛选结果。' }
   },
   { path: 'users/performance-report', redirect: '/admin/users/deposit-report' },
+  { path: 'users/:uid/product-progress', name: 'users-product-progress', component: () => import('../../pages/admin/user/UserProductProgressPage.vue'), meta: { title: '用户管理 / 产品专属进度' } },
   {
     path: 'users/operation-logs',
     name: 'users-operation-logs',
