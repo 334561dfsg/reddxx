@@ -9,7 +9,7 @@ import { getUserStaffRepository } from '../../../admin/repositories/userStaffRep
 import { getUsers, usersList } from '../../../admin/mock/user'
 import { USER_STATUS, USER_ROLE, USER_KYC_STATUS } from '../../../admin/constants/user'
 import UserDetailDrawer from '../../../admin/components/user/UserDetailDrawer.vue'
-import UserAssetsDialog from '../../../admin/components/user/UserAssetsDialog.vue'
+import UserAssetsDrawer from '../../../admin/components/user/UserAssetsDrawer.vue'
 import UserControlModal from '../../../admin/components/user-control/UserControlModal.vue'
 import UserOperations from '../../../admin/components/user/UserOperations.vue'
 import UserOperationDrawer from '../../../admin/components/user/UserOperationDrawer.vue'
@@ -69,14 +69,15 @@ import {
 
 const userColumnDefinitions = [
   {
-    "title": "ID",
-    "key": "col0",
-    "width": 150
+    "title": "用户 / ID",
+    "key": "col1",
+    "width": 180
   },
   {
-    "title": "用户名",
-    "key": "col1",
-    "width": 150
+    "title": "资产",
+    "key": "assets",
+    "width": 120,
+    "align": "center"
   },
   {
     "title": "邮箱",
@@ -124,12 +125,6 @@ const userColumnDefinitions = [
     "width": 150
   },
   {
-    "title": "资产",
-    "key": "assets",
-    "width": 120,
-    "align": "center"
-  },
-  {
     "title": "操作",
     "key": "col11",
     "width": 352
@@ -139,10 +134,12 @@ const { token: assetLinkToken } = theme.useToken()
 const userAssetsOpen = ref(false)
 const userAssetsUser = ref(null)
 const userAssetsMode = ref('real')
+const userAssetsTrigger = ref(null)
 function openUserAssets(user, mode, trigger) {
   if (userAssetsOpen.value || userAssetsUser.value) return
   userAssetsUser.value = user
   userAssetsMode.value = mode
+  userAssetsTrigger.value = trigger || null
   userAssetsOpen.value = true
 }
 const clearUserAssets = () => { userAssetsUser.value = null }
@@ -1156,13 +1153,11 @@ const clearDetailDrawer = () => {
     <!-- 用户表格 -->
     <div v-else-if="!loading && users.length > 0" class="rounded-xl border border-slate-200 bg-white overflow-hidden">
       <div class="overflow-x-auto">
-<a-table :columns="userColumns" :data-source="users" row-key="id" :pagination="false" :scroll="{ x: 2090 }" size="middle" :custom-row="user => ({ onClick: event => openUserDetail(user, 'overview', event.currentTarget) })">
+<a-table :columns="userColumns" :data-source="users" row-key="id" :pagination="false" :scroll="{ x: 1970 }" size="middle" :custom-row="user => ({ onClick: event => openUserDetail(user, 'overview', event.currentTarget) })">
 <template #bodyCell="{ column, record: user }">
-<template v-if="column.key === 'col0'">
-                <span class="text-xs font-mono text-slate-600">{{ user.id }}</span>
-              </template>
 <template v-if="column.key === 'col1'">
                 <p class="text-sm font-medium text-slate-900">{{ user.username }}</p>
+                <span class="text-xs font-mono text-slate-600">{{ user.id }}</span>
               </template>
 <template v-if="column.key === 'col2'">
                 <p class="text-sm text-slate-600">{{ user.email }}</p>
@@ -1407,10 +1402,11 @@ const clearDetailDrawer = () => {
       @closed="clearAgentSubordinates"
     />
 
-    <UserAssetsDialog
+    <UserAssetsDrawer
       :open="userAssetsOpen"
       :user="userAssetsUser"
       :mode="userAssetsMode"
+      :return-focus="userAssetsTrigger"
       @close="userAssetsOpen = false"
       @closed="clearUserAssets"
     />

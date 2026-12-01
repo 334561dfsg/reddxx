@@ -251,7 +251,7 @@ test('user list exposes one-click row actions and coordinates the complete opera
   assert.match(source, />\s*信用分审核<\/a-button>/)
   assert.match(source, />\s*更多\s*<\/a-button>/)
   assert.match(source, /data-testid="user-row-action-bar"[^>]*flex-wrap[^>]*gap-2/)
-  assert.match(source, /:scroll="\{ x: 2090 \}"/)
+  assert.match(source, /:scroll="\{ x: 1970 \}"/)
   assert.equal((actionBar.match(/<a-button/g) || []).length, 11)
   assert.match(source, /id: 'edit-profile'/)
   assert.match(source, /id: 'freeze-account'/)

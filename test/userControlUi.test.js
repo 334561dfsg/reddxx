@@ -340,7 +340,7 @@ test('user list moves point-control actions into the complete operation drawer a
   assert.match(source, /永久亏损:\s*'bg-emerald-100 text-emerald-700 ring-emerald-200'/)
   assert.match(source, /存在模块差异:\s*'bg-amber-100 text-amber-700 ring-amber-200'/)
   assert.match(source, /pointControlBadgeClass\(controlMetaOf\(user\)\.controlLabel\)/)
-  assert.match(source, /:scroll="\{ x: 2090 \}"/)
+  assert.match(source, /:scroll="\{ x: 1970 \}"/)
   assert.doesNotMatch(source, /是否点控中/)
   assert.doesNotMatch(source, /hasRules\(user\) \? '是' : '否'/)
   assert.doesNotMatch(source, /<th[^>]*>\s*状态\s*<\/th>/)

@@ -3,7 +3,7 @@ import { frontAssetHoldingCoinMarket } from '../../constants/frontAssetCenterDem
 // Per-user asset snapshot for the admin user list (真实资产 / 模拟资产).
 // Prototype only: everything is derived in page memory. Real-mode Earn
 // positions come from the admin Earn mock (`earnAdmin.holdings`); platform
-// wallets, account balances and contract positions have no per-user mock
+// wallets, account balances, contract positions and 二元期权 orders have no per-user mock
 // source yet, so they are derived deterministically from the user's mock
 // balance. Simulated mode uses a separate demo bankroll and seed so the two
 // accounts never share numbers. Values are USDT estimates at mock prices.
@@ -112,6 +112,17 @@ function contractPositions(user, rand, budgetUsdt, tick, mode) {
   })
 }
 
+// 二元期权: in-progress orders lock their stake until the period settles (period seconds as on the public site).
+const OPTION_PERIODS = [30, 60, 90, 120, 180, 300]
+function optionOrders(user, rand, budgetUsdt, mode) {
+  const count = budgetUsdt > 0 ? Math.floor(rand() * 4) : 0
+  return Array.from({ length: count }, (_, index) => ({
+    id: `${mode}-option-${user.id}-${index}`,
+    period: OPTION_PERIODS[Math.floor(rand() * OPTION_PERIODS.length)],
+    amount: round(Math.max(100, budgetUsdt * (0.05 + rand() * 0.2)), 2)
+  }))
+}
+
 function accountBalances(coins, rand, totalUsdt, tick) {
   return splitBalances(coins, totalUsdt, rand, tick)
 }
@@ -129,9 +140,12 @@ export function createUserAssetSnapshot({ user, mode, earnState, now = Date.now(
 
   const platform = splitBalances(PLATFORM_ASSET_COINS, base * 0.6, rand, tick)
   const earnPositions = demo ? demoEarnPositions(user, earnState, rand, now, tick) : realEarnPositions(user, earnState, tick)
-  const earnAccount = accountBalances(['USDT', 'USD'], rand, frozen * 0.5, tick)
+  const earnAccount = accountBalances(['USDT'], rand, frozen * 0.5, tick)
   const contracts = contractPositions(user, rand, base * 0.3, tick, mode)
-  const contractAccount = accountBalances(['USDT', 'USD'], rand, base * 0.1, tick)
+  const contractAccount = accountBalances(['USDT'], rand, base * 0.1, tick)
+  // Drawn last so adding this wallet leaves the earlier sections' seeded numbers unchanged.
+  const options = optionOrders(user, rand, base * 0.05, mode)
+  const optionAccount = accountBalances(['USDT'], rand, base * 0.05, tick)
 
   return {
     mode, userId: user.id, username: user.username, refreshedAt: now,
@@ -150,6 +164,12 @@ export function createUserAssetSnapshot({ user, mode, earnState, now = Date.now(
       marginUsdt: sumValue(contracts, 'margin'),
       unrealizedPnlUsdt: sumValue(contracts, 'unrealizedPnl'),
       account: contractAccount
+    },
+    options: {
+      orders: options,
+      openCount: options.length,
+      openAmountUsdt: sumValue(options, 'amount'),
+      account: optionAccount
     }
   }
 }

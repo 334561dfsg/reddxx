@@ -28,3 +28,14 @@ test('simulated snapshot is separate from real data and deterministic per user',
   assert.equal(empty.contract.positionCount, 0)
   assert.throws(() => createUserAssetSnapshot({ user, mode: 'other', earnState, now }), /未知资产类型/)
 })
+
+test('二元期权 wallet sums in-progress stakes and has its own account balances', () => {
+  const snapshot = createUserAssetSnapshot({ user, mode: 'real', earnState, now })
+  assert.equal(snapshot.options.openCount, snapshot.options.orders.length)
+  assert.equal(snapshot.options.openAmountUsdt, Math.round(snapshot.options.orders.reduce((sum, row) => sum + row.amount, 0) * 100) / 100)
+  assert.ok(snapshot.options.orders.every(row => row.amount >= 100))
+  assert.deepEqual(snapshot.options.account.map(row => row.coin), ['USDT'])
+  const empty = createUserAssetSnapshot({ user: { id: 'user_x', balance: 0, frozenBalance: 0 }, mode: 'real', earnState, now })
+  assert.equal(empty.options.openCount, 0)
+  assert.equal(empty.options.openAmountUsdt, 0)
+})
