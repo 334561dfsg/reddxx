@@ -81,7 +81,7 @@ async function toggleStatus() {
    <template #toolbar><Space :size="8"><Button @click="refresh">刷新</Button><Button type="primary" @click="edit()"><template #icon><PlusOutlined/></template>新增产品</Button></Space></template>
    <template #cell="{column, record}">
     <Space v-if="column.key === 'name'" direction="vertical" :size="4">
-     <span><TypographyText strong>{{ record.name }}</TypographyText><br/><TypographyText type="secondary">{{ record.code }} · {{ record.asset }} · v{{ record.version }}<template v-if="record.restrictions?.length"> · <RouterLink :to="{path: '/admin/quant-fund/user-progress', query: {productId: record.productId}}">专属进度 {{ record.restrictions.length }} 人</RouterLink></template></TypographyText></span>
+     <span><TypographyText strong>{{ record.name }}</TypographyText><br/><TypographyText type="secondary">{{ record.code }} · {{ record.asset }} · v{{ record.version }}<template v-if="record.restrictions?.length"> · 专属进度 {{ record.restrictions.length }} 人</template></TypographyText></span>
      <!-- The same tags the public card shows: risk by level, automatic 活期/随时赎回 when there is no lock, grey strategy tags. -->
      <Space :size="[4, 4]" wrap class="qf-list-tags">
       <Tag :color="riskColors[record.riskLevel]">{{ riskLabels[record.riskLevel] }}</Tag>

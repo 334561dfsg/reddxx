@@ -1,7 +1,7 @@
 <script setup>
 // 产品专属进度 for one UID (user decision, 2026-12-01): opened from the user list 更多 drawer. Lists every 理财 or
-// AI 金融 product with its original progress and this user's exclusive progress; each row sets or clears it. The
-// entries are the same ones the 用户专属进度 menu pages manage (each change is a versioned, logged command).
+// AI 金融 product with its original progress and this user's exclusive progress; each row sets or clears it. Each
+// change is a versioned, logged command.
 import {computed} from 'vue'
 import {useRoute, useRouter} from 'vue-router'
 import {Button, Tabs, TabPane} from 'ant-design-vue'
@@ -25,8 +25,8 @@ const back = () => (window.history.state?.back ? router.back() : router.push('/a
    <TabPane key="earn" tab="理财产品"/>
    <TabPane key="quant-fund" tab="AI 金融产品"/>
   </Tabs>
-  <EarnUserProgressPanel v-if="type === 'earn'" :fixed-user-id="uid"/>
-  <QuantFundUserProgressPanel v-else :fixed-user-id="uid"/>
+  <EarnUserProgressPanel v-if="type === 'earn'" :user-id="uid"/>
+  <QuantFundUserProgressPanel v-else :user-id="uid"/>
  </EarnPageShell>
 </template>
 

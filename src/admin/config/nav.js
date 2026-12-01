@@ -124,7 +124,6 @@ export const navTree = [
       { title: '持仓管理', path: '/admin/earn/holdings' },
       { title: '赎回记录', path: '/admin/earn/redemptions' },
       { title: '收益记录', path: '/admin/earn/rewards' },
-      { title: '用户专属进度', path: '/admin/earn/user-progress' },
       { title: '操作日志', path: '/admin/earn/logs' },
     ]
   },
@@ -158,7 +157,6 @@ export const navTree = [
       { title: '申购订单', path: '/admin/quant-fund/orders' },
       { title: '赎回审核', path: '/admin/quant-fund/redemptions' },
       { title: '收益记录', path: '/admin/quant-fund/payouts' },
-      { title: '用户专属进度', path: '/admin/quant-fund/user-progress' },
       { title: '操作日志', path: '/admin/quant-fund/logs' },
     ]
   },

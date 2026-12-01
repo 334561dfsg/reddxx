@@ -4,7 +4,6 @@ import { useRoute } from 'vue-router'
 import EarnPageShell from './EarnPageShell.vue'
 import EarnProductsPanel from './EarnProductsPanel.vue'
 import EarnRecordsPanel from './EarnRecordsPanel.vue'
-import EarnUserProgressPanel from './EarnUserProgressPanel.vue'
 
 const route = useRoute()
 const section = computed(() => route.meta.earnSection || 'products')
@@ -12,7 +11,6 @@ const section = computed(() => route.meta.earnSection || 'products')
 <template>
  <EarnPageShell>
   <EarnProductsPanel v-if="section==='products'"/>
-  <EarnUserProgressPanel v-else-if="section==='userProgress'"/>
   <EarnRecordsPanel v-else :key="section" :section="section"/>
  </EarnPageShell>
 </template>
