@@ -74,7 +74,7 @@ export const remainingFor = (s, p, userId) => {
   return entry ? Math.max(0, Math.min(remainingQuota(s, p), money(p.totalQuota * (100 - entry.progress) / 100))) : remainingQuota(s, p)
 }
 /** Trims UIDs and rounds progress to one decimal; duplicates and invalid entries fail validation. */
-export const normalizeRestrictions = list => (list || []).map(r => ({userId: String(r?.userId ?? '').trim(), progress: Math.round(Number(r?.progress) * 10) / 10, ...(r?.updatedAt ? {updatedAt: r.updatedAt} : {})}))
+export const normalizeRestrictions = list => (list || []).map(r => ({userId: String(r?.userId ?? '').trim(), progress: Math.round(Number(r?.progress) * 100) / 100, ...(r?.updatedAt ? {updatedAt: r.updatedAt} : {})}))
 export function validateRestrictions(list) {
   fail(Array.isArray(list), 'productRestricted')
   for (const r of list) {
@@ -278,7 +278,7 @@ export function transact(source, action, args = {}, now = Date.now()) {
       product.restrictions = list.filter(r => r !== existing)
       summary = `删除用户 ${userId} 的专属进度（原 ${existing.progress}%）`
     } else {
-      const progress = Math.round(Number(args.progress) * 10) / 10
+      const progress = Math.round(Number(args.progress) * 100) / 100
       fail(finite(Number(args.progress)) && progress >= 0 && progress <= 100, 'restrictionProgress')
       fail(args.isNew ? !existing : existing, args.isNew ? 'restrictionExists' : 'restrictionMissing')
       const entry = {userId, progress, updatedAt: now}

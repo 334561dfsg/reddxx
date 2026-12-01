@@ -20,6 +20,6 @@ const formatTime = value => (value ? new Date(value).toLocaleString('zh-CN', {ho
 </script>
 <template>
  <PageShell>
-  <UserProgressPanel id-prefix="qf-user-progress" :products="products" :user-name="userName" :save="save" :remove="remove" :format-time="formatTime"/>
+  <UserProgressPanel id-prefix="qf-user-progress" product-noun="AI 金融产品" :products="products" :user-name="userName" :save="save" :remove="remove" :format-time="formatTime"/>
  </PageShell>
 </template>

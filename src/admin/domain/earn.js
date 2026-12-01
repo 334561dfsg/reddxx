@@ -114,7 +114,7 @@ export function setEarnUserProgress(state, { productId, userId, progress, isNew,
   if (product.version !== expectedVersion) throw new Error('产品已更新，请关闭后重新打开。')
   const uid = String(userId ?? '').trim()
   if (!uid) throw new Error('请输入用户 UID。')
-  const value = Math.round(Number(progress) * 10) / 10
+  const value = Math.round(Number(progress) * 100) / 100
   if (progress === null || progress === '' || !Number.isFinite(Number(progress)) || value < 0 || value > 100) throw new Error('专属进度须在 0–100% 之间。')
   const list = product.restrictions || [], existing = list.find(row => row.userId === uid)
   if (isNew && existing) throw new Error('该用户在此产品已有专属进度，请直接编辑。')

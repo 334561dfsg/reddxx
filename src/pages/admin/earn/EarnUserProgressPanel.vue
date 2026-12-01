@@ -15,5 +15,5 @@ async function save(args) { await mockLatency(); setEarnUserProgress(earnAdmin, 
 async function remove(args) { await mockLatency(); removeEarnUserProgress(earnAdmin, args) }
 </script>
 <template>
- <UserProgressPanel id-prefix="earn-user-progress" :products="products" :save="save" :remove="remove" :format-amount="money" :format-time="dateText"/>
+ <UserProgressPanel id-prefix="earn-user-progress" product-noun="理财产品" :products="products" :save="save" :remove="remove" :format-amount="money" :format-time="dateText"/>
 </template>
