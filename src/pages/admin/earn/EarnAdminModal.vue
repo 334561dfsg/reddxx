@@ -24,7 +24,7 @@ async function afterClose() { if (await onAfterLeave()) emit('closed') }
 <template>
  <Modal :open="open" centered :width="width" :closable="false" :mask-closable="false" :keyboard="false" :focus-trigger-after-close="false" :z-index="layerStyle.zIndex" :destroy-on-close="true" :wrap-props="{'aria-modal':true}" wrap-class-name="earn-admin-modal" transition-name="earn-admin-motion" mask-transition-name="earn-admin-mask" :after-close="afterClose" @cancel="close">
   <template #modalRender="{originVNode}"><div ref="dialogRef" :aria-busy="busy"><component :is="originVNode"/></div></template>
-  <template #title><div class="earn-modal-title"><span>{{ title }}</span><Button type="text" aria-label="关闭" :disabled="busy" @click="close"><CloseOutlined/></Button></div></template>
+  <template #title><div class="earn-modal-title"><span>{{ title }}</span><Space :size="4"><slot name="extra"/><Button type="text" aria-label="关闭" :disabled="busy" @click="close"><CloseOutlined/></Button></Space></div></template>
   <div class="earn-modal-body"><Alert v-if="discard" type="warning" show-icon message="有未保存的内容，确定放弃吗？"/><slot/></div>
   <template #footer><div class="earn-modal-footer"><Space :size="8"><template v-if="discard"><Button @click="discard=false">继续编辑</Button><Button danger @click="discardAndClose">放弃修改并关闭</Button></template><template v-else><slot name="actions"/><Button ref="cancelRef" :disabled="busy" @click="close">{{ confirmText?'取消':'关闭' }}</Button><Button v-if="confirmText" type="primary" :danger="danger" :loading="busy" :disabled="phase!=='open'" @click="emit('confirm')">{{ confirmText }}</Button></template></Space></div></template>
  </Modal>

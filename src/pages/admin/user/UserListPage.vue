@@ -1,5 +1,5 @@
 <script setup>
-import { message } from 'ant-design-vue'
+import { message, theme } from 'ant-design-vue'
 import FeedbackToast from '../../../shared/feedback/FeedbackToast.vue'
 import { ref, computed, nextTick, onMounted, onBeforeUnmount, reactive, watch } from 'vue'
 import { BarChartOutlined } from '@ant-design/icons-vue'
@@ -9,6 +9,7 @@ import { getUserStaffRepository } from '../../../admin/repositories/userStaffRep
 import { getUsers, usersList } from '../../../admin/mock/user'
 import { USER_STATUS, USER_ROLE, USER_KYC_STATUS } from '../../../admin/constants/user'
 import UserDetailDrawer from '../../../admin/components/user/UserDetailDrawer.vue'
+import UserAssetsDialog from '../../../admin/components/user/UserAssetsDialog.vue'
 import UserControlModal from '../../../admin/components/user-control/UserControlModal.vue'
 import UserOperations from '../../../admin/components/user/UserOperations.vue'
 import UserOperationDrawer from '../../../admin/components/user/UserOperationDrawer.vue'
@@ -123,11 +124,28 @@ const userColumnDefinitions = [
     "width": 150
   },
   {
+    "title": "资产",
+    "key": "assets",
+    "width": 120,
+    "align": "center"
+  },
+  {
     "title": "操作",
     "key": "col11",
     "width": 352
   }
 ]
+const { token: assetLinkToken } = theme.useToken()
+const userAssetsOpen = ref(false)
+const userAssetsUser = ref(null)
+const userAssetsMode = ref('real')
+function openUserAssets(user, mode, trigger) {
+  if (userAssetsOpen.value || userAssetsUser.value) return
+  userAssetsUser.value = user
+  userAssetsMode.value = mode
+  userAssetsOpen.value = true
+}
+const clearUserAssets = () => { userAssetsUser.value = null }
 const actionColumnMedia = typeof window !== 'undefined' ? window.matchMedia?.('(min-width: 768px)') : null
 const pinActions = ref(actionColumnMedia?.matches ?? true)
 const updateActionPinning = event => { pinActions.value = event.matches }
@@ -1138,7 +1156,7 @@ const clearDetailDrawer = () => {
     <!-- 用户表格 -->
     <div v-else-if="!loading && users.length > 0" class="rounded-xl border border-slate-200 bg-white overflow-hidden">
       <div class="overflow-x-auto">
-<a-table :columns="userColumns" :data-source="users" row-key="id" :pagination="false" :scroll="{ x: 1970 }" size="middle" :custom-row="user => ({ onClick: event => openUserDetail(user, 'overview', event.currentTarget) })">
+<a-table :columns="userColumns" :data-source="users" row-key="id" :pagination="false" :scroll="{ x: 2090 }" size="middle" :custom-row="user => ({ onClick: event => openUserDetail(user, 'overview', event.currentTarget) })">
 <template #bodyCell="{ column, record: user }">
 <template v-if="column.key === 'col0'">
                 <span class="text-xs font-mono text-slate-600">{{ user.id }}</span>
@@ -1202,6 +1220,12 @@ const clearDetailDrawer = () => {
                   {{ controlMetaOf(user).controlLabel }}
                 </span>
                 <span v-else class="text-xs text-slate-400">-</span>
+              </template>
+<template v-if="column.key === 'assets'">
+                <div class="user-asset-links" @click.stop>
+                  <a-button type="link" size="small" :style="{ color: assetLinkToken.colorSuccess }" aria-haspopup="dialog" :aria-label="`查看${user.username}的真实资产`" @click="openUserAssets(user, 'real', $event.currentTarget)">真实资产</a-button>
+                  <a-button type="link" size="small" :style="{ color: assetLinkToken.colorWarning }" aria-haspopup="dialog" :aria-label="`查看${user.username}的模拟资产`" @click="openUserAssets(user, 'demo', $event.currentTarget)">模拟资产</a-button>
+                </div>
               </template>
 <template v-if="column.key === 'col11'">
                 <div data-testid="user-row-action-bar" class="flex max-w-[20rem] flex-wrap items-center gap-2" @click.stop>
@@ -1383,6 +1407,13 @@ const clearDetailDrawer = () => {
       @closed="clearAgentSubordinates"
     />
 
+    <UserAssetsDialog
+      :open="userAssetsOpen"
+      :user="userAssetsUser"
+      :mode="userAssetsMode"
+      @close="userAssetsOpen = false"
+      @closed="clearUserAssets"
+    />
     <UserOnchainWalletDrawer
       :visible="onchainWalletOpen"
       :user="onchainWalletUser"
@@ -1593,6 +1624,7 @@ const clearDetailDrawer = () => {
 </template>
 
 <style scoped>
+.user-asset-links { display: flex; flex-direction: column; align-items: center; gap: 4px; }
 
 [data-testid="user-row-action-bar"] :deep(.ant-btn) {
   display: inline-flex; align-items: center; justify-content: center;
