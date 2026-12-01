@@ -276,7 +276,7 @@ const operationDrawerOpen = ref(false)
 const operationDrawerUser = ref(null)
 const deferredDrawerAction = ref(null)
 const router = useRouter()
-// 产品专属进度 page for one UID; from the row 专属进度 dropdown or the 更多 drawer (user decision, 2026-12-01).
+// 产品专属进度 page for one UID; from the row 理财专属进度 dropdown or the 更多 drawer (user decision, 2026-12-01).
 const openProductProgress = (user, type) => router.push({ name: 'users-product-progress', params: { uid: userIdOf(user) }, query: { type } })
 const operationActionReturnFocus = ref(null)
 const controlLogOpen = ref(false)
@@ -1313,7 +1313,7 @@ const clearDetailDrawer = () => {
                     <a-button type="text" size="small" class="inline-flex h-8 min-w-20 items-center justify-center gap-1 rounded-lg bg-violet-50/80 px-2.5 text-xs font-medium text-violet-700 hover:bg-violet-100 focus:outline-none"
                       html-type="button"
                       aria-label="设置产品专属进度"
-                    >专属进度<DownOutlined class="text-[10px]" /></a-button>
+                    >理财专属进度<DownOutlined class="text-[10px]" /></a-button>
                     <template #overlay>
                       <Menu @click="({ key }) => openProductProgress(user, key)">
                         <MenuItem key="earn">理财产品进度设置</MenuItem>
