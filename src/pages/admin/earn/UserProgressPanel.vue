@@ -1,0 +1,155 @@
+<script setup>
+// 用户专属进度 (user decision, 2026-12-01): shared list for 理财管理 and AI 金融. Each entry sets, for one product
+// and one user, the funding progress that user sees (0–100%); they see the higher of it and the real progress and
+// may subscribe only the quota above it (100% = shown full). Entries are created, edited and deleted one at a time;
+// the parent supplies the products and the save/remove commands (versioned and logged by each module's domain).
+import {computed, nextTick, reactive, ref, watch} from 'vue'
+import {useRoute} from 'vue-router'
+import {message, Button, Form, FormItem, Input, InputNumber, Select, Space, TypographyText} from 'ant-design-vue'
+import {PlusOutlined} from '@ant-design/icons-vue'
+import EarnSearchForm from './EarnSearchForm.vue'
+import EarnAdminTable from './EarnAdminTable.vue'
+import EarnAdminModal from './EarnAdminModal.vue'
+
+const props = defineProps({
+  /** [{id, name, sub, symbol, quota, realPercent, realRemaining, version, entries: [{userId, progress, updatedAt}]}] */
+  products: {type: Array, required: true},
+  userName: {type: Function, default: () => ''},
+  save: {type: Function, required: true},
+  remove: {type: Function, required: true},
+  formatAmount: {type: Function, default: value => Number(value || 0).toLocaleString('en-US', {maximumFractionDigits: 8})},
+  formatTime: {type: Function, default: value => (value ? new Date(value).toLocaleString('zh-CN', {hour12: false}) : '—')},
+  idPrefix: {type: String, default: 'user-progress'},
+})
+
+const route = useRoute()
+const round1 = value => Math.round(Number(value) * 10) / 10
+const shown = (product, progress) => Math.max(round1(product.realPercent), round1(progress))
+const remainingFor = (product, progress) => Math.max(0, Math.min(product.realRemaining, product.quota * (100 - progress) / 100))
+
+const filters = reactive({userId: '', productId: String(route.query.productId || 'all')})
+const page = ref(1)
+watch(() => route.query.productId, id => { filters.productId = String(id || 'all'); page.value = 1 })
+const productOptions = computed(() => props.products.map(p => ({value: p.id, label: `${p.name}（${p.id}）`})))
+const filterFields = computed(() => [
+  {key: 'userId', label: '用户 UID'},
+  {key: 'productId', label: '产品', options: [{value: 'all', label: '全部产品'}, ...productOptions.value], searchable: true},
+])
+function applyFilters(values) { Object.assign(filters, values); page.value = 1 }
+function resetFilters() { Object.assign(filters, {userId: '', productId: 'all'}); page.value = 1 }
+
+const rows = computed(() => props.products.flatMap(product => (product.entries || []).map(entry => ({
+  key: `${product.id}|${entry.userId}`, product, productId: product.id, userId: entry.userId, progress: entry.progress, updatedAt: entry.updatedAt,
+}))).filter(row => (filters.productId === 'all' || row.productId === filters.productId)
+  && (!filters.userId.trim() || row.userId.toLowerCase().includes(filters.userId.trim().toLowerCase())))
+  .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0) || a.key.localeCompare(b.key)))
+
+const columns = [
+  {key: 'user', title: '用户', width: 200, fixed: 'left'},
+  {key: 'product', title: '产品', minWidth: 240},
+  {key: 'progress', title: '专属进度', width: 110, align: 'right'},
+  {key: 'real', title: '实际募集进度', width: 130, align: 'right'},
+  {key: 'shown', title: '用户看到的进度', width: 140, align: 'right'},
+  {key: 'remaining', title: '用户可申购额度', width: 190, align: 'right'},
+  {key: 'updatedAt', title: '更新时间', width: 180},
+  {key: 'actions', title: '操作', width: 112, fixed: 'right'},
+]
+
+// Add / edit dialog. The version is read when the dialog opens (edit) or when the product is chosen (add), so a
+// concurrent change to the product is reported as stale instead of being overwritten.
+const editor = reactive({open: false, isNew: true, productId: undefined, userId: '', progress: 100, version: null, initial: ''})
+const busy = ref(false)
+const editorProduct = computed(() => props.products.find(p => p.id === editor.productId) || null)
+const snapshotOf = () => JSON.stringify([editor.productId, editor.userId, editor.progress])
+const dirty = computed(() => editor.open && snapshotOf() !== editor.initial)
+function openEditor(row) {
+  Object.assign(editor, row
+    ? {isNew: false, productId: row.productId, userId: row.userId, progress: row.progress, version: row.product.version}
+    : {isNew: true, productId: filters.productId === 'all' ? undefined : filters.productId, userId: '', progress: 100, version: null})
+  editor.initial = snapshotOf()
+  editor.open = true
+}
+const preview = computed(() => {
+  const product = editorProduct.value
+  const progress = Number(editor.progress)
+  if (!product || editor.progress === null || editor.progress === '' || !(progress >= 0 && progress <= 100)) return null
+  return {real: round1(product.realPercent), shown: shown(product, progress), remaining: remainingFor(product, progress), symbol: product.symbol}
+})
+const focusField = name => nextTick(() => document.getElementById(`${props.idPrefix}-${name}`)?.focus())
+function problem() {
+  const product = editorProduct.value
+  if (!product) return ['请选择产品', 'product']
+  const uid = String(editor.userId || '').trim()
+  if (!uid) return ['请输入用户 UID', 'uid']
+  const progress = Number(editor.progress)
+  if (editor.progress === null || editor.progress === '' || !(progress >= 0 && progress <= 100)) return ['专属进度须在 0–100% 之间', 'progress']
+  if (editor.isNew && (product.entries || []).some(e => e.userId === uid)) return ['该用户在此产品已有专属进度，请直接编辑', 'uid']
+  return null
+}
+async function submit() {
+  if (busy.value) return
+  const issue = problem()
+  if (issue) { message.error(issue[0]); focusField(issue[1]); return }
+  busy.value = true
+  try {
+    await props.save({productId: editor.productId, userId: String(editor.userId).trim(), progress: round1(editor.progress), isNew: editor.isNew,
+      expectedVersion: editor.isNew ? editorProduct.value.version : editor.version})
+    editor.open = false
+    message.success('专属进度已保存')
+  } catch (error) { message.error(error?.message || '保存失败') } finally { busy.value = false }
+}
+
+const removal = reactive({open: false, row: null, version: null})
+function openRemoval(row) { Object.assign(removal, {open: true, row, version: row.product.version}) }
+async function confirmRemoval() {
+  if (busy.value || !removal.row) return
+  busy.value = true
+  try {
+    await props.remove({productId: removal.row.productId, userId: removal.row.userId, expectedVersion: removal.version})
+    removal.open = false
+    message.success('专属进度已删除')
+  } catch (error) { message.error(error?.message || '删除失败') } finally { busy.value = false }
+}
+</script>
+
+<template>
+ <EarnSearchForm :name="`${idPrefix}-filters`" :model="filters" :fields="filterFields" @search="applyFilters" @reset="resetFilters"/>
+ <EarnAdminTable title="用户专属进度" v-model:page="page" :rows="rows" :columns="columns" row-key="key" desktop-only>
+  <template #toolbar><Button type="primary" @click="openEditor(null)"><template #icon><PlusOutlined/></template>新增专属进度</Button></template>
+  <template #cell="{column, record}">
+   <template v-if="column.key === 'user'"><TypographyText strong>{{ record.userId }}</TypographyText><template v-if="userName(record.userId)"><br/><TypographyText type="secondary">{{ userName(record.userId) }}</TypographyText></template></template>
+   <template v-else-if="column.key === 'product'"><TypographyText>{{ record.product.name }}</TypographyText><br/><TypographyText type="secondary">{{ record.product.sub }}</TypographyText></template>
+   <template v-else-if="column.key === 'progress'">{{ record.progress }}%</template>
+   <template v-else-if="column.key === 'real'">{{ round1(record.product.realPercent) }}%</template>
+   <template v-else-if="column.key === 'shown'">{{ shown(record.product, record.progress) }}%</template>
+   <template v-else-if="column.key === 'remaining'">{{ formatAmount(remainingFor(record.product, record.progress)) }} {{ record.product.symbol }}</template>
+   <template v-else-if="column.key === 'updatedAt'">{{ formatTime(record.updatedAt) }}</template>
+   <Space v-else-if="column.key === 'actions'" :size="8" class="user-progress-actions"><Button type="link" @click="openEditor(record)">编辑</Button><Button type="link" danger @click="openRemoval(record)">删除</Button></Space>
+  </template>
+ </EarnAdminTable>
+
+ <EarnAdminModal :width="560" :open="editor.open" :title="editor.isNew ? '新增专属进度' : '编辑专属进度'" :busy="busy" :dirty="dirty" confirm-text="保存" @close="editor.open = false" @confirm="submit">
+  <Form layout="vertical" :required-mark="false" @submit.prevent>
+   <FormItem label="产品" :html-for="`${idPrefix}-product`">
+    <Select :id="`${idPrefix}-product`" v-model:value="editor.productId" :options="productOptions" placeholder="选择产品" show-search option-filter-prop="label" not-found-content="无匹配项" :disabled="!editor.isNew || busy"/>
+   </FormItem>
+   <FormItem label="用户 UID" :html-for="`${idPrefix}-uid`">
+    <Input :id="`${idPrefix}-uid`" v-model:value="editor.userId" :maxlength="40" placeholder="输入用户 UID" :disabled="!editor.isNew || busy"/>
+    <TypographyText v-if="userName(String(editor.userId || '').trim())" type="secondary">{{ userName(String(editor.userId).trim()) }}</TypographyText>
+   </FormItem>
+   <FormItem label="专属进度" :html-for="`${idPrefix}-progress`">
+    <InputNumber :id="`${idPrefix}-progress`" v-model:value="editor.progress" :min="0" :max="100" :precision="1" :step="1" addon-after="%" :disabled="busy" class="user-progress-number"/>
+   </FormItem>
+   <TypographyText v-if="preview" type="secondary">实际募集进度 {{ preview.real }}%，该用户将看到 {{ preview.shown }}%，可申购 {{ formatAmount(preview.remaining) }} {{ preview.symbol }}。</TypographyText>
+  </Form>
+ </EarnAdminModal>
+
+ <EarnAdminModal :width="480" :open="removal.open" title="删除专属进度" :busy="busy" confirm-text="确认删除" danger @close="removal.open = false" @confirm="confirmRemoval">
+  <p v-if="removal.row">确认删除用户 <TypographyText strong>{{ removal.row.userId }}</TypographyText> 在「{{ removal.row.product.name }}」的专属进度（{{ removal.row.progress }}%）？删除后该用户按实际募集进度显示和申购。</p>
+ </EarnAdminModal>
+</template>
+
+<style scoped>
+.user-progress-actions :deep(.ant-btn-link){padding-inline:0}
+.user-progress-number{width:180px}
+</style>

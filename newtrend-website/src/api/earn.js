@@ -3,5 +3,6 @@
 import {products} from '../data.js'
 import {createEarnApi} from './earnService.js'
 import {trackChanges} from '../server/accountChanges.js'
+import {DEMO_UID} from '../account.js'
 
-export const {listEarnProducts, getEarnProduct, getEarnPortfolio, getEarnHolding, getEarnSubscriptionContext, subscribeEarn, redeemEarn} = createEarnApi(products, {trackChanges})
+export const {listEarnProducts, getEarnProduct, getEarnPortfolio, getEarnHolding, getEarnSubscriptionContext, subscribeEarn, redeemEarn} = createEarnApi(products, {trackChanges, uid: DEMO_UID})

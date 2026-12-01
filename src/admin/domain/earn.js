@@ -32,6 +32,7 @@ export function createEarnAdminState(now = Date.now()) {
     ['eth','ETH',0,.006,.01,5000], ['btc','BTC',0,.0049,.001,500],
   ].map(([id,symbol,days,rate,min,quota],index) => ({
     minVerificationLevel:'none',minVipLevel:0,
+    restrictions: id === 'usdt90' ? [{ userId: 'user_1003', progress: 100, updatedAt: now-DAY }] : id === 'usdt' ? [{ userId: 'user_1001', progress: 95, updatedAt: now-DAY }] : [],
     id, name: `${symbol} ${days ? days + '天定期理财' : '活期理财'}`, symbol, days, rate, dailyRateMin: rate, dailyRateMax: rate, min, quota,
     apy: earnTerms[id].apy, max: earnTerms[id].max, perUser: earnTerms[id].perUser,
     initialSubscribed: 0, subscribed: earnTerms[id].subscribed, hot: Boolean(earnTerms[id].hot),
@@ -90,12 +91,50 @@ export function saveEarnProduct(state, input, now = Date.now()) {
   validateProduct(input)
   if (previous && previous.version !== input.version) throw new Error('产品已更新，请关闭后重新打开。')
   if (previous && (previous.symbol !== input.symbol || previous.days !== Number(input.days))) throw new Error('已有产品的币种和期限不可变更，请新建产品。')
-  const next = { ...clone(input), name: input.name.trim(), days: Number(input.days), status: previous?.status || 'draft', id: previous?.id || `earn-${crypto.randomUUID()}`, version: (previous?.version || 0)+1, updatedAt: now }
+  const next = { ...clone(input), restrictions: clone(previous?.restrictions || []), name: input.name.trim(), days: Number(input.days), status: previous?.status || 'draft', id: previous?.id || `earn-${crypto.randomUUID()}`, version: (previous?.version || 0)+1, updatedAt: now }
   if (!next.days) { next.earlyRule = 'flexible'; next.settlement = 'daily' } else next.settlement = 'maturity'
   if (previous) state.products.splice(state.products.indexOf(previous), 1, next)
   else state.products.unshift(next)
   log(state, previous ? '编辑产品' : '创建产品', next.id, '保存产品配置', previous ? JSON.stringify(previous) : '—', JSON.stringify(next), now)
   return next
+}
+/**
+ * 用户专属进度 (user decision, 2026-12-01): per product and user, the funding progress that user sees (0–100%).
+ * The user sees the higher of it and the real progress and may subscribe only the quota above it; 100 = shown full.
+ * One entry per call from 理财管理 → 用户专属进度; each change bumps the product version and is logged.
+ */
+export function earnUserRemaining(product, userId) {
+  const entry = (product.restrictions || []).find(row => row.userId === String(userId))
+  const real = earnFundingProgress(product).remaining
+  return entry ? Math.max(0, Math.min(real, round(Number(product.quota) * (100 - entry.progress) / 100))) : real
+}
+export function setEarnUserProgress(state, { productId, userId, progress, isNew, expectedVersion }, now = Date.now()) {
+  const product = state.products.find(row => row.id === productId)
+  if (!product) throw new Error('产品不存在，请刷新后重试。')
+  if (product.version !== expectedVersion) throw new Error('产品已更新，请关闭后重新打开。')
+  const uid = String(userId ?? '').trim()
+  if (!uid) throw new Error('请输入用户 UID。')
+  const value = Math.round(Number(progress) * 10) / 10
+  if (progress === null || progress === '' || !Number.isFinite(Number(progress)) || value < 0 || value > 100) throw new Error('专属进度须在 0–100% 之间。')
+  const list = product.restrictions || [], existing = list.find(row => row.userId === uid)
+  if (isNew && existing) throw new Error('该用户在此产品已有专属进度，请直接编辑。')
+  if (!isNew && !existing) throw new Error('该专属进度已不存在，请刷新后再试。')
+  const before = clone(product), entry = { userId: uid, progress: value, updatedAt: now }
+  product.restrictions = existing ? list.map(row => row === existing ? entry : row) : [...list, entry]
+  product.version++; product.updatedAt = now
+  log(state, existing ? '修改用户专属进度' : '设置用户专属进度', productId, existing ? `用户 ${uid}：${existing.progress}% → ${value}%` : `用户 ${uid}：${value}%`, JSON.stringify(before.restrictions), JSON.stringify(product.restrictions), now)
+  return entry
+}
+export function removeEarnUserProgress(state, { productId, userId, expectedVersion }, now = Date.now()) {
+  const product = state.products.find(row => row.id === productId)
+  if (!product) throw new Error('产品不存在，请刷新后重试。')
+  if (product.version !== expectedVersion) throw new Error('产品已更新，请关闭后重新打开。')
+  const existing = (product.restrictions || []).find(row => row.userId === String(userId))
+  if (!existing) throw new Error('该专属进度已不存在，请刷新后再试。')
+  const before = clone(product.restrictions)
+  product.restrictions = product.restrictions.filter(row => row !== existing)
+  product.version++; product.updatedAt = now
+  log(state, '删除用户专属进度', productId, `用户 ${existing.userId}（原 ${existing.progress}%）`, JSON.stringify(before), JSON.stringify(product.restrictions), now)
 }
 export function setEarnProductStatus(state, id, expectedVersion, now = Date.now()) {
   const product = state.products.find(row => row.id === id)

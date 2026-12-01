@@ -3,7 +3,7 @@
 import {earnTerms} from '../utils/earnProducts.js'
 
 /** Earn products: id, asset, base name, term days (0 = flexible), daily rate, minimum, remaining quota + reference terms. */
-export const earnProductFacts=[['usdt180','USDT','180-Day Fixed-Term Earn',180,.0273,1000,'3,999,000'],['usdt90','USDT','90-Day Fixed-Term Earn',90,.0232,500,'7,900,000'],['usdt30','USDT','30-Day Fixed-Term Earn',30,.0164,100,'4,990,000'],['btc60','BTC','60-Day Fixed-Term Earn',60,.0136,.01,'965.6'],['usdt','USDT','Flexible Earn',0,.0123,10,'19,647,900'],['usdc','USDC','Flexible Earn',0,.0115,10,'9,999,000'],['eth','ETH','Flexible Earn',0,.006,0.01,'4,950'],['btc','BTC','Flexible Earn',0,.0049,.001,'499.9']].map(([id,symbol,baseName,days,rate,min,remaining])=>({id,symbol,baseName,days,rate,min,remaining,minVerificationLevel:'none',minVipLevel:0,...earnTerms[id]}))
+export const earnProductFacts=[['usdt180','USDT','180-Day Fixed-Term Earn',180,.0273,1000,'3,999,000'],['usdt90','USDT','90-Day Fixed-Term Earn',90,.0232,500,'7,900,000'],['usdt30','USDT','30-Day Fixed-Term Earn',30,.0164,100,'4,990,000'],['btc60','BTC','60-Day Fixed-Term Earn',60,.0136,.01,'965.6'],['usdt','USDT','Flexible Earn',0,.0123,10,'19,647,900'],['usdc','USDC','Flexible Earn',0,.0115,10,'9,999,000'],['eth','ETH','Flexible Earn',0,.006,0.01,'4,950'],['btc','BTC','Flexible Earn',0,.0049,.001,'499.9']].map(([id,symbol,baseName,days,rate,min,remaining])=>({id,symbol,baseName,days,rate,min,remaining,minVerificationLevel:'none',minVipLevel:0,restrictions:[],...earnTerms[id]}))
 export const findEarnProduct=id=>earnProductFacts.find(product=>product.id===id)
 
 /** AI Quant strategy templates (before enrichStrategies adds limits and terms). */

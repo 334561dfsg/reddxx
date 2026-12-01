@@ -25,3 +25,20 @@ test('quota and APY preserve reference values instead of rounded-rate extrapolat
  assert.equal(earnTerms.usdt180.apy,9.99)
  assert.equal(Object.keys(earnTerms).length,8)
 })
+
+test('用户专属进度: the listed user sees the configured progress and only the quota above it', async () => {
+  const {earnViewForUser, remainingAmount, quotaPercent, subscriptionError} = await import('../src/utils/earnProducts.js')
+  const {earnProductFacts} = await import('../src/mock/catalog.js')
+  const base = earnProductFacts.find(p => p.id === 'usdt30'), total = remainingAmount(base) + base.subscribed
+  const product = {...base, restrictions: [{uid: '9', progress: 100}, {uid: '8', progress: 99}, {uid: '7', progress: 0}]}
+  Object.defineProperty(product, 'name', {get: () => 'localized', enumerable: true})
+  assert.equal(earnViewForUser(product, '1'), product)
+  assert.equal(earnViewForUser(product, null), product)
+  const full = earnViewForUser(product, '9')
+  assert.equal(full.name, 'localized', 'keeps the locale getter')
+  assert.equal(remainingAmount(full), 0)
+  assert.equal(quotaPercent(full), 100)
+  assert.equal(subscriptionError(full, 100, 1e9).code, 'availableQuota')
+  assert.equal(remainingAmount(earnViewForUser(product, '8')), Number((total * .01).toFixed(8)))
+  assert.equal(remainingAmount(earnViewForUser(product, '7')), remainingAmount(base), 'below the real progress the real figures show')
+})

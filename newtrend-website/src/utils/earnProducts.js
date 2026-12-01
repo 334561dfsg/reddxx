@@ -11,6 +11,22 @@ export const earnTerms = {
  btc:{apy:1.79,max:20,perUser:5,subscribed:.1,hot:true,risk:'BTC Flexible Earn offers a relatively low APY with optimal liquidity, making it suitable for long-term BTC holders seeking additional passive income. Principal is denominated in BTC and remains exposed to crypto asset price fluctuations.'},
 }
 export const remainingAmount = product => Number(String(product.remaining).replaceAll(',', ''))
+/**
+ * 用户专属进度 (user decision, 2026-12-01): a product may list {uid, progress} entries. That user sees the higher of
+ * the entry and the real progress and may subscribe only the quota above it (100 = shown full). Returns the product
+ * unchanged for other users, else a copy (property descriptors kept, so the locale-aware `name` getter still works)
+ * with `subscribed` and `remaining` adjusted.
+ */
+export function earnViewForUser(product, uid) {
+ const entry=uid==null?null:(product.restrictions||[]).find(r=>r.uid===String(uid))
+ if(!entry)return product
+ const remaining=remainingAmount(product),total=remaining+product.subscribed
+ const shownSubscribed=Math.max(product.subscribed,Number((total*entry.progress/100).toFixed(8)))
+ const view=Object.defineProperties({},Object.getOwnPropertyDescriptors(product))
+ view.subscribed=shownSubscribed
+ view.remaining=Math.max(0,Number((total-shownSubscribed).toFixed(8))).toLocaleString('en-US',{maximumFractionDigits:8})
+ return view
+}
 export const quotaPercent = product => Number((product.subscribed / (remainingAmount(product) + product.subscribed) * 100).toFixed(1))
 /** `committed` = this user's pending orders + live holdings in the product; the per-user quota is cumulative. */
 export function subscriptionError(product, raw, balance, committed = 0) {

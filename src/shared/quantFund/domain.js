@@ -16,10 +16,10 @@ import {eligibilityFailures, validateEligibility} from '../lending/eligibility.j
 // - Funding progress = (initial funding + approved principal) / total quota; accrued interest never counts. While it
 //   is at 100% nobody can subscribe, and every order past its lock period is redeemed automatically (no fee) to
 //   release quota.
-// - A product's restricted-user list (user decision, 2026-11-30) sets, per UID, the funding progress that user sees
-//   (0–100%, default 100). The user sees the higher of that value and the real progress and can subscribe only the
-//   quota left above it, so 100% shows the product full and blocks them. The list is edited from the product list
-//   (用户进度 drawer), never by the product editor, and each save is versioned and logged.
+// - 用户专属进度 (user decisions, 2026-11-30 and 2026-12-01) sets, per product and UID, the funding progress that
+//   user sees (0–100%). The user sees the higher of that value and the real progress and can subscribe only the
+//   quota left above it, so 100% shows the product full and blocks them. Entries are added, edited and deleted one at
+//   a time on the AI 金融 → 用户专属进度 page, never by the product editor; each change is versioned and logged.
 
 export const DAY = 86400000
 export const RISK_LEVELS = ['LOW', 'MEDIUM', 'HIGH', 'EXTREME']
@@ -74,7 +74,7 @@ export const remainingFor = (s, p, userId) => {
   return entry ? Math.max(0, Math.min(remainingQuota(s, p), money(p.totalQuota * (100 - entry.progress) / 100))) : remainingQuota(s, p)
 }
 /** Trims UIDs and rounds progress to one decimal; duplicates and invalid entries fail validation. */
-export const normalizeRestrictions = list => (list || []).map(r => ({userId: String(r?.userId ?? '').trim(), progress: Math.round(Number(r?.progress) * 10) / 10}))
+export const normalizeRestrictions = list => (list || []).map(r => ({userId: String(r?.userId ?? '').trim(), progress: Math.round(Number(r?.progress) * 10) / 10, ...(r?.updatedAt ? {updatedAt: r.updatedAt} : {})}))
 export function validateRestrictions(list) {
   fail(Array.isArray(list), 'productRestricted')
   for (const r of list) {
@@ -251,7 +251,7 @@ export function transact(source, action, args = {}, now = Date.now()) {
     if (draft.lockDays === null) draft.earlyRedeemFeeRate = 0
     const index = s.products.findIndex(x => x.productId === draft.productId)
     const before = index < 0 ? null : structuredClone(s.products[index])
-    // The restricted list is managed on its own (用户进度); a configuration save keeps the stored list.
+    // 用户专属进度 is managed on its own page; a configuration save keeps the stored entries.
     delete draft.restrictedUserIds
     draft.restrictions = structuredClone(before?.restrictions || [])
     validateProduct(draft)
@@ -262,15 +262,32 @@ export function transact(source, action, args = {}, now = Date.now()) {
       status: before?.status || 'unlisted', version: (before?.version || 0) + 1, updatedAt: now}
     if (before) s.products[index] = saved; else s.products.push(saved)
     log(s, {module: 'product', action, refId: saved.productId, targetLabel: saved.name, summary: before ? '保存产品' : '新增产品', before, after: structuredClone(saved), operator: actor}, now)
-  } else if (action === 'saveRestrictions') {
+  } else if (action === 'setUserProgress' || action === 'removeUserProgress') {
+    // 用户专属进度 (user decision, 2026-12-01): one entry per command from the AI 金融 → 用户专属进度 page.
+    // args: productId, userId, expectedVersion; set also takes progress and isNew (create must not overwrite).
     const product = s.products.find(x => x.productId === args.productId)
     fail(product, 'product')
     fail(args.expectedVersion === product.version, 'stale')
-    const restrictions = normalizeRestrictions(args.restrictions)
-    validateRestrictions(restrictions)
+    const userId = String(args.userId ?? '').trim()
+    fail(userId, 'restrictionUid')
+    const list = product.restrictions || [], existing = list.find(r => r.userId === userId)
     const before = structuredClone(product)
-    Object.assign(product, {restrictions, version: product.version + 1, updatedAt: now})
-    log(s, {module: 'product', action, refId: product.productId, targetLabel: product.name, summary: `更新用户进度（${restrictions.length} 人）`, before, after: structuredClone(product), operator: actor}, now)
+    let summary
+    if (action === 'removeUserProgress') {
+      fail(existing, 'restrictionMissing')
+      product.restrictions = list.filter(r => r !== existing)
+      summary = `删除用户 ${userId} 的专属进度（原 ${existing.progress}%）`
+    } else {
+      const progress = Math.round(Number(args.progress) * 10) / 10
+      fail(finite(Number(args.progress)) && progress >= 0 && progress <= 100, 'restrictionProgress')
+      fail(args.isNew ? !existing : existing, args.isNew ? 'restrictionExists' : 'restrictionMissing')
+      const entry = {userId, progress, updatedAt: now}
+      product.restrictions = existing ? list.map(r => (r === existing ? entry : r)) : [...list, entry]
+      summary = existing ? `修改用户 ${userId} 的专属进度：${existing.progress}% → ${progress}%` : `设置用户 ${userId} 的专属进度 ${progress}%`
+    }
+    validateRestrictions(product.restrictions)
+    Object.assign(product, {version: product.version + 1, updatedAt: now})
+    log(s, {module: 'product', action, refId: product.productId, targetLabel: product.name, summary, before, after: structuredClone(product), operator: actor}, now)
   } else if (action === 'setProductStatus') {
     const product = s.products.find(x => x.productId === args.productId)
     fail(product, 'product')

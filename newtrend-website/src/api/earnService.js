@@ -5,18 +5,22 @@
 // following the language switch; a real API returns the localized name per request locale instead.
 import {earnPortfolioFor, earnBalance, earnCommitted, recordEarnSubscription, redeemEarnHolding} from '../server/earnPortfolio.js'
 import {earnSummary} from '../utils/mockEarnPortfolio.js'
+import {earnViewForUser} from '../utils/earnProducts.js'
 import {ApiError, mockCall, snapshot} from './transport.js'
 
 const SERVICE = 'earn'
 
 /** Builds the service over a product catalogue (earn.js binds the localized site catalogue; tests pass raw facts). */
 // trackChanges(mode, type, fn): records the command's balance changes in the account change ledger (tests may omit it).
-export function createEarnApi(products, {trackChanges = (mode, type, fn) => fn()} = {}) {
+// uid: the signed-in user; products are returned as that user sees them (用户专属进度, see earnViewForUser).
+export function createEarnApi(source, {trackChanges = (mode, type, fn) => fn(), uid = null} = {}) {
+  const view = product => earnViewForUser(product, uid)
+  const products = {find: test => {const found = source.find(test); return found && view(found)}, list: () => source.map(view)}
   const productById = id => products.find(product => product.id === id)
   const withProduct = row => ({...row, product: productById(row.productId) || null})
 
   /** GET /earn/products */
-  const listEarnProducts = () => mockCall(SERVICE, () => [...products])
+  const listEarnProducts = () => mockCall(SERVICE, () => products.list())
 
   /** GET /earn/products/:id — ApiError('notFound') for an unknown id. */
   const getEarnProduct = id => mockCall(SERVICE, () => {
@@ -33,7 +37,7 @@ export function createEarnApi(products, {trackChanges = (mode, type, fn) => fn()
     const portfolio = earnPortfolioFor(mode)
     const data = snapshot({holdings: portfolio.holdings, orders: portfolio.orders, redemptions: portfolio.redemptions, rewards: portfolio.rewards})
     return {
-      summary: earnSummary(portfolio, products),
+      summary: earnSummary(portfolio, source),
       holdings: data.holdings.filter(row => row.status !== 'redeemed').map(withProduct),
       orders: data.orders.map(withProduct),
       redemptions: data.redemptions.map(withProduct),

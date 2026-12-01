@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { createEarnAdminState, getEarnHoldingRewards, submitEarnRedemption, reviewEarnRedemption, earnFundingProgress, quoteEarnRedemption, reviewEarnOrder, settleEarnRedemption, saveEarnProduct, setEarnProductStatus } from '../src/admin/domain/earn.js'
+import { createEarnAdminState, getEarnHoldingRewards, submitEarnRedemption, reviewEarnRedemption, earnFundingProgress, quoteEarnRedemption, reviewEarnOrder, settleEarnRedemption, saveEarnProduct, setEarnProductStatus, setEarnUserProgress, removeEarnUserProgress, earnUserRemaining } from '../src/admin/domain/earn.js'
 const now=Date.parse('2026-11-25T05:00:00Z')
 test('pending subscriptions do not own a holding; approval alone starts the term',()=>{
  const state=createEarnAdminState(now),order=state.orders.find(r=>r.status==='pending_review')
@@ -216,4 +216,29 @@ test('Earn eligibility saves validate existing levels without rechecking pending
  saveEarnProduct(state,{...product,minVerificationLevel:'advanced',minVipLevel:5},now)
  reviewEarnOrder(state,order.id,'approve',now,'审核员（模拟）')
  assert.equal(order.status,'completed')
+})
+
+test('用户专属进度: entries are set and removed one at a time, versioned, logged and kept by product saves',()=>{
+ const state=createEarnAdminState(1000),product=()=>state.products.find(p=>p.id==='usdt30')
+ const v=()=>product().version
+ assert.throws(()=>setEarnUserProgress(state,{productId:'usdt30',userId:' ',progress:50,isNew:true,expectedVersion:v()}),/UID/)
+ assert.throws(()=>setEarnUserProgress(state,{productId:'usdt30',userId:'u9',progress:120,isNew:true,expectedVersion:v()}),/0–100/)
+ assert.throws(()=>setEarnUserProgress(state,{productId:'usdt30',userId:'u9',progress:50,isNew:false,expectedVersion:v()}),/不存在/)
+ const before=v()
+ setEarnUserProgress(state,{productId:'usdt30',userId:' u9 ',progress:100,isNew:true,expectedVersion:before},2000)
+ assert.deepEqual(product().restrictions,[{userId:'u9',progress:100,updatedAt:2000}])
+ assert.equal(v(),before+1)
+ assert.equal(state.logs[0].action,'设置用户专属进度')
+ assert.equal(earnUserRemaining(product(),'u9'),0)
+ assert.equal(earnUserRemaining(product(),'u1'),earnFundingProgress(product()).remaining)
+ assert.throws(()=>setEarnUserProgress(state,{productId:'usdt30',userId:'u9',progress:50,isNew:true,expectedVersion:v()}),/已有/)
+ assert.throws(()=>setEarnUserProgress(state,{productId:'usdt30',userId:'u9',progress:50,isNew:false,expectedVersion:before}),/已更新/)
+ setEarnUserProgress(state,{productId:'usdt30',userId:'u9',progress:99.9,isNew:false,expectedVersion:v()},3000)
+ assert.equal(earnUserRemaining(product(),'u9'),Math.min(earnFundingProgress(product()).remaining,product().quota*0.001))
+ assert.match(state.logs[0].reason,/100% → 99.9%/)
+ saveEarnProduct(state,{...product(),restrictions:[]},4000)
+ assert.equal(product().restrictions.length,1)
+ removeEarnUserProgress(state,{productId:'usdt30',userId:'u9',expectedVersion:v()},5000)
+ assert.deepEqual(product().restrictions,[])
+ assert.equal(state.logs[0].action,'删除用户专属进度')
 })
