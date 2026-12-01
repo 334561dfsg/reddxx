@@ -97,17 +97,17 @@ const platformColumns = [
         <Typography.Text>{{ user?.username }}</Typography.Text>
         <Typography.Text type="secondary">UID {{ user?.id }}</Typography.Text>
         <Tag :color="modeMeta.key === 'demo' ? 'orange' : 'green'">{{ modeMeta.accountLabel }}</Tag>
-        <Typography.Text type="secondary">更新于 {{ refreshedText }} · 金额按模拟价格折合 USDT</Typography.Text>
+        <Typography.Text type="secondary">更新于 {{ refreshedText }}</Typography.Text>
       </Space>
 
-      <Card size="small" title="平台资产">
+      <Card size="small" title="币币账户资产">
         <template #extra>
           <Space :size="16">
             <Input v-model:value="coinQuery" allow-clear placeholder="搜索币种" aria-label="搜索币种" size="small" class="user-assets__coin-search" />
             <Typography.Text type="secondary">合计 {{ formatUsdt(snapshot.platform.totalUsdt) }} USDT</Typography.Text>
           </Space>
         </template>
-        <Table :columns="platformColumns" :data-source="platformRows" row-key="coin" :pagination="false" size="small" :scroll="{ y: 240 }" :locale="{ emptyText: '没有匹配的币种' }" />
+        <Table :columns="platformColumns" :data-source="platformRows" row-key="coin" :pagination="false" size="small" :scroll="platformRows.length > 6 ? { y: 240 } : undefined" :locale="{ emptyText: '没有匹配的币种' }" />
       </Card>
 
       <Card size="small" title="理财资产">
