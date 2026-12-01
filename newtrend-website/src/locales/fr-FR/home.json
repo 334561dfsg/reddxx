@@ -1,7 +1,7 @@
 {
   "seo": {
-    "title": "Tradez cryptos, forex, indices et actions",
-    "description": "{{brand}} est une plateforme de trading multi-actifs — tradez crypto, forex, indices, actions américaines et métaux depuis un seul compte, avec des outils assistés par IA."
+    "title": "Tradez cryptos, forex, indices et métaux",
+    "description": "{{brand}} est une plateforme de trading multi-actifs — tradez crypto, forex, indices et métaux depuis un seul compte, avec des outils assistés par IA."
   },
   "hero": {
     "badge": "Trading multi-actifs · Un seul compte",
@@ -9,7 +9,7 @@
     "title1": "Tradez plus intelligemment.",
     "titleHighlight": "Conçu pour",
     "title2": "le prochain million de traders.",
-    "desc": "Un seul compte pour les cryptos, le forex, les indices, les actions américaines et les métaux — avec une liquidité profonde, des frais réduits, et la data et l'IA dont vous avez besoin pour rentabiliser chaque trade.",
+    "desc": "Un seul compte pour les cryptos, le forex, les indices et les métaux — avec une liquidité profonde, des frais réduits, et la data et l'IA dont vous avez besoin pour rentabiliser chaque trade.",
     "startTrading": "Commencer à trader",
     "seeMarkets": "Voir les marchés",
     "exploreQuantFund": "Explorer Finance IA",
@@ -157,8 +157,8 @@
     "features": {
       "multiAsset": {
         "title": "Multi-actifs",
-        "desc": "Cryptos, forex, indices, actions américaines et métaux — un seul solde de marge, sans changer de plateforme.",
-        "imageAlt": "Disques de verre translucides empilés représentant cryptos, or, FX et actions unifiés sous un seul solde de marge"
+        "desc": "Cryptos, forex, indices et métaux — un seul solde de marge, sans changer de plateforme.",
+        "imageAlt": "Disques de verre translucides empilés représentant cryptos, or, FX et indices unifiés sous un seul solde de marge"
       },
       "aiAssisted": {
         "title": "Copilote IA",
@@ -198,7 +198,7 @@
       "titleLead": "Tradez à la",
       "titleGradient": "vitesse de la lumière",
       "titleTail": "— jamais en retard.",
-      "desc": "Un moteur de matching en moins de 50 ms, des flux de données en temps réel et des copilotes IA. Cryptos, forex, métaux et actions — un seul compte, zéro latence.",
+      "desc": "Un moteur de matching en moins de 50 ms, des flux de données en temps réel et des copilotes IA. Cryptos, forex et métaux — un seul compte, zéro latence.",
       "hudLabel": "Terminal d'exécution",
       "hudStatus": "En direct",
       "hudPair": "BTC/USDT · PERP",
@@ -220,7 +220,7 @@
       "subtitle": "L'essentiel, repensé — profondeur multi-actifs, assistance IA, sécurité du compte et une latence que vous ressentez.",
       "multiAsset": {
         "title": "Multi-actifs",
-        "desc": "Cryptos, forex, indices, actions américaines et métaux sur un seul solde de marge — sans changer de plateforme."
+        "desc": "Cryptos, forex, indices et métaux sur un seul solde de marge — sans changer de plateforme."
       },
       "ai": {
         "title": "Copilote IA",
@@ -254,7 +254,7 @@
       "titleLead": "Branchez-vous",
       "titleGlitch": "sur la grille néon",
       "titleTail": "de tous les marchés.",
-      "desc": "Un cœur de matching sous 50 ms, des flux de données permanents et des signaux IA. Crypto, forex, métaux et actions US — une seule ligne vers tout.",
+      "desc": "Un cœur de matching sous 50 ms, des flux de données permanents et des signaux IA. Crypto, forex et métaux — une seule ligne vers tout.",
       "bootLabel": "Séquence de démarrage",
       "uplink": "Liaison montante",
       "boot1": "Chargement du cœur de matching",
@@ -281,7 +281,7 @@
       "subtitle": "Profondeur multi-actifs, signaux IA, sécurité du compte et matching à la milliseconde — tout est intégré.",
       "multiAsset": {
         "title": "Matrice multi-actifs",
-        "desc": "Crypto, forex, indices, actions US et métaux partagent un même solde de marge. Un compte, tous les marchés."
+        "desc": "Crypto, forex, indices et métaux partagent un même solde de marge. Un compte, tous les marchés."
       },
       "ai": {
         "title": "Moteur de signaux IA",
@@ -343,7 +343,7 @@
       "title": "Une plateforme de trading multi-actifs",
       "subtitle": "Achetez, vendez et gérez des marchés : crypto, forex, métaux et indices.",
       "assetsTitle": "Marchés en vedette",
-      "phoneAlt": "Tradez crypto, forex et actions depuis une seule application mobile"
+      "phoneAlt": "Tradez crypto, forex et métaux depuis une seule application mobile"
     },
     "credentials": {
       "markets": "Crypto, forex, métaux et indices dans un seul compte",
@@ -423,7 +423,7 @@
   },
   "pulse": {
     "hero": {
-      "desc": "Un seul compte pour les cryptos, le forex, les indices, les actions américaines et les métaux."
+      "desc": "Un seul compte pour les cryptos, le forex, les indices et les métaux."
     },
     "cta": {
       "title": "Prêt à commencer à trader ?",
@@ -440,7 +440,7 @@
         "markets": {
           "title": "Plus de {{total}} marchés",
           "titleFallback": "Des centaines de marchés",
-          "desc": "Tradez en temps réel cryptomonnaies, forex, indices, métaux précieux et actions américaines, depuis un seul compte."
+          "desc": "Tradez en temps réel cryptomonnaies, forex, indices et métaux précieux, depuis un seul compte."
         },
         "quant": {
           "title": "Quant IA et copy trading",

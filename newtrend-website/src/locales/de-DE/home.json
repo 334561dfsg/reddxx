@@ -1,7 +1,7 @@
 {
   "seo": {
-    "title": "Handeln Sie Krypto, Devisen, Indizes & Aktien",
-    "description": "{{brand}} ist eine Multi-Asset-Handelsplattform – handeln Sie Krypto, Devisen, Indizes, US-Aktien und Metalle über ein Konto, mit KI-gestützten Tools."
+    "title": "Handeln Sie Krypto, Devisen, Indizes & Metalle",
+    "description": "{{brand}} ist eine Multi-Asset-Handelsplattform – handeln Sie Krypto, Devisen, Indizes und Metalle über ein Konto, mit KI-gestützten Tools."
   },
   "hero": {
     "badge": "Multi-Asset-Handel · Ein Konto",
@@ -9,7 +9,7 @@
     "title1": "Klüger handeln.",
     "titleHighlight": "Gebaut für",
     "title2": "die nächsten Millionen Trader.",
-    "desc": "Ein Konto für Krypto, Devisen, Indizes, US-Aktien und Metalle – mit tiefer Liquidität, niedrigen Gebühren sowie den Daten und der KI, die Sie brauchen, damit jeder Trade zählt.",
+    "desc": "Ein Konto für Krypto, Devisen, Indizes und Metalle – mit tiefer Liquidität, niedrigen Gebühren sowie den Daten und der KI, die Sie brauchen, damit jeder Trade zählt.",
     "startTrading": "Handel starten",
     "seeMarkets": "Märkte ansehen",
     "exploreQuantFund": "KI-Finanzen erkunden",
@@ -157,8 +157,8 @@
     "features": {
       "multiAsset": {
         "title": "Multi-Asset",
-        "desc": "Krypto, Devisen, Indizes, US-Aktien und Metalle – ein Margin-Guthaben, kein Wechseln der Handelsplätze.",
-        "imageAlt": "Gestapelte transparente Glasscheiben, die Krypto, Gold, Devisen und Aktien unter einem einzigen Margin-Guthaben vereinen"
+        "desc": "Krypto, Devisen, Indizes und Metalle – ein Margin-Guthaben, kein Wechseln der Handelsplätze.",
+        "imageAlt": "Gestapelte transparente Glasscheiben, die Krypto, Gold, Devisen und Indizes unter einem einzigen Margin-Guthaben vereinen"
       },
       "aiAssisted": {
         "title": "KI-Co-Pilot",
@@ -198,7 +198,7 @@
       "titleLead": "Handeln Sie mit",
       "titleGradient": "Lichtgeschwindigkeit",
       "titleTail": "— nie einen Schritt zurück.",
-      "desc": "Eine Matching-Engine unter 50 ms, Echtzeit-Datenströme und KI-Co-Piloten. Krypto, Devisen, Metalle und Aktien – ein Konto, null Verzögerung.",
+      "desc": "Eine Matching-Engine unter 50 ms, Echtzeit-Datenströme und KI-Co-Piloten. Krypto, Devisen und Metalle – ein Konto, null Verzögerung.",
       "hudLabel": "Ausführungsterminal",
       "hudStatus": "Live",
       "hudPair": "BTC/USDT · PERP",
@@ -220,7 +220,7 @@
       "subtitle": "Das Wesentliche, neu konstruiert – Multi-Asset-Tiefe, KI-Unterstützung, Kontosicherheit und spürbare Latenz.",
       "multiAsset": {
         "title": "Multi-Asset",
-        "desc": "Krypto, Devisen, Indizes, US-Aktien und Metalle auf einem Margin-Guthaben – kein Wechseln der Handelsplätze."
+        "desc": "Krypto, Devisen, Indizes und Metalle auf einem Margin-Guthaben – kein Wechseln der Handelsplätze."
       },
       "ai": {
         "title": "KI-Co-Pilot",
@@ -254,7 +254,7 @@
       "titleLead": "Dock an",
       "titleGlitch": "das Neon-Grid",
       "titleTail": "aller Märkte an.",
-      "desc": "Ein Matching-Core unter 50 ms, unterbrechungsfreie Datenströme und KI-Signale. Krypto, Forex, Metalle und US-Aktien — eine Leitung zu allem.",
+      "desc": "Ein Matching-Core unter 50 ms, unterbrechungsfreie Datenströme und KI-Signale. Krypto, Forex und Metalle — eine Leitung zu allem.",
       "bootLabel": "Bootsequenz",
       "uplink": "Uplink",
       "boot1": "Matching-Core wird geladen",
@@ -281,7 +281,7 @@
       "subtitle": "Multi-Asset-Tiefe, KI-Signale, Kontosicherheit und Millisekunden-Matching — alles integriert.",
       "multiAsset": {
         "title": "Multi-Asset-Matrix",
-        "desc": "Krypto, Forex, Indizes, US-Aktien und Metalle teilen sich eine Margin-Balance. Ein Konto, alle Märkte."
+        "desc": "Krypto, Forex, Indizes und Metalle teilen sich eine Margin-Balance. Ein Konto, alle Märkte."
       },
       "ai": {
         "title": "KI-Signal-Engine",
@@ -343,7 +343,7 @@
       "title": "Eine Multi-Asset-Trading-Plattform",
       "subtitle": "Kaufen, verkaufen und verwalten Sie Märkte in den Bereichen Krypto, Forex, Metalle und Indizes.",
       "assetsTitle": "Top-Märkte",
-      "phoneAlt": "Krypto, Forex und Aktien in einer mobilen App handeln"
+      "phoneAlt": "Krypto, Forex und Metalle in einer mobilen App handeln"
     },
     "credentials": {
       "markets": "Krypto, Forex, Metalle und Indizes in einem Konto",
@@ -423,7 +423,7 @@
   },
   "pulse": {
     "hero": {
-      "desc": "Ein Konto für Krypto, Devisen, Indizes, US-Aktien und Metalle."
+      "desc": "Ein Konto für Krypto, Devisen, Indizes und Metalle."
     },
     "cta": {
       "title": "Bereit, mit dem Handel zu starten?",
@@ -440,7 +440,7 @@
         "markets": {
           "title": "Über {{total}} Märkte",
           "titleFallback": "Hunderte von Märkten",
-          "desc": "Handeln Sie Krypto, Forex, Indizes, Edelmetalle und US-Aktien in Echtzeit – alles über ein Konto."
+          "desc": "Handeln Sie Krypto, Forex, Indizes und Edelmetalle in Echtzeit – alles über ein Konto."
         },
         "quant": {
           "title": "KI-Quant- und Copy-Trading",

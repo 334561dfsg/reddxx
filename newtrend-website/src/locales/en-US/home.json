@@ -1,7 +1,7 @@
 {
   "seo": {
-    "title": "Trade Crypto, Forex, Indices & Stocks",
-    "description": "{{brand}} is a multi-asset trading platform — trade crypto, forex, indices, US stocks and metals from one account, with AI-assisted tools."
+    "title": "Trade Crypto, Forex, Indices & Metals",
+    "description": "{{brand}} is a multi-asset trading platform — trade crypto, forex, indices and metals from one account, with AI-assisted tools."
   },
   "hero": {
     "badge": "Multi-asset trading · One account",
@@ -9,7 +9,7 @@
     "title1": "Trade smarter.",
     "titleHighlight": "Built for",
     "title2": "the next million traders.",
-    "desc": "One account for crypto, forex, indices, US stocks and metals — with deep liquidity, low fees, and the data and AI you need to make every trade count.",
+    "desc": "One account for crypto, forex, indices and metals — with deep liquidity, low fees, and the data and AI you need to make every trade count.",
     "startTrading": "Start Trading",
     "seeMarkets": "See the markets",
     "exploreQuantFund": "Explore AI Finance",
@@ -157,8 +157,8 @@
     "features": {
       "multiAsset": {
         "title": "Multi-asset",
-        "desc": "Crypto, forex, indices, US stocks and metals — one margin balance, no switching venues.",
-        "imageAlt": "Stacked translucent glass discs representing crypto, gold, FX and equities unified under one margin balance"
+        "desc": "Crypto, forex, indices and metals — one margin balance, no switching venues.",
+        "imageAlt": "Stacked translucent glass discs representing crypto, gold, FX and indices unified under one margin balance"
       },
       "aiAssisted": {
         "title": "AI co-pilot",
@@ -198,7 +198,7 @@
       "titleLead": "Trade at the",
       "titleGradient": "speed of light",
       "titleTail": "— never a step behind.",
-      "desc": "A sub-50ms matching engine, real-time data streams and AI co-pilots. Crypto, forex, metals and stocks — one account, zero lag.",
+      "desc": "A sub-50ms matching engine, real-time data streams and AI co-pilots. Crypto, forex and metals — one account, zero lag.",
       "hudLabel": "Execution terminal",
       "hudStatus": "Live",
       "hudPair": "BTC/USDT · PERP",
@@ -220,7 +220,7 @@
       "subtitle": "The essentials, re-engineered — multi-asset depth, AI assistance, account security and latency you can feel.",
       "multiAsset": {
         "title": "Multi-asset",
-        "desc": "Crypto, forex, indices, US stocks and metals on one margin balance — no switching venues."
+        "desc": "Crypto, forex, indices and metals on one margin balance — no switching venues."
       },
       "ai": {
         "title": "AI co-pilot",
@@ -254,7 +254,7 @@
       "titleLead": "Plug into",
       "titleGlitch": "the neon grid",
       "titleTail": "of every market.",
-      "desc": "A sub-50ms matching core, always-on data streams and AI signals. Crypto, FX, metals and US stocks — one line into everything.",
+      "desc": "A sub-50ms matching core, always-on data streams and AI signals. Crypto, FX and metals — one line into everything.",
       "bootLabel": "Boot sequence",
       "uplink": "Uplink",
       "boot1": "Loading matching core",
@@ -281,7 +281,7 @@
       "subtitle": "Multi-asset depth, AI signals, account security and millisecond matching — all built in.",
       "multiAsset": {
         "title": "Multi-asset matrix",
-        "desc": "Crypto, FX, indices, US stocks and metals share one margin balance. One account, every market."
+        "desc": "Crypto, FX, indices and metals share one margin balance. One account, every market."
       },
       "ai": {
         "title": "AI signal engine",
@@ -343,7 +343,7 @@
       "title": "A multi-asset trading platform",
       "subtitle": "Buy, sell and manage markets across crypto, forex, metals and indices.",
       "assetsTitle": "Top markets",
-      "phoneAlt": "Trade crypto, forex and stocks from one mobile app"
+      "phoneAlt": "Trade crypto, forex and metals from one mobile app"
     },
     "credentials": {
       "markets": "Crypto, forex, metals and indices in one account",
@@ -423,7 +423,7 @@
   },
   "pulse": {
     "hero": {
-      "desc": "One account for crypto, forex, indices, US stocks and metals."
+      "desc": "One account for crypto, forex, indices and metals."
     },
     "cta": {
       "title": "Ready to start trading?",
@@ -440,7 +440,7 @@
         "markets": {
           "title": "Over {{total}} markets",
           "titleFallback": "Hundreds of markets",
-          "desc": "Trade crypto, forex, indices, precious metals, and US stocks in real time — all from one account."
+          "desc": "Trade crypto, forex, indices and precious metals in real time — all from one account."
         },
         "quant": {
           "title": "AI quant & copy trading",
