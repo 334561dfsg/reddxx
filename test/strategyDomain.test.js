@@ -141,7 +141,7 @@ test('listing is guarded by the expected status', () => {
   assert.throws(() => run(s, 'subscribe', {...order, templateId: 'STG-001', capital: 1000, days: 14}), /template/)
 })
 
-test('limits: terms, balance, per-user count and capital, template capacity, eligibility', () => {
+test('limits: terms, balance, per-user count and capital, eligibility', () => {
   const s = fresh()
   assert.throws(() => run(s, 'subscribe', {...order, capital: 10}), /capital/)
   assert.throws(() => run(s, 'subscribe', {...order, days: 1}), /days/)
@@ -151,7 +151,10 @@ test('limits: terms, balance, per-user count and capital, template capacity, eli
   assert.throws(() => run({...s, policy: {...s.policy, maxRunningPerUser: 3}}, 'subscribe', order), /userLimit/)
   assert.throws(() => run({...s, policy: {...s.policy, maxCapitalPerUser: 3000}}, 'subscribe', order), /userCapital/)
   const full = structuredClone(s); full.templates.find(x => x.templateId === 'STG-002').capacity = 500
-  assert.throws(() => run(full, 'subscribe', order), /capacity/)
+  assert.equal(sub(run(full, 'subscribe', order)).capital, order.capital, 'retired template capacity must not block subscriptions')
+  const template = full.templates.find(x => x.templateId === order.templateId)
+  const saved = run(full, 'saveTemplate', {template, expectedVersion: template.version})
+  assert.equal('capacity' in saved.templates.find(x => x.templateId === order.templateId), false)
   const vip = structuredClone(s); vip.templates.find(x => x.templateId === 'STG-002').minVipLevel = 5
   assert.throws(() => run(vip, 'subscribe', order), /vipRequired/)
 })

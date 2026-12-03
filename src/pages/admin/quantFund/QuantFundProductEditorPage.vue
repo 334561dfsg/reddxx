@@ -91,7 +91,7 @@ async function save() {
 </script>
 
 <template>
- <PageShell :title="route.params.id ? '编辑AI 金融产品' : '新增AI 金融产品'">
+ <PageShell :title="route.params.id ? '编辑 AI 金融产品' : '新增 AI 金融产品'">
   <template #extra><Button :disabled="quantFundBusy" aria-label="返回产品列表" @click="back"><template #icon><ArrowLeftOutlined/></template>返回</Button></template>
   <template v-if="route.params.id" #description><TypographyText type="secondary">{{ route.params.id }}<template v-if="expectedVersion"> · v{{ expectedVersion }}</template></TypographyText></template>
   <Spin v-if="loading" tip="加载产品…"/>
@@ -110,19 +110,19 @@ async function save() {
     </Row></Card>
     <Card title="申购条件" :bordered="false"><Row :gutter="24" class="qf-editor-fields">
      <Col :xs="24" :lg="8"><FormItem name="minVerificationLevel" label="最低认证等级" help="达到所选等级及以上可申购"><Select v-model:value="form.minVerificationLevel" :options="verificationOptions"/></FormItem></Col>
-     <Col :xs="24" :lg="8"><FormItem name="minVipLevel" label="最低 VIP 等级" help="两项条件需同时满足"><Select v-model:value="form.minVipLevel" :options="vipOptions"/></FormItem></Col>
+     <Col :xs="24" :lg="8"><FormItem name="minVipLevel" label="最低 VIP 等级" help="认证与 VIP 等级均需达标"><Select v-model:value="form.minVipLevel" :options="vipOptions"/></FormItem></Col>
     </Row></Card>
     <Card title="期限与额度" :bordered="false"><Row :gutter="24" class="qf-editor-fields">
      <Col :xs="24"><FormItem name="locked" label="锁定期" required><RadioGroup v-model:value="form.locked" button-style="solid"><RadioButton :value="false">无锁定期</RadioButton><RadioButton :value="true">有锁定期</RadioButton></RadioGroup></FormItem></Col>
      <template v-if="form.locked">
-      <Col :xs="24" :lg="8"><FormItem name="lockDays" label="锁定天数" required help="审核通过后开始计算；结束后继续计息，直到赎回"><InputNumber v-model:value="form.lockDays" :min="1" :precision="0" addon-after="天"/></FormItem></Col>
+      <Col :xs="24" :lg="8"><FormItem name="lockDays" label="锁定天数" required help="审核通过后开始计算；期满继续计息，募集满额后自动赎回"><InputNumber v-model:value="form.lockDays" :min="1" :precision="0" addon-after="天"/></FormItem></Col>
       <Col :xs="24" :lg="8"><FormItem name="earlyRedeemFeeRate" label="提前赎回手续费率" required :help="feeExample"><InputNumber v-model:value="form.earlyRedeemFeeRate" :min="0" :max="100" :step="0.01" :precision="4" addon-after="%"/></FormItem></Col>
       <Col :xs="0" :lg="8"/>
      </template>
      <Col :xs="24" :lg="8"><FormItem name="minAmount" label="起投金额" required><InputNumber v-model:value="form.minAmount" :min="0" :precision="2" addon-after="USDT"/></FormItem></Col>
      <Col :xs="24" :lg="8"><FormItem name="maxAmount" label="单笔上限" required><InputNumber v-model:value="form.maxAmount" :min="0" :precision="2" addon-after="USDT"/></FormItem></Col>
-     <Col :xs="24" :lg="8"><FormItem name="totalQuota" label="产品总额度" required><InputNumber v-model:value="form.totalQuota" :min="0" :precision="2" addon-after="USDT"/></FormItem></Col>
-     <Col :xs="24" :lg="8"><FormItem name="initialPercent" label="初始募集比例" required><InputNumber v-model:value="form.initialPercent" :min="0" :max="100" :precision="2" addon-after="%"/></FormItem></Col>
+     <Col :xs="24" :lg="8"><FormItem name="totalQuota" label="产品总额度" required help="初始募集金额与持有本金合计达到此额度时停止申购，并自动赎回已过锁定期的订单"><InputNumber v-model:value="form.totalQuota" :min="0" :precision="2" addon-after="USDT"/></FormItem></Col>
+     <Col :xs="24" :lg="8"><FormItem name="initialPercent" label="初始募集比例" required help="按总额度换算初始金额；参与满额判断，不产生用户持仓"><InputNumber v-model:value="form.initialPercent" :min="0" :max="100" :precision="2" addon-after="%"/></FormItem></Col>
     </Row></Card>
     <Card title="每日收益规则" :bordered="false"><Row :gutter="24" class="qf-editor-fields">
      <Col :xs="24" :lg="8"><FormItem :name="['dailyRate', 'min']" label="日收益率下限" required :help="rateExample"><InputNumber v-model:value="form.dailyRate.min" :min="0" :max="100" :step="0.01" :precision="4" addon-after="%"/></FormItem></Col>

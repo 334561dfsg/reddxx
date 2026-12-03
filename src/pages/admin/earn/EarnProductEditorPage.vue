@@ -95,16 +95,15 @@ async function save(){
       </Card>
       <Card title="申购条件" :bordered="false"><Row :gutter="24">
        <Col :span="12"><FormItem name="minVerificationLevel" label="最低认证等级" help="达到所选等级及以上可申购。"><Select v-model:value="form.minVerificationLevel" :options="verificationOptions"/></FormItem></Col>
-       <Col :span="12"><FormItem name="minVipLevel" label="最低 VIP 等级" help="两项条件同时设置时，需要同时满足；仅影响新申购。"><Select v-model:value="form.minVipLevel" show-search option-filter-prop="label" :options="vipOptions"/></FormItem></Col>
+       <Col :span="12"><FormItem name="minVipLevel" label="最低 VIP 等级" help="认证与 VIP 等级均需达标；仅影响新申购。"><Select v-model:value="form.minVipLevel" show-search option-filter-prop="label" :options="vipOptions"/></FormItem></Col>
       </Row></Card>
       <Card title="收益与赎回" :bordered="false">
        <Row :gutter="24" class="earn-editor-fields">
-        <Col :xs="24" :lg="12"><FormItem name="dailyRateMin" label="日利率下限（%）" required><InputNumber style="width:100%" v-model:value="form.dailyRateMin" :min="0" :max="100" :precision="4"/></FormItem></Col>
-        <Col :xs="24" :lg="12"><FormItem name="dailyRateMax" label="日利率上限（%）" required><InputNumber style="width:100%" v-model:value="form.dailyRateMax" :min="0" :max="100" :precision="4"/></FormItem></Col>
-        <Col :xs="24" :lg="12"><FormItem name="apy" label="预计年化收益率（%）" required><InputNumber style="width:100%" v-model:value="form.apy" :min="0" :max="1000" :precision="2"/></FormItem></Col>
-        <Col :xs="24"><FormItem name="redemptionReviewRequired" label="赎回需人工审核"><Switch v-model:checked="form.redemptionReviewRequired" aria-label="赎回需人工审核" checked-children="需要" un-checked-children="不需要"/></FormItem></Col>
+        <Col :xs="24" :lg="12"><FormItem name="dailyRateMin" label="日利率下限（%）" required help="预留计息区间，下限与上限相同表示固定利率"><InputNumber style="width:100%" v-model:value="form.dailyRateMin" :min="0" :max="100" :precision="4"/></FormItem></Col>
+        <Col :xs="24" :lg="12"><FormItem name="dailyRateMax" label="日利率上限（%）" required help="当前仅保存规则，尚未接入自动每日计息"><InputNumber style="width:100%" v-model:value="form.dailyRateMax" :min="0" :max="100" :precision="4"/></FormItem></Col>
+        <Col :xs="24" :lg="12"><FormItem name="apy" label="预计年化收益率（%）" required help="展示值，独立于日利率区间，不参与计息"><InputNumber style="width:100%" v-model:value="form.apy" :min="0" :max="1000" :precision="2"/></FormItem></Col>
         <Col v-if="productType==='fixed'" :xs="24"><FormItem label="支持提前赎回"><Switch v-model:checked="supportsEarlyRedemption" aria-label="支持提前赎回" checked-children="支持" un-checked-children="不支持"/></FormItem></Col>
-        <Col v-if="supportsEarlyRedemption" :xs="24" :lg="12"><FormItem name="earlyFeeBase" label="手续费计算基数" required><RadioGroup v-model:value="form.earlyFeeBase"><Space wrap><Radio value="principal">本金</Radio><Radio value="principal_and_yield">本金＋收益</Radio></Space></RadioGroup></FormItem></Col>
+        <Col v-if="supportsEarlyRedemption" :xs="24" :lg="12"><FormItem name="earlyFeeBase" label="手续费计算基数" required><RadioGroup v-model:value="form.earlyFeeBase"><Space wrap><Radio value="principal">本金</Radio><Radio value="principal_and_yield">本金＋待结算收益</Radio></Space></RadioGroup></FormItem></Col>
         <Col v-if="supportsEarlyRedemption" :xs="24" :lg="12"><FormItem name="earlyFeeRate" label="手续费率（%）" :extra="form.earlyFeeBase==='principal'?'手续费按赎回本金计算，从到账金额中扣除。':'手续费按本金与待结算收益合计计算，已发放收益不计入。'" required><InputNumber style="width:100%" v-model:value="form.earlyFeeRate" :min="0" :max="100" :precision="4"/></FormItem></Col>
        </Row>
       </Card>
@@ -112,14 +111,14 @@ async function save(){
        <Row :gutter="24" class="earn-editor-fields">
         <Col :xs="24" :lg="12"><FormItem name="min" :label="'起购金额（'+form.symbol+'）'" required><InputNumber style="width:100%" v-model:value="form.min" :min="0" :precision="8"/></FormItem></Col>
         <Col :xs="24" :lg="12"><FormItem name="max" :label="'单笔上限（'+form.symbol+'）'" required><InputNumber style="width:100%" v-model:value="form.max" :min="0" :precision="8"/></FormItem></Col>
-        <Col :xs="24" :lg="12"><FormItem name="quota" :label="'总额度（'+form.symbol+'）'" required><InputNumber style="width:100%" :value="form.quota" @update:value="changeQuota" :min="0" :precision="8"/></FormItem></Col>
-        <Col :xs="24" :lg="12"><FormItem name="initialSubscribed" label="初始募集比例（%）" required><InputNumber style="width:100%" v-model:value="initialFundingPercent" :min="0" :max="100" :precision="4"/></FormItem></Col>
+        <Col :xs="24" :lg="12"><FormItem name="quota" :label="'总额度（'+form.symbol+'）'" required help="初始募集金额与已审核申购合计不得超过此额度"><InputNumber style="width:100%" :value="form.quota" @update:value="changeQuota" :min="0" :precision="8"/></FormItem></Col>
+        <Col :xs="24" :lg="12"><FormItem name="initialSubscribed" label="初始募集比例（%）" required help="按总额度换算初始金额，占用募集额度，不产生用户持仓"><InputNumber style="width:100%" v-model:value="initialFundingPercent" :min="0" :max="100" :precision="4"/></FormItem></Col>
         <Col :xs="24" :lg="12"><FormItem name="perUser" :label="'个人持仓上限（'+form.symbol+'）'" help="留空表示不限"><InputNumber style="width:100%" v-model:value="form.perUser" :min="0" :precision="8"/></FormItem></Col>
        </Row>
        <Descriptions size="small" :column="{xs:1,sm:2,lg:4}">
         <DescriptionsItem label="初始已募集金额">{{ money(funding.initial) }} {{ form.symbol }}</DescriptionsItem>
         <DescriptionsItem label="已审核申购">{{ money(funding.actual) }} {{ form.symbol }}</DescriptionsItem>
-        <DescriptionsItem label="已申购总量">{{ money(funding.total) }} {{ form.symbol }}</DescriptionsItem>
+        <DescriptionsItem label="募集总量（含初始）">{{ money(funding.total) }} {{ form.symbol }}</DescriptionsItem>
         <DescriptionsItem label="剩余额度">{{ money(funding.remaining) }} {{ form.symbol }}</DescriptionsItem>
         <DescriptionsItem label="募集进度">{{ money(funding.percent) }}%</DescriptionsItem>
        </Descriptions>

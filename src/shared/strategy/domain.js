@@ -57,7 +57,6 @@ export function validateTemplate(t) {
   }
   fail(finite(t.feeRate) && t.feeRate >= 0 && t.feeRate <= 5, 'templateFee')
   fail(Number.isInteger(t.maxOpenTrades) && t.maxOpenTrades >= 1, 'templateOpenTrades')
-  fail(finite(t.capacity) && t.capacity >= 0, 'templateCapacity')
   const r = t.dailyReturn
   fail(r && finite(r.min) && finite(r.max) && r.min < r.max && r.min >= -20 && r.max <= 20, 'templateReturn')
   fail(finite(t.tradeDayRatio) && t.tradeDayRatio > 0 && t.tradeDayRatio <= 1, 'templateTradeDays')
@@ -149,8 +148,6 @@ function subscribe(s, a, now) {
   const live = s.subscriptions.filter(x => x.userId === a.userId && LIVE.includes(x.status))
   fail(live.length < s.policy.maxRunningPerUser, 'userLimit')
   fail(live.reduce((total, x) => total + x.capital, 0) + capital <= s.policy.maxCapitalPerUser, 'userCapital')
-  const used = s.subscriptions.filter(x => x.templateSnapshot.templateId === t.templateId && LIVE.includes(x.status)).reduce((total, x) => total + x.capital, 0)
-  fail(!t.capacity || used + capital <= t.capacity, 'capacity')
   fail((s.balances[a.userId]?.USDT || 0) >= capital, 'balance')
   credit(s, a.userId, -capital)
   const review = s.policy.reviewRequired
@@ -207,6 +204,7 @@ export function transact(source, action, args = {}, now = Date.now()) {
     settle(s, sub, 'admin_stop', now, actor)
   } else if (action === 'saveTemplate') {
     const draft = structuredClone(args.template)
+    delete draft.capacity // Discard the retired aggregate quota from legacy drafts.
     draft.minVerificationLevel ??= 'none'
     draft.minVipLevel ??= 0
     validateTemplate(draft)

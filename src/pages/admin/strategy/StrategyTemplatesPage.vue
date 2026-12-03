@@ -83,7 +83,6 @@ async function toggleStatus() {
     <template v-else-if="column.key === 'days'">{{ record.minDays }} ~ {{ record.maxDays }} 天</template>
     <Space v-else-if="column.key === 'usage'" direction="vertical" :size="0" class="strategy-usage">
      <span>{{ usage[record.templateId]?.count || 0 }} 笔 · {{ amount(usage[record.templateId]?.capital || 0) }}</span>
-     <TypographyText type="secondary">{{ record.capacity ? `总额度 ${whole(record.capacity)}` : '总额度不限' }}</TypographyText>
     </Space>
     <Tag v-else-if="column.key === 'status'" :color="record.status === 'listed' ? 'green' : 'default'">{{ templateStatusLabels[record.status] }}</Tag>
     <Space v-else-if="column.key === 'actions'" :size="8"><Button type="link" @click="edit(record)">编辑</Button><Button type="link" :danger="record.status === 'listed'" @click="target = {...record}">{{ record.status === 'listed' ? '下架' : '上架' }}</Button></Space>

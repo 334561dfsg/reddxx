@@ -23,7 +23,7 @@ const dirty=computed(()=>!!form.value&&(JSON.stringify(form.value)!==original.va
 const busy=computed(()=>loading.value||lendingBusy.value)
 const groups=[
  {title:'额度与期限',fields:[['minLoanAmount','最小借款额'],['maxLoanAmount','最大借款额']]},
- {title:'逾期规则',fields:[['overduePenaltyRate','逾期日费率（%）']]},
+ {title:'逾期规则',fields:[['overduePenaltyRate','逾期日加收费率（%）']]},
 ]
 let loadVersion=0
 async function load(){
@@ -78,7 +78,7 @@ async function save(){
      <Col :xs="24" :lg="12"><FormItem name="loanCurrency" label="借出币种" required><Select v-model:value="form.loanCurrency" show-search option-filter-prop="label" :options="[{value:'USDT',label:'USDT'}]" disabled/></FormItem></Col>
      <Col :xs="24" :lg="12"><FormItem name="sortOrder" label="排序权重" help="数值越大越靠前"><InputNumber style="width:100%" v-model:value="form.sortOrder" :min="0" :precision="0"/></FormItem></Col>
     </Row></Card>
-    <Card v-for="group in groups" :key="group.title" :title="group.title" :bordered="false"><Row :gutter="24" class="lending-editor-fields"><Col v-for="[key,label] in group.fields" :key="key" :xs="24" :lg="12"><FormItem :name="key" :label="label" required><InputNumber style="width:100%" v-model:value="form[key]" :min="0" :precision="key.includes('Duration')?0:undefined"/></FormItem></Col>
+    <Card v-for="group in groups" :key="group.title" :title="group.title" :bordered="false"><Row :gutter="24" class="lending-editor-fields"><Col v-for="[key,label] in group.fields" :key="key" :xs="24" :lg="12"><FormItem :name="key" :label="label" required :help="key==='overduePenaltyRate'?'正常利息继续累计；每天按本金＋累计正常利息加收，不对逾期费用复利':undefined"><InputNumber style="width:100%" v-model:value="form[key]" :min="0" :addon-after="key==='overduePenaltyRate'?'%':'USDT'"/></FormItem></Col>
      <Col v-if="group.title==='额度与期限'" :xs="24"><FormItem label="期限与利率" required :validate-status="termError?'error':undefined" help="每个期限独立配置日利率，参考年化利率按日利率 × 365 自动换算，只读展示。已有订单不受影响。">
       <Table :columns="termColumns" :data-source="form.loanTerms" row-key="days" :pagination="false" size="middle"><template #bodyCell="{column,record}"><template v-if="column.key==='days'">{{record.days}} 天</template><InputNumber v-else-if="column.key==='dailyRate'" v-model:value="record.dailyRate" :aria-label="record.days+' 天日利率'" :min="0" :max="100" :step="0.01" :precision="8" :formatter="formatDailyRate" style="width:180px"/><template v-else-if="column.key==='annual'">{{record.dailyRate==null?'—':Number(annualLoanRate(record.dailyRate).toFixed(2))}}%</template><Button v-else type="link" danger :disabled="lendingBusy" @click="removeTerm(record.days)">删除</Button></template></Table>
       <Space :size="8" style="margin-top:16px"><InputNumber v-model:value="termDraft" aria-label="新增期限天数" :min="1" placeholder="期限天数" style="width:160px" @press-enter.prevent="addTerm"/><InputNumber v-model:value="rateDraft" aria-label="新增期限日利率" :min="0" :max="100" :step="0.01" :precision="8" :formatter="formatDailyRate" placeholder="日利率（%）" style="width:180px" @press-enter.prevent="addTerm"/><Button :disabled="lendingBusy" @click="addTerm">添加期限</Button></Space>
@@ -86,7 +86,7 @@ async function save(){
     </Row></Card>
     <Card title="申请条件" :bordered="false"><Row :gutter="24" class="lending-editor-fields">
      <Col :span="12"><FormItem name="minVerificationLevel" label="最低认证等级" help="达到所选等级及以上可申请。"><Select v-model:value="form.minVerificationLevel" :options="verificationOptions"/></FormItem></Col>
-     <Col :span="12"><FormItem name="minVipLevel" label="最低 VIP 等级" help="两项条件同时设置时，需要同时满足。"><Select v-model:value="form.minVipLevel" show-search option-filter-prop="label" :options="vipOptions"/></FormItem></Col>
+     <Col :span="12"><FormItem name="minVipLevel" label="最低 VIP 等级" help="认证与 VIP 等级均需达标。"><Select v-model:value="form.minVipLevel" show-search option-filter-prop="label" :options="vipOptions"/></FormItem></Col>
     </Row></Card>
     <Card title="质押设置" :bordered="false"><Row :gutter="24" class="lending-editor-fields">
      <Col :xs="24"><FormItem name="collateralEnabled" label="需要质押"><Switch v-model:checked="form.collateralEnabled" aria-label="需要质押" checked-children="需要" un-checked-children="不需要"/></FormItem></Col>

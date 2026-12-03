@@ -83,13 +83,13 @@ async function save() {
      <Col :xs="24" :lg="8"><FormItem name="sortWeight" label="排序权重" help="数值越大越靠前"><InputNumber v-model:value="form.sortWeight" :precision="0"/></FormItem></Col>
     </Row></Card>
     <Card title="价格与限额" :bordered="false"><Row :gutter="24" class="c2c-editor-fields">
-     <Col :xs="24" :lg="8"><FormItem name="price" label="价格" required :help="example"><InputNumber v-model:value="form.price" :min="0" :step="0.01" :addon-after="form.fiat"/></FormItem></Col>
+     <Col :xs="24" :lg="8"><FormItem name="price" label="每币单价" required :help="example"><InputNumber v-model:value="form.price" :min="0" :step="0.01" :addon-after="form.fiat+'/'+form.symbol"/></FormItem></Col>
      <Col :xs="24" :lg="8"><FormItem name="min" label="单笔最小数量" required><InputNumber v-model:value="form.min" :min="0" :step="1" :addon-after="form.symbol"/></FormItem></Col>
      <Col :xs="24" :lg="8"><FormItem name="max" label="单笔最大数量" required><InputNumber v-model:value="form.max" :min="0" :step="1" :addon-after="form.symbol"/></FormItem></Col>
     </Row></Card>
-    <Card title="有效期与说明" :bordered="false"><Row :gutter="24" class="c2c-editor-fields">
-     <Col :xs="24" :lg="8"><FormItem name="ttlSeconds" label="报价有效期" required help="前台倒计时结束后刷新报价；10–86400 秒"><InputNumber v-model:value="form.ttlSeconds" :min="10" :max="86400" :precision="0" addon-after="秒"/></FormItem></Col>
-     <Col :xs="24"><FormItem name="note" label="备注" help="显示在前台报价卡片下方，例如付款或打款说明"><Textarea v-model:value="form.note" :auto-size="{minRows: 2, maxRows: 4}" :maxlength="255" show-count/></FormItem></Col>
+    <Card title="倒计时与说明" :bordered="false"><Row :gutter="24" class="c2c-editor-fields">
+     <Col :xs="24" :lg="8"><FormItem name="ttlSeconds" label="报价倒计时" required help="10–86400 秒；当前模拟仅循环倒计时，不刷新价格，也不限制订单付款时间"><InputNumber v-model:value="form.ttlSeconds" :min="10" :max="86400" :precision="0" addon-after="秒"/></FormItem></Col>
+     <Col :xs="24"><FormItem name="note" label="报价说明" help="对应报价卡片下方的付款或收款说明"><Textarea v-model:value="form.note" :auto-size="{minRows: 2, maxRows: 4}" :maxlength="255" show-count/></FormItem></Col>
     </Row></Card>
    </Form>
    <Card class="c2c-editor-footer" :body-style="{padding: '12px 24px'}" :bordered="false"><div class="c2c-editor-actions"><Space :size="8" wrap><Button :disabled="c2cBusy" @click="back">取消</Button><Button type="primary" :loading="c2cBusy" @click="save">保存报价</Button></Space></div></Card>
