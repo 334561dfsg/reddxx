@@ -22,8 +22,79 @@ export const tradingMarkets = [
 ]
 export const hotStocks=[['BABA','84.425','-0.345','-0.80%'],['COIN','107.64','+0.6','+0.53%'],['HYUNDAI','205.895','+21.02','+11.44%'],['MSTR','82.975','-1.12','-1.30%'],['RKLB','49.965','+1.51','+3.13%'],['SKHYNIX','873.105','+66.52','+7.87%'],['SNDK','86.995','+3.15','+3.62%'],['UBER','64.69','-0.07','-0.13%']]
 export const features=[["home.whyNvdx.features.multiAsset.title","home.whyNvdx.features.multiAsset.desc",'bbf6320a56018d43.webp','layers','/trade/futures/BTCUSD'],["home.whyNvdx.features.aiAssisted.title","home.whyNvdx.features.aiAssisted.desc",'541c9d203a4d25c5.webp','sparkles','/ai-quant'],["home.whyNvdx.features.web3Custody.title","auth.featureSecurityDesc",'d7f8014d43243489.webp','shield','/profile'],["home.whyNvdx.features.liquidity.title","home.whyNvdx.features.liquidity.desc",'b8253acd0b1b6b5d.webp','zap','/trade/futures/BTCUSD']]
-export const partners=['7f5c35ad0f0038a5.png','88fbedaedabe15c7.png','fd26306fe9d2e533.png','c8cca055873819b3.png','f954c7edc3293e10.png','44b3d92cb5e91132.png','f240e49d98ecac41.png','23faa236e84e0234.png','830a0a4b9640867e.png','8dfd0b3cdb8c20ac.png','134815be9ba10a2f.png','90a690f81ca1ea6c.png','4ee674b0221b11e5.png','e8ad1a7eca1a5831.png']
-export const partnerNames=['FIDELITY','UNIONINVESTMENT','BINANCE','GOLDMANSACHS','TRUST','STRIKE','KKR','JPMORGAN','INUESCO','IMTOKEN','FOREX','CRYPTO','BANK OF AMERICA','AMAZON']
+// Reference: https://newtrendcapital.com/en-US/ (public partner links).
+export const partners=[
+  {
+    "name": "Fidelity",
+    "logo": "7f5c35ad0f0038a5.png",
+    "url": "https://www.fidelity.com/"
+  },
+  {
+    "name": "Union Investment",
+    "logo": "88fbedaedabe15c7.png",
+    "url": "https://www.union-investment.com/"
+  },
+  {
+    "name": "Binance",
+    "logo": "fd26306fe9d2e533.png",
+    "url": "https://www.binance.com"
+  },
+  {
+    "name": "Goldman Sachs",
+    "logo": "c8cca055873819b3.png",
+    "url": "https://www.goldmansachs.com/"
+  },
+  {
+    "name": "Trust Wallet",
+    "logo": "f954c7edc3293e10.png",
+    "url": "https://trustwallet.com"
+  },
+  {
+    "name": "Strike",
+    "logo": "44b3d92cb5e91132.png",
+    "url": "https://strike.me/int/en/"
+  },
+  {
+    "name": "KKR",
+    "logo": "f240e49d98ecac41.png",
+    "url": "https://www.kkr.com/"
+  },
+  {
+    "name": "J.P. Morgan Asset Management",
+    "logo": "23faa236e84e0234.png",
+    "url": "https://am.jpmorgan.com"
+  },
+  {
+    "name": "Invesco",
+    "logo": "830a0a4b9640867e.png",
+    "url": "https://www.invesco.com"
+  },
+  {
+    "name": "imToken",
+    "logo": "8dfd0b3cdb8c20ac.png",
+    "url": "https://token.im/"
+  },
+  {
+    "name": "FOREX.com",
+    "logo": "134815be9ba10a2f.png",
+    "url": "https://www.forex.com/"
+  },
+  {
+    "name": "Crypto.com",
+    "logo": "90a690f81ca1ea6c.png",
+    "url": "https://crypto.com"
+  },
+  {
+    "name": "Bank of America",
+    "logo": "4ee674b0221b11e5.png",
+    "url": "https://www.bankofamerica.com/"
+  },
+  {
+    "name": "Amazon Web Services",
+    "logo": "e8ad1a7eca1a5831.png",
+    "url": "https://aws.amazon.com"
+  }
+]
 export const members=[["data.ui.markZuckerberg",'bf58070130c79d6d.jpg'],["data.ui.jeremyColler",'271b1d9b358466e8.jpg'],["data.ui.rayDalio",'ae16e66d7bd849f5.webp'],["data.ui.cathieWood",'09519cb75f09b26d.webp']]
 // Earn products: catalogue facts from mock/catalog.js plus a locale-aware display name.
 export const products=earnProductFacts.map(({baseName:name,...facts})=>({...facts,get name(){if(locale.value==='zh-TW')return `${facts.symbol} ${name}`;return t('earn.productName',{symbol:facts.symbol,term:facts.days?t('earn.fixedTermName',{count:facts.days}):t('aiQuant.quantFund.card.termFlexible')})},type:facts.days?"aiQuant.landing.quantFund.chipA":"aiQuant.quantFund.card.termFlexible"}))
