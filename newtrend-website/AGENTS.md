@@ -588,3 +588,19 @@ The binding standard for every page of the 金融 (`/earn`, `/c2c`, lending) and
 
 ### 7. Verification
 Check every change at 393px and 360px and at 1440px; confirm no horizontal overflow, sticky elements and fixed headers, load-more to 沒有更多了, and that desktop is unchanged. Record new channel decisions in this section.
+
+## Wallet connection and signature login (user decision, 2026-12-04)
+
+Use real wallet connections/signatures while platform accounts remain in-memory Mock. Browser EVM wallets use EIP-6963 discovery (legacy injected fallback); WalletConnect uses the official Ethereum Provider with a project-owned `VITE_WALLETCONNECT_PROJECT_ID`. Keep one native overlay owner: render pairing QR inside it, without an SDK modal. Only request account access and `personal_sign`, never transactions or token approvals. Challenges are single-use, expiring and scoped to origin/address/chain; verify signatures before mapping an address to a Mock account. Cancellation, refusal, changed accounts/networks and stale callbacks must never log in. Keep the independent demo entry and wallet-app links. WalletConnect storage is in memory. This is not production authentication or account binding; real backend sessions, authorization, account data isolation and multi-chain/smart-contract-wallet verification remain separate integration work.
+
+## Unified wallet picker (user feedback, 2026-12-04)
+
+The connection dialog uses one row list for WalletConnect, installed wallets and wallet-app links. Installed providers replace the matching app-link row (no duplicate MetaMask). Clicking a row acts directly; do not restore a second radio list or separate confirm section. Show three wallet rows initially and expand the remaining wallets, copy-link and demo actions through 更多錢包. Keep the existing signature/Mock boundary and overlay protections.
+
+## Official wallet picker replaces custom UI (user decision, 2026-12-04)
+
+Supersedes the custom unified picker above. Use Reown AppKit for the entire wallet list, All Wallets/search, icons, QR and signing UI. Do not rebuild those views or reintroduce a custom expansion/demo fallback inside the picker. AppKit's SIWX bridge verifies against the in-memory Mock auth API; no production backend or real funds. A project-owned Reown Project ID is required. Mount the official embedded component inside the shared native dialog to preserve a single backdrop, background isolation and safe closing; restrict custom adaptation to overlay/layout safeguards. Missing configuration must be explicit, never a fake connection or catalog.
+
+## Connection-only AppKit (user decision, 2026-12-04)
+
+Supersedes the SIWX bridge above. AppKit owns only the official wallet directory, search, icons and QR connection. Do not configure Reown SIWX/SIWE, Reown Auth or embedded wallet login. Once connected, our own loginFlow requests personal_sign and the in-memory Mock API verifies the single-use challenge before platform login. Keep cancellation, refusal, account/chain changes and late callbacks guarded. The signature status/error UI belongs to our shared dialog; retain the official connection UI. No production backend in this phase.

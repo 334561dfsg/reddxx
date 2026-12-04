@@ -1,3 +1,4 @@
+import {createWalletAuth} from './walletAuthService.js'
 // Auth mock: password login and password reset over one in-memory account store, so a reset changes the password
 // login checks. Login (user request, 2026-11-28) reports an unknown account, a wrong password with the attempts
 // left, and a 15-minute lock after MAX_LOGIN_ATTEMPTS failures; a successful reset clears the lock.
@@ -102,10 +103,16 @@ export function createAuthApi({accounts = SEED_ACCOUNTS, now = () => clock.now()
 
   /** Demo wallet connect: signs in the wallet account (wallet_…, no email until one is bound). */
   const walletLogin = () => mockCall(SERVICE, () => {
-    let account = store.find(a => a.wallet)
+    let account = store.find(a => a.wallet === true)
     if (!account) store.push(account = {id: `U${2000 + store.length}`, wallet: true, email: '', dial: '', phone: '', username: 'wallet_1ee48ca1', password: '', failures: 0, lockedUntil: 0})
     return profile(account)
   })
+
+  const {createWalletChallenge, verifyWalletLogin} = createWalletAuth({now, findOrCreate(address) {
+    let account = store.find(a => a.walletAddress === address)
+    if (!account) store.push(account = {id: `U${2000 + store.length}`, walletAddress: address, email: '', dial: '', phone: '', username: `wallet_${address.slice(2, 10)}`, password: '', failures: 0, lockedUntil: 0})
+    return {...profile(account), walletAddress: address}
+  }})
 
   function emailTarget({accountId, email = ''}) {
     const account = store.find(a => a.id === accountId)
@@ -163,5 +170,5 @@ export function createAuthApi({accounts = SEED_ACCOUNTS, now = () => clock.now()
   /** Test hook: the stored password of an account. */
   const passwordOf = id => store.find(account => account.id === id)?.password
 
-  return {registerAccount, loginWithPassword, walletLogin, checkBindEmail, bindEmail, requestResetCode, resetPassword, passwordOf}
+  return {createWalletChallenge, verifyWalletLogin, registerAccount, loginWithPassword, walletLogin, checkBindEmail, bindEmail, requestResetCode, resetPassword, passwordOf}
 }

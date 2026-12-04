@@ -83,17 +83,17 @@ const primary=computed(()=>{
  return {form:p.form,label:(p.labelFromFlow&&f.confirmLabel)||p.label,disabled:closing.value||!!f.busy}
 })
 // <dialog> classes: the type's shape from the registry plus live state.
-const dialogClasses=computed(()=>[...(config.value.classes||[]),{closing:closing.value,'mode-confirm':current.value?.data.modeSwitch,'support-chat-open':isSupport.value}])
+const dialogClasses=computed(()=>[...(config.value.classes||[]),{closing:closing.value,'mode-confirm':current.value?.data.modeSwitch,'support-chat-open':isSupport.value,'official-wallet-dialog':current.value?.type==='wallet'&&flow.value.sdkReady}])
 const showFooter=computed(()=>config.value.footer!==false)
 const cancelLabel=computed(()=>{const c=current.value;if(c?.type==='account-confirm'&&c.data.cancelLabel&&!done.value)return c.data.cancelLabel;return done.value||flow.value.done||c?.type==='c2c-detail'?'aiQuant.detail.close':'aiQuant.create.cancel'})
-function keydown(e){if(e.key!=='Tab')return;const els=[...dialog.value.querySelectorAll('button:not([disabled]),a[href],input:not([disabled]),select,textarea,[tabindex="0"]')].filter(x=>x.getClientRects().length);if(!els.length){e.preventDefault();return}const first=els[0],last=els[els.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}
+function keydown(e){if(current.value?.type==='wallet'&&flow.value.sdkReady)return;if(e.key!=='Tab')return;const els=[...dialog.value.querySelectorAll('button:not([disabled]),a[href],input:not([disabled]),select,textarea,[tabindex="0"]')].filter(x=>x.getClientRects().length);if(!els.length){e.preventDefault();return}const first=els[0],last=els[els.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}
 watch(()=>route.fullPath,()=>{if(current.value)close()})
 onUnmounted(()=>{dialog.value?.close();cleanup()})
 </script>
 <template>
 <dialog ref="dialog" class="nt-dialog" :class="dialogClasses" aria-labelledby="overlay-title" @cancel="cancel" @keydown="keydown" @click="backdrop">
 <template v-if="current">
-<header class="overlay-header">
+<header v-show="!flow.sdkReady" class="overlay-header">
  <div class="overlay-heading">
   <h2 id="overlay-title" tabindex="-1" data-initial-focus>{{ $t(isSupport?'customerService.title':current.title) }}</h2>
   <p v-if="isSupport" class="chat-queue">{{ $t('customerService.status.pending') }}</p>
@@ -113,7 +113,7 @@ onUnmounted(()=>{dialog.value?.close();cleanup()})
 <SupportChat @draft-change="message=$event"/>
 
 </template>
-<WalletConnect v-else-if="current.type==='wallet'" @state="onFlowState" @close="close"/>
+<WalletConnect v-else-if="current.type==='wallet'" :closing="closing" :on-success="current.data.onSuccess" @state="onFlowState" @close="close"/>
 <C2COrderDetail v-else-if="current.type==='c2c-detail'" :id="current.data.id"/>
 <template v-else-if="current.type==='c2c-agreement'"><p class="muted">{{ $t('c2c.agreement.version',{version:'v1-draft'}) }}</p><p class="c2c-agreement-copy">{{ $t('c2c.agreement.body') }}</p><form id="account-action" @submit.prevent="accountAction"></form></template>
 <template v-else-if="current.type==='account-confirm'"><p v-if="current.data.subtitle" class="muted confirm-subtitle">{{ current.data.subtitle }}</p><p v-if="current.data.danger" class="confirm-danger">{{ $t(current.data.danger) }}</p><p v-if="current.data.description" class="muted">{{ $t(current.data.description) }}</p><form id="account-action" @submit.prevent="accountAction"></form></template>
@@ -144,6 +144,8 @@ onUnmounted(()=>{dialog.value?.close();cleanup()})
 </dialog>
 </template>
 <style scoped>
+.nt-dialog.official-wallet-dialog{--wallet-modal-height:calc(100vh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));--wallet-modal-height:calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));width:min(370px,calc(100vw - 32px - env(safe-area-inset-left) - env(safe-area-inset-right)));max-height:var(--wallet-modal-height);background:transparent;border:0;border-radius:32px}.official-wallet-dialog .overlay-body{padding:0;overflow:hidden;scrollbar-gutter:auto}
+
 .c2c-agreement-copy{white-space:pre-line;line-height:1.7;color:#b2b5bb;margin-top:16px}
 
 .nt-dialog{margin:auto;padding:0;width:min(512px,calc(100vw - 32px));max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);border:1px solid #ffffff12;border-radius:var(--nt-radius-panel);background:#090d12;color:#fff;overflow:hidden;box-shadow:0 24px 100px #0008}.nt-dialog[open]{display:flex;flex-direction:column;animation:modal-in 200ms ease-out}.nt-dialog::backdrop{background:#0009;backdrop-filter:blur(7px);animation:fade-in 200ms ease-out}.nt-dialog.closing{animation:modal-out 150ms ease-in forwards}.nt-dialog.closing::backdrop{animation:fade-out 150ms ease-in forwards}.overlay-header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 16px 8px 24px;flex-shrink:0}.overlay-header h2{font-size:1.125rem;line-height:1.5;overflow-wrap:anywhere}.overlay-close{width:44px;height:44px;border-radius:50%;font-size:1.625rem;flex-shrink:0;color:var(--nt-text-secondary)}.overlay-body{overflow-y:auto;overscroll-behavior:contain;padding:8px 24px 24px;min-height:0;scroll-padding:24px;padding-bottom:max(24px,env(safe-area-inset-bottom))}.overlay-footer{display:flex;justify-content:flex-end;gap:16px;padding:16px 24px;flex-shrink:0;border-top:1px solid var(--nt-border-subtle);padding-bottom:max(16px,env(safe-area-inset-bottom))}/* Mobile menu covers the whole screen, like the GMXX mobile sidebar (user decision, 2026-11-27). */

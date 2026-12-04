@@ -64,3 +64,15 @@
 新增文案时同步补齐六套语言包，然后在根目录运行 `npm run check:locales --prefix newtrend-website`。调用示例与状态保持规则见 [语言包说明](src/locales/README.md)。
 
 站内 URL 不携带语言段；语言切换保留当前 URL，并通过本地偏好保存。旧的带语言链接自动跳转到对应新地址。
+
+### Official wallet login (Reown AppKit)
+
+Wallet selection, All Wallets/search, wallet icons, and QR pairing UI are supplied by `@reown/appkit` with `@reown/appkit-adapter-ethers`. There is no custom wallet list or fake QR fallback. `components/overlay/WalletConnect.vue` mounts the official embedded component inside the existing native dialog; only modal isolation, close-animation cleanup and fixed-header/body-scroll layout remain application-owned.
+
+Set your own public `VITE_WALLETCONNECT_PROJECT_ID` in `.env.local` using `.env.example`, allowlist the deployed origin in Reown, and restart/rebuild. Until configured the entry shows an explicit configuration error. The project ID is not a secret; never provide a seed phrase or private key. The SDK's visible text and wallet catalog are owned by Reown (the installed version's UI is English).
+
+AppKit is connection-only: no Reown SIWX/SIWE or embedded authentication is configured. After connection, `wallet/loginFlow.js` requests `personal_sign` and verifies it through our own in-memory `api/walletAuthService.js`; platform login/session handling remains application-owned. Connecting alone never signs into the platform: a single-use, five-minute challenge must be signed and verified first. Only EVM EOA signatures on Ethereum, BNB Chain, Polygon, Arbitrum, Optimism and Base are supported in this phase. No transactions, token approvals, onramp or swap features are enabled. WalletConnect protocol storage is in memory; SDK connector preferences may be cached by AppKit. Platform accounts remain Mock and reset on reload. The existing prototype ledger/profile is still seeded/mode-based, not production per-wallet data isolation. No implicit binding or account merging.
+
+Production requires server-issued challenges, server-side signature verification, secure sessions, account-binding rules and business-data authorization. EIP-1271/6492 contract wallets and non-EVM authentication are not implemented. Official directory/QR/real-wallet runtime validation remains pending a project-owned ID and test wallet.
+
+Checks: `node --test tests/appkit-auth.test.mjs tests/wallet-auth.test.mjs`, `npm run lint`, `npm run check:locales`, `npm test`, `npm run build`.

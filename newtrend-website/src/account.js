@@ -16,7 +16,7 @@ export const account=reactive(structuredClone(defaults))
  * email shows the 安全郵箱 as not bound until one is bound. */
 export function signInAs(profile){
  if(!profile?.id)return
- Object.assign(account,{id:profile.id,email:profile.email||'',phone:contactPhone(profile)})
+ Object.assign(account,{id:profile.id,email:profile.email||'',phone:contactPhone(profile),walletAddress:profile.walletAddress||''})
  if(profile.username)account.name=profile.username
 }
 export function passwordValid(value){return value.length>=8&&value.length<=30&&/[a-z]/i.test(value)&&/[^a-z]/i.test(value)&&/^[A-Za-z0-9@#$*.]+$/.test(value)}
