@@ -604,3 +604,7 @@ Supersedes the custom unified picker above. Use Reown AppKit for the entire wall
 ## Connection-only AppKit (user decision, 2026-12-04)
 
 Supersedes the SIWX bridge above. AppKit owns only the official wallet directory, search, icons and QR connection. Do not configure Reown SIWX/SIWE, Reown Auth or embedded wallet login. Once connected, our own loginFlow requests personal_sign and the in-memory Mock API verifies the single-use challenge before platform login. Keep cancellation, refusal, account/chain changes and late callbacks guarded. The signature status/error UI belongs to our shared dialog; retain the official connection UI. No production backend in this phase.
+
+## Restore four asset accounts (user decision, 2026-12-05)
+
+The temporary two-account consolidation is reverted. Keep the original four asset accounts and labels: 幣幣, 合約交易, 理財, 二元期權 (funding, trading, earn, quant-fund). Restore separate balances, breakdowns, wallet routes, header entries, transfer options and account-change filters/ledger entries. Earn and Quant Fund principal must not be consolidated into funding. This does not change WalletConnect connection or signature/Mock login.
