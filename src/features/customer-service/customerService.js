@@ -173,6 +173,15 @@ export function markCustomerServiceThreadRead(state, { threadId, reader }) {
   }))
 }
 
+// Opening the customer chat clears all replies, so only the latest replies can be unread.
+export function unreadReplyIds(thread) {
+  if (!thread?.userUnread) return new Set()
+  return new Set(thread.messages
+    .filter(message => message.sender === 'agent')
+    .slice(-thread.userUnread)
+    .map(message => message.id))
+}
+
 export function filterCustomerServiceThreads(threads, filters = {}) {
   const query = String(filters.query ?? '').trim().toLowerCase()
   return (Array.isArray(threads) ? threads : [])

@@ -8,7 +8,8 @@ import {
   normalizeCustomerServiceState,
   sendAgentMessage,
   sendUserMessage,
-  summarizeCustomerServiceThreads
+  summarizeCustomerServiceThreads,
+  unreadReplyIds
 } from '../src/features/customer-service/customerService.js'
 
 const user = {
@@ -107,4 +108,19 @@ test('sorts, searches, filters unread users, and summarizes threads', () => {
   assert.deepEqual(filterCustomerServiceThreads(read.threads, {}).map((thread) => thread.id), ['user-200', 'user-143'])
   assert.deepEqual(filterCustomerServiceThreads(read.threads, { query: 'alice', unreadOnly: true }).map((thread) => thread.id), ['user-200'])
   assert.deepEqual(summarizeCustomerServiceThreads(read.threads), { all: 2, unread: 1 })
+})
+
+test('customer receipts apply only to outstanding replies, including images', () => {
+  const threadId = 'user-143'
+  const reply = sendAgentMessage(firstUserSend(), { threadId, text: '收到', messageId: 'm2' })
+  const mixed = sendUserMessage(reply, { userId: '143', text: '再问一下', messageId: 'm3' })
+  assert.deepEqual(unreadReplyIds(mixed.threads[0]), new Set(['m2']))
+  const seen = markCustomerServiceThreadRead(mixed, { threadId, reader: 'user' })
+  assert.equal(unreadReplyIds(seen.threads[0]).size, 0)
+  const next = sendAgentMessage(seen, { threadId, text: '请看截图', messageId: 'm4' })
+  const image = sendAgentMessage(next, { threadId, imageDataUrl: 'data:image/png;base64,test', messageId: 'm5' })
+  const adminRead = markCustomerServiceThreadRead(image, { threadId, reader: 'admin' })
+  assert.deepEqual(unreadReplyIds(adminRead.threads[0]), new Set(['m4', 'm5']))
+  const read = markCustomerServiceThreadRead(adminRead, { threadId, reader: 'user' })
+  assert.equal(unreadReplyIds(read.threads[0]).size, 0)
 })

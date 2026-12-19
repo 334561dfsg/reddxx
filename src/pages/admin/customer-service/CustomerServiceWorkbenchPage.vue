@@ -1,5 +1,6 @@
 <script setup>
-import { message } from 'ant-design-vue'
+import { CheckOutlined } from '@ant-design/icons-vue'
+import { message, theme, TypographyText } from 'ant-design-vue'
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import UserDetailDrawer from '../../../admin/components/user/UserDetailDrawer.vue'
 import FeedbackToast from '../../../shared/feedback/FeedbackToast.vue'
@@ -7,11 +8,13 @@ import { USER_KYC_STATUS, USER_ROLE, USER_STATUS } from '../../../admin/constant
 import CustomerServiceImagePreview from '../../../components/customer-service/CustomerServiceImagePreview.vue'
 import {
   filterCustomerServiceThreads,
-  summarizeCustomerServiceThreads
+  summarizeCustomerServiceThreads,
+  unreadReplyIds
 } from '../../../features/customer-service/customerService.js'
 import { customerServiceRepository } from '../../../features/customer-service/customerServiceRepository.js'
 import { withMockSubmit } from '../../../shared/mockLatency.js'
 
+const { token } = theme.useToken()
 const snapshot = ref(customerServiceRepository.getSnapshot())
 const selectedId = ref('')
 const sending = ref(false)
@@ -122,11 +125,10 @@ function onReplyKeydown(event) {
   sendReply()
 }
 
-watch(selected, (thread) => {
-  if (!thread) return
-  profileOpen.value = false
-  scrollToLatest()
-})
+const unreadIds = computed(() => unreadReplyIds(selected.value))
+
+watch(selectedId, () => { profileOpen.value = false })
+watch([selectedId, () => selected.value?.messages.length], scrollToLatest)
 
 onMounted(() => {
   customerServiceRepository.seedDemoData()
@@ -206,13 +208,29 @@ onUnmounted(() => unsubscribe?.())
           <div ref="messageListRef" class="min-h-0 flex-1 overflow-y-auto p-4 md:p-6">
             <div class="space-y-4">
               <article v-for="message in selected.messages" :key="message.id" class="flex" :class="message.sender === 'agent' ? 'justify-end' : 'justify-start'">
-                <div class="max-w-[78%] rounded-2xl px-3.5 py-2.5 text-sm shadow-sm" :class="message.sender === 'agent' ? 'rounded-br-md bg-blue-600 text-white' : 'rounded-bl-md border border-slate-200 bg-white text-slate-700'">
+                <div class="min-w-0 max-w-[78%] rounded-2xl px-3.5 py-2.5 text-sm shadow-sm" :class="message.sender === 'agent' ? 'rounded-br-md bg-blue-600 text-white' : 'rounded-bl-md border border-slate-200 bg-white text-slate-700'">
                   <button v-if="message.imageDataUrl" type="button" class="mb-2 block cursor-zoom-in overflow-hidden rounded-lg" aria-label="放大消息图片" @click="previewImage(message.imageDataUrl)">
                     <img :src="message.imageDataUrl" alt="消息图片" class="max-h-52 object-contain transition hover:opacity-90" />
                   </button>
                   <p v-if="message.text" class="whitespace-pre-wrap break-words">{{ message.text }}</p>
-                  <p class="mt-1 text-[10px]" :class="message.sender === 'agent' ? 'text-blue-100' : 'text-slate-400'">{{ formatTime(message.createdAt) }}</p>
+                  <p v-if="message.sender === 'user'" class="mt-1 text-[10px] text-slate-400">{{ formatTime(message.createdAt) }}</p>
+                  <div
+                    v-else
+                    class="mt-1 flex items-center justify-end gap-1"
+                    :style="{ fontSize: token.fontSizeSM + 'px', color: token.colorTextLightSolid }"
+                  >
+                    {{ formatTime(message.createdAt) }}
+                    <span class="inline-flex" aria-hidden="true" :style="{ color: unreadIds.has(message.id) ? token.colorBorder : token.colorSuccessBorderHover }">
+                      <CheckOutlined />
+                      <CheckOutlined v-if="!unreadIds.has(message.id)" class="-ml-1.5" />
+                    </span>
+                  </div>
                 </div>
+                <TypographyText
+                  v-if="message.sender === 'agent'"
+                  class="order-first mr-2 shrink-0 self-start"
+                  :style="{ fontSize: token.fontSizeSM + 'px', color: unreadIds.has(message.id) ? token.colorTextSecondary : token.colorSuccessTextActive }"
+                >{{ unreadIds.has(message.id) ? '未读' : '已读' }}</TypographyText>
               </article>
             </div>
           </div>

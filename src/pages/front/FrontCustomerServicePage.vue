@@ -1,6 +1,6 @@
 <script setup>
 import FeedbackToast from '../../shared/feedback/FeedbackToast.vue'
-import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useRouter } from 'vue-router'
 import CustomerServiceImagePreview from '../../components/customer-service/CustomerServiceImagePreview.vue'
@@ -122,19 +122,27 @@ function onComposerKeydown(event) {
   sendMessage()
 }
 
+function readVisibleThread() {
+  const current = thread.value
+  if (!document.hidden && !previewImageUrl.value && current?.userUnread) {
+    customerServiceRepository.markRead({ threadId: current.id, reader: 'user' })
+  }
+}
+
+watch([userId, () => messages.value.length], scrollToLatest, { immediate: true })
+watch([thread, previewImageUrl], readVisibleThread, { flush: 'post' })
+
 onMounted(() => {
+  document.addEventListener('visibilitychange', readVisibleThread)
   unsubscribe = customerServiceRepository.subscribe((next) => {
     snapshot.value = next
-    const current = next.threads.find((item) => item.userId === userId.value)
-    if (current?.userUnread) {
-      customerServiceRepository.markRead({ threadId: current.id, reader: 'user' })
-      return
-    }
-    scrollToLatest()
   })
 })
 
-onUnmounted(() => unsubscribe?.())
+onUnmounted(() => {
+  document.removeEventListener('visibilitychange', readVisibleThread)
+  unsubscribe?.()
+})
 </script>
 
 <template>
