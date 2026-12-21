@@ -57,6 +57,6 @@ export function seedCharity(now = Date.now()) {
   })
   const s = createCharityState({projects, donations, stats: {baseRaised: 0, basePeopleHelped: 0, version: 1, updatedAt: now - 60 * DAY}})
   s.profiles = structuredClone(seedUsers)
-  s.logs.unshift({id: 'CL-seed-boot', module: 'system', action: 'seed', refId: '', targetLabel: '公益频道', summary: '载入模拟数据', operator: '系统', createdAt: now})
+  s.logs.unshift({id: 'CL-seed-boot', module: 'system', action: 'seed', refId: '', targetLabel: '公益频道', summary: '初始化数据', operator: '系统', createdAt: now})
   return s
 }

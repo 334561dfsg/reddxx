@@ -130,7 +130,7 @@
 					<tbody>
 						<tr v-if="!filteredOrders.length">
 							<td colspan="9" class="px-4 py-12 text-center text-sm text-slate-500">
-								<template v-if="!orders.length">暂无订单数据源（mock 未加载）。请检查控制台报错。</template>
+								<template v-if="!orders.length">暂无订单</template>
 								<template v-else>无符合条件的订单。请调整筛选后点击「搜索」，或「重置条件」。</template>
 							</td>
 						</tr>
@@ -532,7 +532,7 @@ function openForceRedeem(order) {
 function handleRedeemed(updated) {
   orders.value = orders.value.map((order) => order.id === updated.id ? updated : order)
   if (selectedOrder.value?.id === updated.id) selectedOrder.value = updated
-  redemptionNotice.value = `订单 ${updated.id} 已强制赎回（演示），操作日志已记录。`
+  redemptionNotice.value = `订单 ${updated.id} 已强制赎回，操作日志已记录。`
 }
 
 function applySearch() {

@@ -315,7 +315,7 @@ async function copyAddress(row) {
       </div>
     </header>
     <p v-if="minimumDepositReceipt" role="status" class="text-sm text-emerald-700">{{ minimumDepositReceipt }}</p>
-    <MinimumDepositDialog :return-focus="minimumDepositTrigger" :open="minimumDepositOpen" @close="minimumDepositOpen = false" @saved="value => { minimumDepositReceipt = `最低充值金额已保存：${value.amountUsdt} USDT（当前浏览器演示配置）` }" />
+    <MinimumDepositDialog :return-focus="minimumDepositTrigger" :open="minimumDepositOpen" @close="minimumDepositOpen = false" @saved="value => { minimumDepositReceipt = `最低充值金额已保存：${value.amountUsdt} USDT` }" />
 
     <section class="grid gap-4 sm:grid-cols-3">
       <article class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">

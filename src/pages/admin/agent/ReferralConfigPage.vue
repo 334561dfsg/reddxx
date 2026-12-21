@@ -643,7 +643,7 @@ onMounted(() => {
         <p class="font-medium text-slate-800">保存前请确认</p>
         <ul class="mt-2 list-inside list-disc space-y-1 text-slate-600">
           <li>裂变佣金固定按自然日汇总，不配置周/月账期；手动模式下在「裂变佣金结算」按汇总单发放。</li>
-          <li>自动入账、入账账户、触发时刻与通知渠道保存后由账务与消息服务按平台时区执行（演示为前端 mock）。</li>
+          <li>自动入账的触发时间以平台时区为准。</li>
         </ul>
         <p class="mt-3 text-xs text-slate-500">与「分佣规则」共用右上角保存与重置。</p>
       </footer>

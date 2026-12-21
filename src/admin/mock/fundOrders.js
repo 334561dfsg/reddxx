@@ -209,7 +209,7 @@ for (let index = 0; index < 36; index++) {
     usdtValue: Number((amount * asset.rate).toFixed(2)),
     requiredConfirmations: asset.confirmations, confirmations: asset.confirmations,
     status: DEPOSIT_ORDER_STATUS.CREDITED, submitTime, creditedTime,
-    operator: 'admin_02', auditNote: '充值报表多类型演示数据'
+    operator: 'admin_02', auditNote: '多类型充值'
   })
   const event = createChainDepositEvent(26 + index, {
     coin: order.coin, network: order.network, chain: order.network,

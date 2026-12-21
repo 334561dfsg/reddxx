@@ -601,7 +601,7 @@ onMounted(() => {
       <footer class="rounded-lg border border-slate-200 bg-slate-50 px-5 py-4 text-sm text-slate-600">
         <p class="font-medium text-slate-800">保存前请确认</p>
         <ul class="mt-2 list-inside list-disc space-y-1 text-slate-600">
-          <li>结算周期、星期或月内日期、触发时刻与通知渠道保存后由账务与消息服务按平台时区调度（演示为前端 mock）。</li>
+          <li>结算日期与触发时间均以平台时区为准。</li>
         </ul>
         <p class="mt-3 text-xs text-slate-500">与「记佣规则」共用右上角保存与重置。</p>
       </footer>

@@ -104,7 +104,7 @@ function strategyUser(userId, userName) {
   const profile = state.value.profiles?.[userId] || {}
   return {id: userId, username: userName || profile.name || userId, email: '—', role: USER_ROLE.USER, status: USER_STATUS.ACTIVE,
     kycStatus: KYC[profile.verificationLevel] || USER_KYC_STATUS.NOT_VERIFIED, vipLevel: profile.vipLevel ?? 0, isVip: (profile.vipLevel ?? 0) > 0,
-    balance: state.value.balances?.[userId]?.USDT ?? 0, frozenBalance: 0, remark: '策略模拟用户（非平台账户）'}
+    balance: state.value.balances?.[userId]?.USDT ?? 0, frozenBalance: 0, remark: '策略用户'}
 }
 function showUser(row, event) {
   if (userOpen.value) return

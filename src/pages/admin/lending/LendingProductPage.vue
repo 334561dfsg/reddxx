@@ -485,7 +485,7 @@
                     class="w-full max-w-md rounded-lg border border-slate-300 px-3 py-2 focus:outline-none"
                     placeholder="1000000"
                   />
-                  <p class="mt-1 text-xs text-slate-500">该产品可用于借贷的资金池规模（演示字段）。</p>
+                  <p class="mt-1 text-xs text-slate-500">该产品可用于借贷的资金池规模。</p>
                 </div>
 
                 <div>
@@ -589,7 +589,7 @@
                     </svg>
                     实时预览
                   </h4>
-                  <p class="mt-1 text-xs text-slate-500">与左侧表单同步，仅作展示示意。</p>
+                  <p class="mt-1 text-xs text-slate-500">预览随表单内容更新。</p>
                 </div>
 
                 <!-- 产品卡片预览 -->

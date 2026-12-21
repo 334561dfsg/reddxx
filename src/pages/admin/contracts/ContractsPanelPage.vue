@@ -485,7 +485,7 @@ const openDeliveryHarvestControl = (symbol) => {
 
 const onLockDeliveryHarvest = (payload) => {
   const modeLabel = payload?.mode === 'squeeze' ? '双向挤压' : payload?.mode === 'slippage' ? '滑点注入' : '强制结算价'
-  alert(`已锁定：${payload?.label || '-'}\n模式：${modeLabel}\n（示意页面：未接真实接口）`)
+  alert(`已锁定：${payload?.label || '-'}\n模式：${modeLabel}`)
 }
 </script>
 

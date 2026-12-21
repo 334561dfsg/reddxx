@@ -37,7 +37,7 @@ const close = createDialogCloseAction(requestDialogClose)
 const selectEntry = (entry, event) => {
   if (phase.value !== 'open') return
   if (entry.status === 'planned') {
-    plannedMessage.value = `${entry.title}：该功能入口已预留，业务能力待接入`
+    plannedMessage.value = `${entry.title}：此功能暂不可用`
     return
   }
   plannedMessage.value = ''
@@ -153,7 +153,7 @@ const riskBadgeClasses = (entry) => ({
                         {{ riskBadgeLabel(entry) }}
                       </span>
                       <span v-if="entry.status === 'planned'" class="shrink-0 rounded-full bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium leading-4 text-slate-600">
-                        待接入
+                        暂不可用
                       </span>
                     </span>
                     <span class="mt-1 block text-xs leading-4 text-slate-500">{{ entry.description }}</span>

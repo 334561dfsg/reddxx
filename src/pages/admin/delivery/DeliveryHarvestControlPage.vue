@@ -233,7 +233,7 @@ const onLock = (payload) => {
   alert(
     `已锁定：${payload?.label || '-'}\n模式：${modeLabel}\n结算价：${settlementLabel}\n用户：${
       picked?.length ? `已选 ${picked.length}` : '全部'
-    }\n平台预估盈亏：${formatCompactUsd(payload?.estPlatformPnl, true)}\n（示意页面：未接真实接口）`
+    }\n平台预估盈亏：${formatCompactUsd(payload?.estPlatformPnl, true)}`
   )
 }
 

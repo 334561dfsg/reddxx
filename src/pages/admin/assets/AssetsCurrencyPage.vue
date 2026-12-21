@@ -537,7 +537,7 @@ const badgeClass = (status) => (status === ASSET_STATUS.ENABLED ? 'bg-emerald-10
                 </div>
                 <div class="min-w-0 flex-1">
                   <p class="text-sm font-medium text-slate-800">上传 Icon</p>
-                  <p class="mt-1 text-xs text-slate-500">支持 PNG/JPG/SVG，建议 120x120；当前仅展示界面，后续接入上传接口。</p>
+                  <p class="mt-1 text-xs text-slate-500">支持 PNG/JPG/SVG，建议 120x120。</p>
                 </div>
                 <button type="button" class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 hover:bg-slate-100">
                   选择图片

@@ -152,7 +152,7 @@ function toggleDimensionEnabled(dim) {
         <p class="mt-1 text-sm text-slate-500">
           配置 U 本位单笔最低出金与每日出金上限。VIP 等级与
           <span class="text-slate-700">VIP 等级配置</span>
-          mock 同步；按认证等级的出金规则与
+          同步；按认证等级的出金规则与
           <span class="text-slate-700">认证等级配置</span>
           中的等级名称一致（未认证 / 初级 / 高级），具体限额仅在此页维护。多维度同时启用且均命中规则时，按<strong class="font-semibold text-slate-700">最严格模式</strong>合并：单笔最低取各维度要求中的<strong class="font-semibold text-slate-700">最大值</strong>，每日上限取各维度中的<strong class="font-semibold text-slate-700">最小值</strong>（无限制视为较宽松，不参与与数值比较时的收紧）。
         </p>
@@ -259,7 +259,7 @@ function toggleDimensionEnabled(dim) {
     <div class="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
       <div class="border-b border-slate-100 bg-slate-50/80 px-4 py-3">
         <h2 class="text-base font-semibold text-slate-900">按 VIP 等级</h2>
-        <p class="text-xs text-slate-500 mt-0.5">等级列表与「VIP 等级配置」页面使用的 mock（vipLevels）一致，每等级一行，不可增删等级行。</p>
+        <p class="text-xs text-slate-500 mt-0.5">等级列表与「VIP 等级配置」页面一致，每等级一行，不可增删等级行。</p>
       </div>
       <div class="overflow-x-auto">
         <table class="w-full text-sm">
@@ -428,7 +428,7 @@ function toggleDimensionEnabled(dim) {
           <div class="p-4 flex flex-col gap-5">
             <div class="space-y-3">
               <div>
-                <label class="block text-xs font-medium text-slate-600 mb-1">VIP 等级（mock）</label>
+                <label class="block text-xs font-medium text-slate-600 mb-1">VIP 等级</label>
                 <select v-model.number="sim.vipLevel" class="ant-select !py-2 w-full">
                   <option v-for="o in vipLevelOptions" :key="o.value" :value="o.value">{{ o.label }}</option>
                 </select>

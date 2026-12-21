@@ -85,7 +85,7 @@ export function userDepositCsv(report) {
     return `"${content.replaceAll('"', '""')}"`
   }
   const data = [
-    ['用户充值报表（演示数据）'],
+    ['用户充值报表'],
     ['充值提交日期（含首尾）', report.filters.startDate, report.filters.endDate, report.timezone],
     ['用户类型', report.userTypeLabel || '全部类型'],
     ['代理', report.agentLabel, '业务员', report.employeeLabel, '用户关键词', report.filters.keyword || '不限'],

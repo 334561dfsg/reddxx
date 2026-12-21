@@ -428,7 +428,7 @@ const confirmHarvest = () => {
   return runSubmit('harvest', () => {
     row.lastManualAt = now.value
     lastAction.value = `确定收割：${row.key} 结算价 ${formatPrice(price)}`
-    alert(`已提交：${row.key} 结算价 ${formatPrice(price)}\n（示意页面：未接真实接口）`)
+    alert(`已提交：${row.key} 结算价 ${formatPrice(price)}`)
   })
 }
 

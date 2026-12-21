@@ -31,7 +31,7 @@ export const localeLabels = {'en-US': 'English', 'zh-TW': '繁體中文', 'fr-FR
 export const projectStatusLabels = {listed: '已上架', unlisted: '未上架'}
 export const donationStatusLabels = {completed: '已完成'}
 export const moduleLabels = {project: '公益项目', stats: '频道统计', system: '系统'}
-export const actionLabels = {seed: '载入模拟数据', createProject: '新增项目', saveProject: '保存项目', listProject: '上架项目', unlistProject: '下架项目', saveStats: '保存频道统计'}
+export const actionLabels = {seed: '初始化数据', createProject: '新增项目', saveProject: '保存项目', listProject: '上架项目', unlistProject: '下架项目', saveStats: '保存频道统计'}
 export const errorLabels = {
   busy: '操作处理中', duplicate: '请勿重复提交', stale: '数据已被修改，请刷新后再试', project: '项目不存在', status: '项目状态已改变，请刷新后再试',
   projectLocales: '语言版本不合法', projectFallback: 'English 版本的项目名称必须填写（其他语言缺失时回退显示）', projectTitle: '已填写内容的语言版本必须有项目名称',

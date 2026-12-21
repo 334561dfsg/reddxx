@@ -248,7 +248,7 @@ const closeDetail = () => {
 
 // 导出日志
 const exportLogs = () => {
-  showToast('导出功能开发中...')
+  showToast('暂时无法导出')
 }
 
 // 重置筛选

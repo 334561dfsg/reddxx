@@ -8,7 +8,7 @@
     <article class="rounded-xl border border-slate-200 bg-white p-6">
       <h2 class="text-lg font-semibold text-slate-900">产品定位</h2>
       <p class="mt-3 text-sm leading-7 text-slate-600">
-        投资组合是固定期限收益产品。用户以 USDT 申购一个多币种组合，平台展示组合币种、运行周期、收益区间、手续费和提前赎回规则。本期前端仅使用 mock 数据模拟，不执行真实调仓或钱包扣款。
+        投资组合是固定期限收益产品。用户以 USDT 申购一个多币种组合，平台展示组合币种、运行周期、收益区间、手续费和提前赎回规则。
       </p>
     </article>
 

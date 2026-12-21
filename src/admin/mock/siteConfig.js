@@ -229,7 +229,7 @@ const DEFAULT_SMS_CHANNELS_DEMO = normalizeSmsChannelsList(
         signName: 'CryptoX 演示',
         templateCode: 'SMS_DEMO_001',
         accessKeyId: 'LTAI****************',
-        remark: '密钥由服务端保管，此处仅演示字段'
+        remark: '请妥善保管密钥'
       }
     },
     {
@@ -1631,7 +1631,7 @@ export const siteConfigApi = {
         }
         resolve({
           success: true,
-          message: `测试邮件已模拟发送至 ${to}（演示环境未真实投递，接入后端后由服务端发送）`
+          message: `邮件配置检查通过，未向 ${to} 发送邮件。`
         })
       }, 600)
     })

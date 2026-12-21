@@ -43,7 +43,7 @@ watch(()=>rows.value.length,n=>page.value=Math.min(page.value,Math.max(1,Math.ce
 const statusColors={active:'green',inactive:'default',suspended:'orange',pending:'blue',repaying:'cyan',overdue:'red',completed:'green',rejected:'red',cancelled:'default',liquidated:'red'}
 
 const userOpen=ref(false), user=ref(null)
-function showUser(row){user.value={id:row.userId,username:'借贷用户（模拟）',name:'借贷用户（模拟）'};userOpen.value=true}
+function showUser(row){user.value={id:row.userId,username:'借贷用户',name:'借贷用户'};userOpen.value=true}
 const display=(r,k)=>k==='status'?(mode.value==='products'?({active:'上架',suspended:'暂停',inactive:'下架'})[r[k]]:(statusLabels[r[k]]||r[k])):k==='action'?(actionLabels[r[k]]||r.summary):['repaymentTime','createdAt','createTime'].includes(k)?date(r[k]):r[k]??'—'
 const date=n=>n?new Date(n).toLocaleString('zh-CN',{hour12:false}):'—'
 const current=computed(()=>state.value.orders.find(o=>o.orderId===selected.value?.orderId)||selected.value)

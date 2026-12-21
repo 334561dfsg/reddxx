@@ -382,7 +382,7 @@
 							<div class="rounded-xl border border-rose-200 bg-rose-50 p-4">
 								<h3 class="text-sm font-semibold text-rose-900">风险提示</h3>
 								<p class="mt-2 text-sm leading-relaxed text-rose-900">
-									AI 量化收益受策略表现、市场波动和流动性影响；后台配置的日收益率用于产品展示与模拟计算，实际结算应以订单流水为准。
+									AI 量化收益受策略表现、市场波动和流动性影响；后台配置的日收益率用于产品展示与收益估算，实际结算应以订单流水为准。
 								</p>
 							</div>
 						</div>

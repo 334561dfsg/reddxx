@@ -118,7 +118,7 @@ onMounted(() => {
   <div class="space-y-6">
     <div>
       <h1 class="text-2xl font-bold text-slate-900">站点配置</h1>
-      <p class="mt-1 text-sm text-slate-500">设置平台展示名称与 Logo，当前为本地持久化示例，可替换为后端接口。</p>
+      <p class="mt-1 text-sm text-slate-500">设置平台展示名称与 Logo。</p>
     </div>
 
     <div v-if="loading" class="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
@@ -352,8 +352,7 @@ onMounted(() => {
             class="space-y-3 rounded-lg border border-slate-200 bg-white px-4 py-4"
           >
             <p class="text-xs leading-relaxed text-slate-600">
-              各钱包独立开关；开启某个钱包后才显示其连接参数。保存后前台仅展示已启用的钱包；自定义名称为空时使用默认展示名。接入真实
-              Web3 后，可由前端读取 RPC、链 ID、WalletConnect Project ID 等字段。
+              各钱包独立开关；开启某个钱包后才显示其连接参数。保存后前台仅展示已启用的钱包；自定义名称为空时使用默认展示名。
             </p>
             <div
               v-for="row in config.walletLoginProviders"
@@ -452,7 +451,7 @@ onMounted(() => {
             <div class="min-w-0 flex-1">
               <p class="text-sm font-medium text-slate-900">登录图形验证码</p>
               <p class="mt-1 text-xs text-slate-500">
-                开启后，前台邮箱登录/注册需填写图片验证码（当前为前端模拟，可接服务端点）。
+                开启后，前台邮箱登录/注册需填写图片验证码。
               </p>
             </div>
             <button
@@ -474,7 +473,7 @@ onMounted(() => {
             <div class="min-w-0 flex-1">
               <p class="text-sm font-medium text-slate-900">必填邀请码</p>
               <p class="mt-1 text-xs text-slate-500">
-                开启后，用户登录与注册时都必须填写邀请码（演示环境不校验码是否有效）。
+                开启后，用户登录与注册时都必须填写邀请码。
               </p>
             </div>
             <button

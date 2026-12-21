@@ -67,7 +67,7 @@ async function submit() {
       <div class="redeem-title"><span>强制赎回订单</span><Button aria-label="关闭" type="text" :disabled="submitting" @click="close"><CloseOutlined /></Button></div>
     </template>
     <div class="redeem-content">
-      <Alert type="warning" show-icon message="确认终止当前订单" description="此操作仅作用于所选订单，完成后不可重复赎回。当前为演示数据，不执行真实资金划转；本金、收益及手续费结算以后端接入规则为准。" />
+      <Alert type="warning" show-icon message="确认终止当前订单" description="此操作仅作用于所选订单，完成后不可重复赎回。" />
       <Descriptions v-if="snapshot" bordered size="small" :column="1">
         <DescriptionsItem label="订单号">{{ snapshot.id }}</DescriptionsItem>
         <DescriptionsItem label="用户">{{ snapshot.userName }}（{{ snapshot.userId }}）</DescriptionsItem>

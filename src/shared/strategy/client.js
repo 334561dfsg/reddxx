@@ -52,11 +52,11 @@ export const marketLabels = {stock: '股票', crypto: '加密货币', forex: '�
 export const styleLabels = {conservative: '保守', balanced: '平衡', aggressive: '激进'}
 export const templateStatusLabels = {listed: '已上架', unlisted: '未上架'}
 export const actionLabels = {
-  seed: '载入模拟数据', subscribe: '订阅策略', approve: '审核通过', reject: '审核拒绝', pause: '暂停策略', resume: '恢复策略', settle: '结算',
+  seed: '初始化数据', subscribe: '订阅策略', approve: '审核通过', reject: '审核拒绝', pause: '暂停策略', resume: '恢复策略', settle: '结算',
   forceStop: '强制停止', saveTemplate: '保存模板', listTemplate: '上架模板', unlistTemplate: '下架模板', savePolicy: '保存风控设置',
 }
 export const errorLabels = {
-  unavailable: 'Mock 服务不可用，请通过根开发或预览服务打开页面', busy: '操作处理中', duplicate: '请勿重复提交', stale: '数据已被修改，请刷新后再试',
+  unavailable: '数据暂不可用，请稍后重试', busy: '操作处理中', duplicate: '请勿重复提交', stale: '数据已被修改，请刷新后再试',
   status: '记录状态已改变，请刷新后重试', subscription: '策略订单不存在', template: '策略模板不存在或未上架', templateChanged: '策略条款已更新，请重新确认后提交',
   owner: '不能操作其他用户的策略', balance: '可用余额不足', capital: '资金不在模板允许范围内', days: '运行周期不在模板允许范围内',
   takeProfit: '止盈比例不在允许范围内', stopLoss: '止损比例不在允许范围内', userLimit: '已达到单用户运行中策略数量上限', userCapital: '已达到单用户在管资金上限',

@@ -29,7 +29,7 @@ export function createUserControlDemoSeed() {
     userId: '159',
     strategy: 'positive',
     duration: 'once',
-    note: '演示：批次带盈后交割已执行',
+    note: '批次带盈后交割已执行',
     now: TIMESTAMPS.unified159,
     batchId: 'demo-batch-159'
   })
@@ -45,7 +45,7 @@ export function createUserControlDemoSeed() {
     userId: '158',
     strategy: 'positive',
     duration: 'permanent',
-    note: '演示：交割长期控盈',
+    note: '交割长期控盈',
     now: TIMESTAMPS.unified158,
     batchId: 'demo-batch-158'
   })
@@ -54,7 +54,7 @@ export function createUserControlDemoSeed() {
     userId: '153',
     strategy: 'negative',
     duration: 'permanent',
-    note: '演示：交割点控已同步',
+    note: '交割点控已同步',
     now: TIMESTAMPS.unified153,
     batchId: 'demo-batch-153'
   })
@@ -63,7 +63,7 @@ export function createUserControlDemoSeed() {
     userId: 'user_1001',
     strategy: 'negative',
     duration: 'permanent',
-    note: '演示：列表用户交割默认控亏',
+    note: '列表用户交割默认控亏',
     now: TIMESTAMPS.unified1001,
     batchId: 'demo-batch-user-1001'
   })
@@ -71,7 +71,7 @@ export function createUserControlDemoSeed() {
     userId: 'user_1002',
     strategy: 'positive',
     duration: 'once',
-    note: '演示：列表用户批次带盈后交割已执行',
+    note: '列表用户批次带盈后交割已执行',
     now: TIMESTAMPS.unified1002,
     batchId: 'demo-batch-user-1002'
   })
@@ -87,7 +87,7 @@ export function createUserControlDemoSeed() {
     userId: 'user_1003',
     strategy: 'negative',
     duration: 'permanent',
-    note: '演示：列表用户交割控亏',
+    note: '列表用户交割控亏',
     now: TIMESTAMPS.unified1003,
     batchId: 'demo-batch-user-1003'
   })
@@ -96,13 +96,13 @@ export function createUserControlDemoSeed() {
     userId: 'user_1004',
     strategy: 'negative',
     duration: 'permanent',
-    note: '演示：长期规则后主动取消',
+    note: '长期规则后主动取消',
     now: TIMESTAMPS.unified1004,
     batchId: 'demo-batch-user-1004'
   })
   const cancelled1004 = cancelUnifiedControl(unified1004, {
     userId: 'user_1004',
-    note: '演示：取消交割永久规则',
+    note: '取消交割永久规则',
     now: TIMESTAMPS.cancelled1004,
     operationId: 'demo-cancel-user-1004'
   })
@@ -110,7 +110,7 @@ export function createUserControlDemoSeed() {
     userId: 'user_1005',
     strategy: 'negative',
     duration: 'permanent',
-    note: '演示：失败前保持的交割规则',
+    note: '失败前保持的交割规则',
     now: TIMESTAMPS.unified1005,
     batchId: 'demo-batch-user-1005-original'
   })
@@ -118,7 +118,7 @@ export function createUserControlDemoSeed() {
     userId: 'user_1005',
     strategy: 'positive',
     duration: 'once',
-    note: '演示：交割写入失败后保持原规则',
+    note: '交割写入失败后保持原规则',
     now: TIMESTAMPS.failedWrite1005,
     batchId: 'demo-batch-user-1005-failed'
   })
@@ -126,7 +126,7 @@ export function createUserControlDemoSeed() {
     userId: 'user_1006',
     strategy: 'positive',
     duration: 'once',
-    note: '演示：一次性规则执行失败后继续待执行',
+    note: '一次性规则执行失败后继续待执行',
     now: TIMESTAMPS.unified1006,
     batchId: 'demo-batch-user-1006'
   })

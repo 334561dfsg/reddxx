@@ -1295,7 +1295,7 @@ const creditSummary = computed(() => {
   const scoreTier = profile?.scoreTier ?? scoreTierFromScore(sc)
 
   let eligibilityLevel = 'ok'
-  let eligibilityDetail = '实名与信用分满足常规借贷准入（演示规则）。'
+  let eligibilityDetail = '实名与信用分满足常规借贷准入。'
   if (profile) {
     if (
       profile.kycStatus === USER_KYC_STATUS.NOT_VERIFIED ||

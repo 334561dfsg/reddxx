@@ -17,7 +17,7 @@ const {
   <section class="space-y-5">
     <header>
       <h1 class="text-3xl font-semibold text-slate-900">投资组合收益记录</h1>
-      <p class="mt-1 text-sm text-slate-500">展示每日收益、订单收益和模拟入账记录</p>
+      <p class="mt-1 text-sm text-slate-500">展示每日收益、订单收益和入账记录</p>
     </header>
 
     <article class="overflow-hidden rounded-xl border border-slate-200 bg-white">

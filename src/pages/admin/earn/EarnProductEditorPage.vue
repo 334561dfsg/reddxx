@@ -99,8 +99,8 @@ async function save(){
       </Row></Card>
       <Card title="收益与赎回" :bordered="false">
        <Row :gutter="24" class="earn-editor-fields">
-        <Col :xs="24" :lg="12"><FormItem name="dailyRateMin" label="日利率下限（%）" required help="预留计息区间，下限与上限相同表示固定利率"><InputNumber style="width:100%" v-model:value="form.dailyRateMin" :min="0" :max="100" :precision="4"/></FormItem></Col>
-        <Col :xs="24" :lg="12"><FormItem name="dailyRateMax" label="日利率上限（%）" required help="当前仅保存规则，尚未接入自动每日计息"><InputNumber style="width:100%" v-model:value="form.dailyRateMax" :min="0" :max="100" :precision="4"/></FormItem></Col>
+        <Col :xs="24" :lg="12"><FormItem name="dailyRateMin" label="日利率下限（%）" required help="下限与上限相同表示固定利率"><InputNumber style="width:100%" v-model:value="form.dailyRateMin" :min="0" :max="100" :precision="4"/></FormItem></Col>
+        <Col :xs="24" :lg="12"><FormItem name="dailyRateMax" label="日利率上限（%）" required help="不得低于日利率下限"><InputNumber style="width:100%" v-model:value="form.dailyRateMax" :min="0" :max="100" :precision="4"/></FormItem></Col>
         <Col :xs="24" :lg="12"><FormItem name="apy" label="预计年化收益率（%）" required help="展示值，独立于日利率区间，不参与计息"><InputNumber style="width:100%" v-model:value="form.apy" :min="0" :max="1000" :precision="2"/></FormItem></Col>
         <Col v-if="productType==='fixed'" :xs="24"><FormItem label="支持提前赎回"><Switch v-model:checked="supportsEarlyRedemption" aria-label="支持提前赎回" checked-children="支持" un-checked-children="不支持"/></FormItem></Col>
         <Col v-if="supportsEarlyRedemption" :xs="24" :lg="12"><FormItem name="earlyFeeBase" label="手续费计算基数" required><RadioGroup v-model:value="form.earlyFeeBase"><Space wrap><Radio value="principal">本金</Radio><Radio value="principal_and_yield">本金＋待结算收益</Radio></Space></RadioGroup></FormItem></Col>

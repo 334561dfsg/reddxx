@@ -105,6 +105,6 @@ export function seedStrategy(now = Date.now()) {
   s.dailyPnl.sort((a, b) => b.createdAt - a.createdAt)
   s.settlements.sort((a, b) => b.settledAt - a.settledAt)
   s.logs.sort((a, b) => b.createdAt - a.createdAt)
-  s.logs.unshift({id: 'SL-seed-boot', module: 'system', action: 'seed', summary: '载入模拟数据', operator: ADMIN, createdAt: now})
+  s.logs.unshift({id: 'SL-seed-boot', module: 'system', action: 'seed', summary: '初始化数据', operator: ADMIN, createdAt: now})
   return s
 }

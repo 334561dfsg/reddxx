@@ -218,7 +218,7 @@ const seedAuditLogs = () => {
       targetUser: { uid: 'user_910001', name: '报表业务员张敏', email: 'report.sales01@example.com' },
       source: 'admin', operator: { id: 'admin_current', name: '当前管理员' },
       category: 'permission', action: 'permission.account-type.update', result: 'success',
-      reason: '账户类型调整（演示记录）', summary: '账户类型变更：客户 → 业务员（演示记录）',
+      reason: '账户类型调整', summary: '账户类型变更：客户 → 业务员',
       before: { accountType: '客户' }, after: { accountType: '业务员' },
       related: { businessId: 'REL-profile-user_910001' }
     },
@@ -226,7 +226,7 @@ const seedAuditLogs = () => {
       id: 'UAUD-SEED-DEPOSIT-SET', occurredAt: '2026-07-24T08:00:00.000Z',
       targetUser: { uid: 'user_1001', name: 'agent_wang' }, source: 'admin',
       operator: { id: 'admin_current', name: '当前管理员' }, category: 'funds',
-      action: 'funds.deposit-address.set', result: 'success', reason: '设置专属收款地址（演示记录）',
+      action: 'funds.deposit-address.set', result: 'success', reason: '设置专属收款地址',
       before: {}, after: { coin: 'USDT', network: 'ERC20', address: '0x1111111111111111111111111111111111111111' },
       related: { requestId: 'UDA-SEED-SET' }
     },
@@ -234,7 +234,7 @@ const seedAuditLogs = () => {
       id: 'UAUD-SEED-DEPOSIT-RESTORE', occurredAt: '2026-07-24T08:10:00.000Z',
       targetUser: { uid: 'user_1001', name: 'agent_wang' }, source: 'admin',
       operator: { id: 'admin_current', name: '当前管理员' }, category: 'funds',
-      action: 'funds.deposit-address.restore', result: 'success', reason: '恢复公共地址（演示记录）',
+      action: 'funds.deposit-address.restore', result: 'success', reason: '恢复公共地址',
       before: { coin: 'USDT', network: 'ERC20', address: '0x1111111111111111111111111111111111111111' }, after: {},
       related: { requestId: 'UDA-SEED-RESTORE' }
     },

@@ -102,7 +102,7 @@ watch(dialogRef, async (element, previous, onCleanup) => {
       <Space direction="vertical" :size="4" class="wallet-holdings-summary">
         <Typography.Text type="secondary">{{ wallet?.username }} · UID {{ wallet?.userId }}</Typography.Text>
         <Statistic title="钱包总额（USDT 估值）" :value="totalValueUsdt" :precision="2" />
-        <Typography.Text type="secondary">模拟报价每 15 秒刷新 · USDT 价值含冻结数量</Typography.Text>
+        <Typography.Text type="secondary">参考报价每 15 秒刷新 · USDT 价值含冻结数量</Typography.Text>
       </Space>
       <div ref="tableViewportRef" class="wallet-holdings-table-viewport">
       <Table :columns="columns" :data-source="valuedHoldings" row-key="coin" :pagination="false" :scroll="{ y: tableScrollHeight }" size="small" :table-layout="'fixed'">

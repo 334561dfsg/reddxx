@@ -118,8 +118,8 @@ async function save() {
     <Card title="前台展示" :bordered="false"><template #extra><TypographyText type="secondary">仅展示，不参与收益计算</TypographyText></template><Row :gutter="24" class="strategy-editor-fields">
      <Col :xs="24" :lg="8"><FormItem name="sharpe" label="夏普比率" required help="用于前台展示和精选推荐"><InputNumber v-model:value="form.sharpe" :step="0.1" :precision="2"/></FormItem></Col>
      <Col :xs="24" :lg="8"><FormItem name="winRate" label="胜率" required><InputNumber v-model:value="form.winRate" :min="0" :max="100" :precision="2" addon-after="%"/></FormItem></Col>
-     <Col :xs="24" :lg="8"><FormItem name="feeRate" label="每笔手续费" required help="前台展示金额，当前模拟结算不扣费"><InputNumber v-model:value="feePerTrade" :min="0" :max="0.05" :step="0.001" :precision="6" addon-after="USDT"/></FormItem></Col>
-     <Col :xs="24" :lg="8"><FormItem name="maxOpenTrades" label="最大持仓数" required help="仅前台展示，当前模拟不执行持仓笔数限制"><InputNumber v-model:value="form.maxOpenTrades" :min="1" :precision="0" addon-after="个"/></FormItem></Col>
+     <Col :xs="24" :lg="8"><FormItem name="feeRate" label="每笔手续费" required help="前台展示的每笔手续费金额"><InputNumber v-model:value="feePerTrade" :min="0" :max="0.05" :step="0.001" :precision="6" addon-after="USDT"/></FormItem></Col>
+     <Col :xs="24" :lg="8"><FormItem name="maxOpenTrades" label="最大持仓数" required help="前台展示的持仓数量上限"><InputNumber v-model:value="form.maxOpenTrades" :min="1" :precision="0" addon-after="个"/></FormItem></Col>
     </Row></Card>
    </Form>
    <Card class="strategy-editor-footer" :body-style="{padding: '12px 24px'}" :bordered="false"><div class="strategy-editor-actions"><Space :size="8" wrap><Button :disabled="strategyBusy" @click="back">取消</Button><Button type="primary" :loading="strategyBusy" @click="save">保存模板</Button></Space></div></Card>

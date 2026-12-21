@@ -3,7 +3,7 @@
     <header>
       <h1 class="text-3xl font-semibold text-slate-900">操作日志</h1>
       <p class="mt-1 text-sm text-slate-500">
-        记录量化产品与订单收益调整等关键操作，便于审计与追溯（演示数据可随页面操作追加）。
+        记录量化产品与订单收益调整等关键操作，便于审计与追溯。
       </p>
     </header>
 

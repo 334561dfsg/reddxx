@@ -88,7 +88,7 @@ async function save() {
      <Col :xs="24" :lg="8"><FormItem name="max" label="单笔最大数量" required><InputNumber v-model:value="form.max" :min="0" :step="1" :addon-after="form.symbol"/></FormItem></Col>
     </Row></Card>
     <Card title="倒计时与说明" :bordered="false"><Row :gutter="24" class="c2c-editor-fields">
-     <Col :xs="24" :lg="8"><FormItem name="ttlSeconds" label="报价倒计时" required help="10–86400 秒；当前模拟仅循环倒计时，不刷新价格，也不限制订单付款时间"><InputNumber v-model:value="form.ttlSeconds" :min="10" :max="86400" :precision="0" addon-after="秒"/></FormItem></Col>
+     <Col :xs="24" :lg="8"><FormItem name="ttlSeconds" label="报价倒计时" required help="报价卡片的倒计时时长，10–86400 秒"><InputNumber v-model:value="form.ttlSeconds" :min="10" :max="86400" :precision="0" addon-after="秒"/></FormItem></Col>
      <Col :xs="24"><FormItem name="note" label="报价说明" help="对应报价卡片下方的付款或收款说明"><Textarea v-model:value="form.note" :auto-size="{minRows: 2, maxRows: 4}" :maxlength="255" show-count/></FormItem></Col>
     </Row></Card>
    </Form>

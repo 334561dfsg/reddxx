@@ -55,7 +55,7 @@ export const riskLabels = {LOW: '低风险', MEDIUM: '中风险', HIGH: '高风�
 export const riskColors = {LOW: 'green', MEDIUM: 'cyan', HIGH: 'orange', EXTREME: 'red'}
 export const lockLabel = lockDays => (lockDays == null ? '无锁定期' : `${lockDays} 天`)
 export const actionLabels = {
-  seed: '载入模拟数据', subscribe: '申购', approve: '审核通过', reject: '审核拒绝', autoRedeem: '自动赎回',
+  seed: '初始化数据', subscribe: '申购', approve: '审核通过', reject: '审核拒绝', autoRedeem: '自动赎回',
   requestRedeem: '申请赎回', approveRedeem: '赎回通过', rejectRedeem: '赎回拒绝',
   saveProduct: '保存产品', setUserProgress: '设置用户专属进度', removeUserProgress: '删除用户专属进度', listProduct: '上架产品', unlistProduct: '下架产品',
 }

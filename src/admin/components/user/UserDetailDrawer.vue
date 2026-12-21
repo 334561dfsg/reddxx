@@ -505,7 +505,7 @@ const tabButtonClass = (id) => {
                 <div class="flex items-center justify-between gap-4">
                   <div>
                     <div class="text-sm font-semibold text-slate-900">入金</div>
-                    <div class="mt-1 text-xs text-slate-500">展示用户最近的入金记录（模拟数据）</div>
+                    <div class="mt-1 text-xs text-slate-500">最近入金记录</div>
                   </div>
                   <div class="text-xs text-slate-500">共 {{ incomeList.length }} 条</div>
                 </div>
@@ -537,7 +537,6 @@ const tabButtonClass = (id) => {
             <template v-else-if="activeTab === 'contracts'">
               <section class="rounded-xl border border-slate-200 bg-white p-5">
                 <div class="text-sm font-semibold text-slate-900">交易合约</div>
-                <div class="mt-1 text-xs text-slate-500">预留结构（可后续接入真实接口）</div>
                 <div class="mt-4 rounded-lg bg-slate-50 px-4 py-4 text-sm text-slate-600">
                   暂无数据
                 </div>
@@ -548,7 +547,6 @@ const tabButtonClass = (id) => {
             <template v-else-if="activeTab === 'perp'">
               <section class="rounded-xl border border-slate-200 bg-white p-5">
                 <div class="text-sm font-semibold text-slate-900">永续合约</div>
-                <div class="mt-1 text-xs text-slate-500">预留结构（可后续接入真实接口）</div>
                 <div class="mt-4 rounded-lg bg-slate-50 px-4 py-4 text-sm text-slate-600">
                   暂无数据
                 </div>
@@ -563,7 +561,6 @@ const tabButtonClass = (id) => {
                     tabs.find((t) => t.id === activeTab)?.label || '详情'
                   }}
                 </div>
-                <div class="mt-1 text-xs text-slate-500">预留结构（可后续接入真实接口）</div>
                 <div class="mt-4 rounded-lg bg-slate-50 px-4 py-4 text-sm text-slate-600">
                   暂无数据
                 </div>

@@ -165,7 +165,7 @@ onUnmounted(() => {
     <div>
       <h1 class="text-2xl font-bold text-slate-900">代理报表</h1>
       <p class="mt-1 text-sm text-slate-500">
-        全局概览与按日汇总代理渠道佣金；点击某一行从右侧打开当日产生佣金的代理明细（演示数据）。
+        全局概览与按日汇总代理渠道佣金；点击某一行从右侧打开当日产生佣金的代理明细。
       </p>
     </div>
 

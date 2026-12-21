@@ -1,5 +1,5 @@
 <script setup>
-import {Card,Descriptions,DescriptionsItem,TypographyParagraph} from 'ant-design-vue'
+import {Card,Descriptions,DescriptionsItem} from 'ant-design-vue'
 import PageShell from '../earn/EarnPageShell.vue'
 </script>
 <template>
@@ -16,6 +16,5 @@ import PageShell from '../earn/EarnPageShell.vue'
    <DescriptionsItem label="当前质押率">待还本息 ÷ 质押资产当前价值 × 100%。达到预警线显示风险状态，达到处置线且允许人工处置时才可执行处置，不自动扣除资产。</DescriptionsItem>
    <DescriptionsItem label="质押处置">质押抵偿欠款，剩余资产返还；不足部分记录结清损失。所有操作保留日志并防止重复处理。</DescriptionsItem>
   </Descriptions></Card>
-  <TypographyParagraph type="secondary">当前使用根开发／预览服务的内存 Mock，资产价格为模拟值；服务重启后恢复初始数据，不连接真实资金。</TypographyParagraph>
  </PageShell>
 </template>

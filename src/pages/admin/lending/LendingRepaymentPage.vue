@@ -441,12 +441,12 @@
         <p v-if="retryConfirmScope === 'batch'" class="mt-2 text-sm leading-relaxed text-slate-600">
           确定对
           <span class="font-semibold tabular-nums text-amber-900">{{ pendingBatchRetryCount }}</span>
-          条<span class="text-rose-700">失败</span>记录重新发起还款？提交后状态将变为「处理中」并清空失败原因（演示环境）。
+          条<span class="text-rose-700">失败</span>记录重新发起还款？提交后状态将变为「处理中」并清空失败原因。
         </p>
         <p v-else class="mt-2 text-sm leading-relaxed text-slate-600">
           确定重新发起还款单
           <span class="font-mono text-sm font-semibold text-slate-900">{{ pendingSingleRetryId }}</span>
-          ？提交后状态将变为「处理中」并清空失败原因（演示环境）。
+          ？提交后状态将变为「处理中」并清空失败原因。
         </p>
         <footer class="mt-6 flex justify-end gap-2">
           <button

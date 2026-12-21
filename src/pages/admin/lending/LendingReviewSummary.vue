@@ -14,7 +14,7 @@ const conditions=computed(()=>{
  return [{key:'verification',name:'认证等级',required:e?(e.minVerificationLevel==='none'?'不限制':label(e.minVerificationLevel)):'未记录',actual:e?label(e.verificationLevel):'未记录',pass:e?levels[e.verificationLevel]>=levels[e.minVerificationLevel]:null},
  {key:'vip',name:'VIP 等级',required:e?(e.minVipLevel?'VIP '+e.minVipLevel:'不限制'):'未记录',actual:e?'VIP '+e.vipLevel:'未记录',pass:e?e.vipLevel>=e.minVipLevel:null}]
 })
-const columns=[{title:'申请条件',dataIndex:'name',key:'name'},{title:'产品要求',dataIndex:'required',key:'required'},{title:'申请时等级（模拟）',dataIndex:'actual',key:'actual'},{title:'核验结果',key:'result',width:110}]
+const columns=[{title:'申请条件',dataIndex:'name',key:'name'},{title:'产品要求',dataIndex:'required',key:'required'},{title:'申请时等级',dataIndex:'actual',key:'actual'},{title:'核验结果',key:'result',width:110}]
 </script>
 <template>
  <Space direction="vertical" :size="16" style="width:100%">
@@ -27,7 +27,7 @@ const columns=[{title:'申请条件',dataIndex:'name',key:'name'},{title:'产品
   </Descriptions>
   <Descriptions title="预留质押" :column="2" size="small">
    <DescriptionsItem label="质押资产">{{order.collateralType?number(order.collateralAmount)+' '+order.collateralType:'无需质押'}}</DescriptionsItem><DescriptionsItem label="质押状态"><Tag :color="order.collateralStatus==='locked'?'blue':'default'">{{order.collateralStatus==='locked'?'已预留':'无需质押'}}</Tag></DescriptionsItem>
-   <template v-if="order.collateralType"><DescriptionsItem label="当前估值（模拟）">{{number(collateralValue)}} {{order.loanCurrency}}</DescriptionsItem><DescriptionsItem label="放款后预计质押率">{{collateralValue>0?(order.loanAmount/collateralValue*100).toFixed(2)+'%':'—'}}</DescriptionsItem></template>
+   <template v-if="order.collateralType"><DescriptionsItem label="当前估值">{{number(collateralValue)}} {{order.loanCurrency}}</DescriptionsItem><DescriptionsItem label="放款后预计质押率">{{collateralValue>0?(order.loanAmount/collateralValue*100).toFixed(2)+'%':'—'}}</DescriptionsItem></template>
   </Descriptions>
   <Card title="申请条件核验" size="small"><Table :columns="columns" :data-source="conditions" row-key="key" :pagination="false" size="small"><template #bodyCell="{column,record}"><Tag v-if="column.key==='result'" :color="record.pass===null?'default':record.pass?'green':'red'">{{record.pass===null?'未记录':record.pass?'符合':'不符合'}}</Tag></template></Table></Card>
  </Space>

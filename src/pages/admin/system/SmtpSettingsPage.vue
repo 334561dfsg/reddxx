@@ -168,7 +168,7 @@ async function removeRow(row) {
 }
 
 async function testRow(row) {
-  const to = window.prompt('填写收件人邮箱以发送测试邮件（演示为模拟成功）', '')
+  const to = window.prompt('填写收件人邮箱以发送测试邮件', '')
   if (to == null) return
   const trimmed = String(to).trim()
   if (!trimmed) {
@@ -197,7 +197,7 @@ onMounted(() => {
       <div>
         <h1 class="text-2xl font-bold text-slate-900">邮件服务 (SMTP)</h1>
         <p class="mt-1 text-sm text-slate-500">
-          可配置多条 SMTP 备用；同一时刻仅允许启用一条，保存启用某条时会自动关闭其余账户。演示数据存于本地，生产环境应由服务端保管密码。品牌与站点信息仍在
+          可配置多条 SMTP 备用；同一时刻仅允许启用一条，保存启用某条时会自动关闭其余账户。品牌与站点信息仍在
           <RouterLink to="/admin/system/site-config" class="text-indigo-600 hover:underline">站点配置</RouterLink>
           。
         </p>
@@ -330,7 +330,7 @@ onMounted(() => {
                   class="ant-input w-full"
                   autocomplete="new-password"
                 />
-                <p class="mt-1 text-xs text-amber-800/90">演示存于浏览器本地；上线后请由后端加密保管。</p>
+                <p class="mt-1 text-xs text-amber-800/90">密码将保存在当前浏览器，请勿填写真实密码。</p>
               </div>
               <div>
                 <label class="mb-1.5 block text-sm font-medium text-slate-700">发件人名称</label>

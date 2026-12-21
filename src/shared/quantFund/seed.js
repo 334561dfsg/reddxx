@@ -86,6 +86,6 @@ export function seedQuantFund(now = Date.now()) {
   }
   advance(s, now)
   s.requests = []
-  s.logs.unshift({id: 'QL-seed-boot', module: 'system', action: 'seed', summary: '载入模拟数据', operator: SYSTEM, createdAt: now})
+  s.logs.unshift({id: 'QL-seed-boot', module: 'system', action: 'seed', summary: '初始化数据', operator: SYSTEM, createdAt: now})
   return s
 }
