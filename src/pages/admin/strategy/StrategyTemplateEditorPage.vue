@@ -115,11 +115,11 @@ async function save() {
      <Col :xs="24" :lg="8"><FormItem name="tradeDayRatio" label="每日交易概率" required help="当天产生交易的概率；无交易则不产生盈亏"><InputNumber v-model:value="tradeDayPercent" :min="1" :max="100" :precision="0" addon-after="%"/></FormItem></Col>
      <Col :xs="24" :lg="8"><FormItem name="tradesPerDay" label="日均交易数" required help="交易日成交笔数在均值 50%–150% 间随机，至少 1 笔"><InputNumber v-model:value="form.tradesPerDay" :min="0.1" :step="1" :precision="1" addon-after="笔"/></FormItem></Col>
     </Row></Card>
-    <Card title="前台展示" :bordered="false"><template #extra><TypographyText type="secondary">仅展示，不参与收益计算</TypographyText></template><Row :gutter="24" class="strategy-editor-fields">
-     <Col :xs="24" :lg="8"><FormItem name="sharpe" label="夏普比率" required help="用于前台展示和精选推荐"><InputNumber v-model:value="form.sharpe" :step="0.1" :precision="2"/></FormItem></Col>
-     <Col :xs="24" :lg="8"><FormItem name="winRate" label="胜率" required><InputNumber v-model:value="form.winRate" :min="0" :max="100" :precision="2" addon-after="%"/></FormItem></Col>
-     <Col :xs="24" :lg="8"><FormItem name="feeRate" label="每笔手续费" required help="前台展示的每笔手续费金额"><InputNumber v-model:value="feePerTrade" :min="0" :max="0.05" :step="0.001" :precision="6" addon-after="USDT"/></FormItem></Col>
-     <Col :xs="24" :lg="8"><FormItem name="maxOpenTrades" label="最大持仓数" required help="前台展示的持仓数量上限"><InputNumber v-model:value="form.maxOpenTrades" :min="1" :precision="0" addon-after="个"/></FormItem></Col>
+    <Card title="策略参数" :bordered="false"><Row :gutter="24" class="strategy-editor-fields">
+     <Col :xs="24" :lg="8"><FormItem name="sharpe" label="夏普比率" required help="用于前台展示，不参与收益计算。"><InputNumber v-model:value="form.sharpe" :step="0.1" :precision="2"/></FormItem></Col>
+     <Col :xs="24" :lg="8"><FormItem name="winRate" label="胜率" required help="用于前台展示，不参与收益计算。"><InputNumber v-model:value="form.winRate" :min="0" :max="100" :precision="2" addon-after="%"/></FormItem></Col>
+     <Col :xs="24" :lg="8"><FormItem name="feeRate" label="每笔手续费" required help="每笔成交收取固定手续费，从策略收益中扣除"><InputNumber v-model:value="feePerTrade" :min="0" :max="0.05" :step="0.001" :precision="6" addon-after="USDT"/></FormItem></Col>
+     <Col :xs="24" :lg="8"><FormItem name="maxOpenTrades" label="最大持仓数" required help="策略同时持有的最大仓位数量，达到上限后暂停开仓"><InputNumber v-model:value="form.maxOpenTrades" :min="1" :precision="0" addon-after="个"/></FormItem></Col>
     </Row></Card>
    </Form>
    <Card class="strategy-editor-footer" :body-style="{padding: '12px 24px'}" :bordered="false"><div class="strategy-editor-actions"><Space :size="8" wrap><Button :disabled="strategyBusy" @click="back">取消</Button><Button type="primary" :loading="strategyBusy" @click="save">保存模板</Button></Space></div></Card>
