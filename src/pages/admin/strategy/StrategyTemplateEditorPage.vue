@@ -119,7 +119,7 @@ async function save() {
      <Col :xs="24" :lg="8"><FormItem name="sharpe" label="夏普比率" required help="用于前台展示，不参与收益计算。"><InputNumber v-model:value="form.sharpe" :step="0.1" :precision="2"/></FormItem></Col>
      <Col :xs="24" :lg="8"><FormItem name="winRate" label="胜率" required help="用于前台展示，不参与收益计算。"><InputNumber v-model:value="form.winRate" :min="0" :max="100" :precision="2" addon-after="%"/></FormItem></Col>
      <Col :xs="24" :lg="8"><FormItem name="feeRate" label="每笔手续费" required help="每笔成交收取固定手续费，从策略收益中扣除"><InputNumber v-model:value="feePerTrade" :min="0" :max="0.05" :step="0.001" :precision="6" addon-after="USDT"/></FormItem></Col>
-     <Col :xs="24" :lg="8"><FormItem name="maxOpenTrades" label="最大持仓数" required help="策略同时持有的最大仓位数量，达到上限后暂停开仓"><InputNumber v-model:value="form.maxOpenTrades" :min="1" :precision="0" addon-after="个"/></FormItem></Col>
+     <Col :xs="24" :lg="8"><FormItem name="maxOpenTrades" label="最大持仓数" required help="提交时合计待审核和交易中的订单数，达到上限后不可再提交。"><InputNumber v-model:value="form.maxOpenTrades" :min="1" :precision="0" addon-after="个"/></FormItem></Col>
     </Row></Card>
    </Form>
    <Card class="strategy-editor-footer" :body-style="{padding: '12px 24px'}" :bordered="false"><div class="strategy-editor-actions"><Space :size="8" wrap><Button :disabled="strategyBusy" @click="back">取消</Button><Button type="primary" :loading="strategyBusy" @click="save">保存模板</Button></Space></div></Card>
